@@ -18,6 +18,8 @@ Kural tektir: **bağımlılıklar içe doğru akar.** Domain hiçbir şeye bağ�
 | Altyapı | `...Infrastructure.Caching` (`...Caching`) | Bellek içi önbellek |
 | Altyapı | `...Infrastructure.DbMigrator` (`...DbMigrator`) | Migration'ları uygulayan konsol uygulaması |
 | Bileşim kökü | `CinemaTicketingSystem.WebApi.Host` (`...Host`) | `Program.cs`, bağımlılık kayıtları, arka plan işleri, `.http` senaryoları |
+| Orkestrasyon | `CinemaTicketingSystem.AppHost` | Aspire AppHost: SQL Server, RabbitMQ, migrator ve API'yi yerelde birlikte başlatır; uygulama koduna bağımlı değildir |
+| Ortak çalışma zamanı ayarları | `CinemaTicketingSystem.ServiceDefaults` | OpenTelemetry (log, trace, metrik), sağlık uç noktaları, servis keşfi; API ve migrator tarafından kullanılır, iş kuralı içermez |
 
 Bazı klasör adları proje adından farklıdır; parantez içindeki klasör adıdır.
 

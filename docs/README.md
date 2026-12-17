@@ -31,6 +31,35 @@ Görsel özet: [events-infographic.svg](events-infographic.svg)
 
 ## Projeyi çalıştırmak
 
+### Aspire ile (önerilen)
+
+Tek komut SQL Server'ı, RabbitMQ'yu, migration'ı ve API'yi doğru sırayla başlatır. Gereken: .NET 11 SDK, Docker ve
+[Aspire CLI](https://aspire.dev).
+
+```bash
+aspire start --apphost CinemaTicketingSystem.AppHost/CinemaTicketingSystem.AppHost.csproj
+```
+
+| Kaynak | Ne | Not |
+|---|---|---|
+| `sql` → `CinemaTicketingDb` | SQL Server container'ı ve veritabanı | Kalıcı volume; yeniden başlatınca veri durur |
+| `rabbitmq` | RabbitMQ container'ı (yönetim arayüzüyle) | Kalıcı volume |
+| `db-migrator` | EF Core migration'larını uygular, sonra kapanır | API bunun bitmesini bekler |
+| `api` | Web API, `http://localhost:5094` | `.http` senaryoları bu adresi kullanır |
+
+Bağlantı bilgileri AppHost tarafından verilir; `appsettings.Development.json`'daki değerler kullanılmaz. Komutun
+yazdığı dashboard adresinden her kaynağın durumu ve logları (event logları dahil) izlenir. Durdurmak için
+`aspire stop`.
+
+Kaynak grafiği: `CinemaTicketingSystem.AppHost/AppHost.cs`.
+
+API ve migrator `CinemaTicketingSystem.ServiceDefaults` projesini kullanır: logları, trace'leri ve metrikleri
+OpenTelemetry ile dashboard'a gönderir, API'ye `/health` ve `/alive` uç noktalarını ekler. Bir integration event'in
+yayınlanması ve tüketilmesi dashboard'da tek bir trace olarak görünür. Aspire olmadan çalıştırıldığında hiçbir yere
+veri gönderilmez.
+
+### Aspire olmadan
+
 | Gereken | Not |
 |---|---|
 | .NET 11 SDK | |
