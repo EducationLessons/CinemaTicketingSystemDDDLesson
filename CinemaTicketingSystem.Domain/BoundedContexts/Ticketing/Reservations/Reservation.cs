@@ -36,7 +36,7 @@ public class Reservation : AggregateRoot<Guid>
         Status = ReservationStatus.Created;
     }
 
-    public CustomerId CustomerId { get; }
+    public CustomerId CustomerId { get; } = null!;
     public Guid ScheduledMovieShowId { get; }
     public DateTime? ReservationTime { get; private set; }
     public DateTime? ExpirationTime { get; private set; }

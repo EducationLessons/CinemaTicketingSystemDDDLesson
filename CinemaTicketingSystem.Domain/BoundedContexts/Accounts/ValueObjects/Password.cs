@@ -23,7 +23,7 @@ public class Password : ValueObject
         Guard.Against.NullOrWhiteSpace(value, nameof(value), "Password cannot be empty.");
 
         Guard.Against.InvalidInput(value, nameof(value),
-            password => password.Length is > MinLength or < MaxLength,
+            password => password.Length is >= MinLength and <= MaxLength,
             $"Password must be between {MinLength} and {MaxLength} characters.");
 
         Guard.Against.InvalidInput(value, nameof(value),

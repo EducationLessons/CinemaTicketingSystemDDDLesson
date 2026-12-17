@@ -22,7 +22,7 @@ public class Seat : Entity<Guid>
         Id = Guid.CreateVersion7();
     }
 
-    public SeatPosition SeatPosition { get; private set; }
+    public SeatPosition SeatPosition { get; private set; } = null!;
     public SeatType Type { get; private set; }
     public bool IsAvailable { get; private set; } = true;
 

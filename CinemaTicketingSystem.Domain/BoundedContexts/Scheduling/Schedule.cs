@@ -34,7 +34,7 @@ public class Schedule : AggregateRoot<Guid>
     public Guid MovieId { get; private set; }
     public Guid HallId { get; }
 
-    public Price TicketPrice { get; private set; }
+    public Price TicketPrice { get; private set; } = null!;
     public ShowTime ShowTime { get; private set; } = null!;
 
     /// <summary>

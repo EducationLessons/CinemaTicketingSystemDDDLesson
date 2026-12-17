@@ -3,7 +3,6 @@
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using CinemaTicketingSystem.Application.Contracts.Contracts;
 using CinemaTicketingSystem.SharedKernel;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,11 +19,6 @@ namespace CinemaTicketingSystem.Infrastructure.Messaging;
 public class DomainEventDispatcher(IServiceProvider serviceProvider, ILogger<DomainEventDispatcher> logger)
     : IDomainEventMediator
 {
-    private static readonly JsonSerializerOptions LogSerializerOptions = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() }
-    };
-
     public async Task PublishAsync<T>(T domainEvent, CancellationToken cancellationToken = default)
         where T : IDomainEvent
     {
@@ -34,7 +28,7 @@ public class DomainEventDispatcher(IServiceProvider serviceProvider, ILogger<Dom
         object[] handlers = serviceProvider.GetServices(handlerType).OfType<object>().ToArray();
 
         logger.LogInformation("[DomainEvent] {EventName} raised, {HandlerCount} handler(s): {Payload}",
-            eventType.Name, handlers.Length, Describe(domainEvent, eventType));
+            eventType.Name, handlers.Length, JsonSerializer.Serialize(domainEvent, eventType));
 
         if (handlers.Length == 0) return;
 
@@ -54,19 +48,6 @@ public class DomainEventDispatcher(IServiceProvider serviceProvider, ILogger<Dom
 
             logger.LogInformation("[DomainEvent] {EventName} handled by {Handler}", eventType.Name,
                 handler.GetType().Name);
-        }
-    }
-
-    /// <summary>JSON for the log: the same on every thread culture, and collections are written out.</summary>
-    private static string Describe(IDomainEvent domainEvent, Type eventType)
-    {
-        try
-        {
-            return JsonSerializer.Serialize(domainEvent, eventType, LogSerializerOptions);
-        }
-        catch (Exception exception) when (exception is NotSupportedException or JsonException)
-        {
-            return domainEvent.ToString() ?? eventType.Name;
         }
     }
 }

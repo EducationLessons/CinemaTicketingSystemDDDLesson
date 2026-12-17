@@ -19,7 +19,7 @@ public class UserName : ValueObject
         Guard.Against.NullOrWhiteSpace(value, nameof(value), "Username cannot be empty.");
 
         Guard.Against.InvalidInput(value, nameof(value),
-            username => username.Length is > MinLength or < MaxLength,
+            username => username.Length is >= MinLength and <= MaxLength,
             $"Username must be between {MinLength} and {MaxLength} characters.");
 
         Guard.Against.InvalidInput(value, nameof(value),

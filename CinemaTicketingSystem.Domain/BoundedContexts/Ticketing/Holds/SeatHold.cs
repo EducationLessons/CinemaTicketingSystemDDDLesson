@@ -40,8 +40,8 @@ public class SeatHold : AggregateRoot<Guid>
     public Guid ScheduledMovieShowId { get; }
     public DateOnly ScreeningDate { get; }
 
-    public CustomerId CustomerId { get; }
-    public SeatPosition SeatPosition { get; }
+    public CustomerId CustomerId { get; } = null!;
+    public SeatPosition SeatPosition { get; } = null!;
 
     public DateTime? ExpiresAt { get; private set; }
 

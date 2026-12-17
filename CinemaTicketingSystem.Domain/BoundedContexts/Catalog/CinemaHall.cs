@@ -26,7 +26,7 @@ public class CinemaHall : Entity<Guid>
         SupportedTechnologies = supportedTechnologies;
     }
 
-    public string Name { get; private set; }
+    public string Name { get; private set; } = null!;
     public ScreeningTechnology SupportedTechnologies { get; private set; }
     public IReadOnlyList<Seat> Seats => seats.AsReadOnly();
     public bool IsOperational { get; private set; } = true;

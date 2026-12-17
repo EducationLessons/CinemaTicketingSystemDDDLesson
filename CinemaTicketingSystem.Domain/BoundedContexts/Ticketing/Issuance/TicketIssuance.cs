@@ -42,7 +42,7 @@ public class TicketIssuance : AggregateRoot<Guid>
     }
 
 
-    public CustomerId CustomerId { get; }
+    public CustomerId CustomerId { get; } = null!;
     public Guid ScheduledMovieShowId { get; }
 
     /// <summary>Set when the tickets were issued for the seats of a reservation.</summary>
@@ -54,7 +54,7 @@ public class TicketIssuance : AggregateRoot<Guid>
 
     public TicketIssuanceStatus Status { get; private set; }
 
-    public Price TotalPrice { get; private set; }
+    public Price TotalPrice { get; private set; } = null!;
 
 
     public IReadOnlyCollection<Ticket> TicketList => _ticketList.AsReadOnly();

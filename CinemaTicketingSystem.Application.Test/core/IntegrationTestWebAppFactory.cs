@@ -16,8 +16,7 @@ namespace CinemaTicketingSystem.Application.Test.core
 {
     public class IntegrationTestWebAppFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
-        private readonly MsSqlContainer _mssqlContainer = new MsSqlBuilder()
-            .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+        private readonly MsSqlContainer _mssqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
             .Build();
 
 
@@ -39,7 +38,7 @@ namespace CinemaTicketingSystem.Application.Test.core
                              descriptor.ImplementationType == typeof(OutboxPublisherHostedService)).ToList())
                     services.Remove(hostedService);
 
-                Dictionary<string, string> inMemorySettings = new Dictionary<string, string>();
+                Dictionary<string, string?> inMemorySettings = new Dictionary<string, string?>();
 
                 IConfigurationRoot configuration = new ConfigurationBuilder()
                     .AddInMemoryCollection(inMemorySettings)

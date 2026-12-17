@@ -20,7 +20,7 @@ public class Price : ValueObject
     }
 
     public decimal Amount { get; }
-    public string Currency { get; }
+    public string Currency { get; } = null!;
 
     protected override IEnumerable<object?> GetEqualityComponents()
     {

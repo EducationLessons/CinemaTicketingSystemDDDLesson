@@ -28,8 +28,8 @@ public class Cinema : AggregateRoot<Guid>
         Address = Guard.Against.Null(address, nameof(address));
     }
 
-    public string Name { get; private set; }
-    public Address Address { get; private set; }
+    public string Name { get; private set; } = null!;
+    public Address Address { get; private set; } = null!;
     public IReadOnlyCollection<CinemaHall> Halls => cinemaHalls.AsReadOnly();
 
     // Business behavior methods

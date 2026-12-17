@@ -19,7 +19,7 @@ public class SeatPosition : ValueObject
         Number = Guard.Against.NegativeOrZero(number, nameof(number), "Seat number must be positive.");
     }
 
-    public string Row { get; }
+    public string Row { get; } = null!;
     public int Number { get; }
 
     protected override IEnumerable<object> GetEqualityComponents()

@@ -10,7 +10,7 @@ using System.Security.Claims;
 
 namespace CinemaTicketingSystem.Infrastructure.Authentication;
 
-public class UserContext(IHttpContextAccessor httpContextAccessor, ILogger<UserContext> logger, ILocalizer localizer)
+public class UserContext(IHttpContextAccessor httpContextAccessor)
     : IUserContext
 {
     public Guid UserId
