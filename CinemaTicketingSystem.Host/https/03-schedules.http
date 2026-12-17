@@ -8,6 +8,11 @@
     // Integration events are asynchronous: give RabbitMQ a moment to deliver the hall and movie snapshots.
     const until = Date.now() + 1500;
     while (Date.now() < until) { }
+
+    // The show plays once a day, from the movie's release date (today + 7) for 60 days.
+    const day = offset => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().substring(0, 10); };
+    request.variables.set("firstScreeningDate", day(7));
+    request.variables.set("lastScreeningDate", day(67));
 %}
 POST {{HostAddress}}/api/v1/schedules/halls/{{hallId}}/movies
 Accept: application/json
@@ -16,6 +21,8 @@ Content-Type: application/json
 {
   "movieId": "{{movieId}}",
   "startTime": "19:00:00",
+  "firstScreeningDate": "{{firstScreeningDate}}",
+  "lastScreeningDate": "{{lastScreeningDate}}",
   "price": {
     "amount": 100,
     "currency": "TRY"

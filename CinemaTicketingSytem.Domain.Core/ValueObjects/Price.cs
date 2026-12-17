@@ -33,6 +33,15 @@ public class Price : ValueObject
         return $"{Amount} {Currency}";
     }
 
+    /// <summary>
+    ///     A value object instance has one owner. An aggregate that keeps a price it was handed stores a copy,
+    ///     so two aggregates never share one instance (the ORM cannot persist that, and it is a trap anyway).
+    /// </summary>
+    public Price Copy()
+    {
+        return new Price(Amount, Currency);
+    }
+
     public static Price operator +(Price a, Price b)
     {
         if (a.Currency != b.Currency)

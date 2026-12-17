@@ -57,7 +57,37 @@ kopyalar; eski sürümden kalma bir veritabanında denendi.
 
 Sonuç: tam senaryoda uygulama hiç `warn` / `fail` satırı üretmiyor.
 
+**Dördüncü tur: "yapıda mantık hatası var mı?" sorusuyla yapılan yeni inceleme (2026-12-18)**
+
+İlk dördü çalışan API'de yeniden üretildi, sonra düzeltildi; hepsi düzeltmeden sonra yeniden sınandı.
+
+| Bulgu | Düzeltme | Nasıl doğrulandı |
+|---|---|---|
+| Aynı koltuk iki müşteriye satılabiliyordu: ödenmemiş kesim koltuğu korumuyor, ödeme anında koltuk yeniden doğrulanmıyordu | Kesim oluşturulduğu andan itibaren koltuğu tutar (10 dk ödeme süresi); hold'lar kesimle aynı transaction'da silinir; `LiveTicketSeats` unique index'li görünümü | API: ikinci müşteri `409`; süre dolunca koltuk açılıyor; satılmış koltuk için tek onaylı kesim |
+| Aynı müşteri aynı koltuk için iki kez ücretlendirilebiliyordu | Ödeme bekleyen kesim herkesi engeller; `Purchases.TicketIssuanceId` unique index | API: ikinci kesim reddediliyor; aynı anda iki ödemeden biri `409` ve iade |
+| Geçmiş tarihe bilet satılıyordu; "belirli bir günün seansı" modelde yoktu | `ScreeningPeriod` (programın oynadığı günler) → Ticketing kopyası; `ScheduledMovieShow.EnsureCanBeBooked` | API: geçmiş, dönem dışı ve başlamış seans için `400` |
+| Hold iptali müşterinin tüm hold'larını siliyordu | İptal bir seansı adlandırır (`CancelSeatHoldRequest`) | API: diğer günün hold'u kalıyor |
+| Seans çakışma kuralı application katmanında ve yarışa açıktı | `HallProgramPolicy` (domain servisi) + `CinemaHallSnapshot.ProgramVersion` eşzamanlılık belirteci | API: aynı anda iki çakışan seanstan biri `409`, 5/5 tur |
+| Gece yarısını aşan seans yanlış hesaplanıyordu | `ShowTime.ConflictsWith` dakikaları gece yarısından sayar, günü sarar | Birim testi + API: 23:30 seansı varken 00:30 reddediliyor |
+| Film çıkış tarihi programlamayı etkilemiyordu | `MovieCreatedIntegrationEvent` tarihi taşır; çıkıştan önce programlanamaz | API: `400` |
+| Kart bilgileri alınıp atılıyor, `Purchase`'ın durumu yoktu | `IPaymentGateway`; `Purchase.PaymentReference`, `Status` (`Completed`, `Refunded`) | API: reddedilen kart `402`, kayıt oluşmuyor |
+| Ticketing ↔ Purchases çift yönlü bağımlıydı (senkron sorgu + event) | Purchases kendi `PaymentRequest` kopyasını tutuyor; iki yön de event | Senaryo |
+| Ödeme alınıp bilet onaylanamazsa para müşteride kalmıyordu | Telafi: `PurchaseRejectedIntegrationEvent` → iade, `Refunded` | API: iptal edilmiş kesime ödeme → satın alma `Refunded` |
+| Salon adı kuralı iki yerde iki farklı yazılmıştı | `Cinema.HasHallNamed` tek tanım, harf duyarsız | API: farklı harf büyüklüğüyle aynı ad `400` |
+| Şifre uzunluğu üç yerde üç değerdi | `AccountConst`; validator, `Password` ve Identity aynı sabiti kullanıyor | API: 6 ve 19 karakter `400` |
+| Value object paylaşımı üçüncü kez çıktı (`Purchase` ↔ `PaymentRequest`) | `Price.Copy()`, `SeatPosition.Copy()`; aggregate'ler kendilerine verileni kopyalayarak saklıyor | Birim testi; senaryoda EF uyarısı yok |
+| Eşzamanlı çakışma `500` dönüyordu | `ConflictExceptionHandler`: `409` | API |
+
+Doğrulama: 239 test, `.http` senaryoları 21/21 (uygulama logunda `warn`/`fail` yok), çalışan API'ye karşı 65 kural
+kontrolü. Eski veritabanında (çifte satılmış koltuklar içeren) migration denendi: fazladan satışlar iptal edildi,
+kısıt oluşturuldu.
+
 **Hâlâ açık olanlar**
+- Saat dilimi yok: seans saati (19:00) yerel saattir, `DomainClock` UTC'dir ve ikisi doğrudan karşılaştırılır.
+  Tek saat dilimli bir kurulumda sonuç birkaç saat kayar.
+- Ödeme sağlayıcısı bir taklittir (`FakePaymentGateway`); gerçek bir sağlayıcı aynı arayüzle eklenmeli.
+- Aynı salona aynı anda eklenen iki seans çakışmasa bile biri `409` alır ve yeniden denemelidir (iyimser kilit).
+- Bu sürümden önce programlanmış seansların gösterim dönemi "her zaman" (2000–2099) olarak işaretlendi.
 - 13 domain event'in handler'ı yok. Bunlar bildirim niteliğinde; `DomainEventDispatcher` her birini logluyor.
   İhtiyaç doğmadan handler eklemek yerine böyle bırakıldı.
 - Salona sonradan koltuk eklenirse (`CinemaHall.AddSeat`) Scheduling ve Ticketing kopyaları güncellenmez; bunun

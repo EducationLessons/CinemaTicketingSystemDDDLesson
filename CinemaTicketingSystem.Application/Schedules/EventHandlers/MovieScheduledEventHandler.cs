@@ -21,6 +21,6 @@ public class MovieScheduledEventHandler(
 
         outbox.Enqueue(new MovieScheduledIntegrationEvent(message.ScheduleId, message.MovieId, message.HallId,
             message.StartTime, message.EndTime, message.TicketAmount, message.TicketCurrency,
-            hall?.Seats.Codes.ToArray() ?? []));
+            hall?.Seats.Codes.ToArray() ?? [], message.FirstScreeningDate, message.LastScreeningDate));
     }
 }

@@ -37,4 +37,16 @@ public class CinemaHallSnapshot : AggregateRoot<Guid>
 
     /// <summary>The hall's seats, copied from Catalog and handed on to Ticketing with every scheduled show.</summary>
     public SeatLayout Seats { get; private set; } = SeatLayout.Empty;
+
+    /// <summary>
+    ///     Changes with every change of this hall's programme. It is a concurrency token: two requests that
+    ///     schedule a show for the same hall at the same moment cannot both succeed, so the overlap check of one
+    ///     can never miss the show the other is adding.
+    /// </summary>
+    public int ProgramVersion { get; private set; }
+
+    public void RegisterProgramChange()
+    {
+        ProgramVersion++;
+    }
 }

@@ -3,12 +3,11 @@
 Kısa cevap: birbirlerini çağırmazlar. Bir context'te bir şey olur, bunu bir **integration event** ile duyurur;
 ilgilenen context event'i alır ve **kendi modeline** yazar. Bir sonraki ihtiyaçta kendi kopyasına bakar.
 
-## Üç yol
+## İki yol
 
 | Yol | Projede | Ne zaman |
 |---|---|---|
-| **Integration event** (asenkron) | 4 event, RabbitMQ üzerinden | Varsayılan yol |
-| **Senkron sorgu** | Yalnızca Purchases → Ticketing | Değerin o an doğru olması şartsa |
+| **Integration event** (asenkron) | 7 event, RabbitMQ üzerinden | Tek yol |
 | **Kimlik paylaşımı** | `UserId` → `CustomerId`, `PayerId` | Yalnızca "kim" bilgisi gerekiyorsa |
 
 Aynı context'in içindeki iletişim farklıdır: orada **domain event** kullanılır, aynı transaction'da çalışır.
@@ -93,7 +92,7 @@ await unitOfWork.SaveChangesAsync(cancellationToken);
 
 İlk satır önemlidir: mesaj iki kez gelirse ikincisi hiçbir şey yapmaz.
 
-### Dört event, bir zincir
+### Yedi event, bir zincir
 
 ```mermaid
 flowchart LR
@@ -103,7 +102,8 @@ flowchart LR
     S2 --> P
     P -- MovieScheduled… --> T["ScheduledMovieShow<br/>(Ticketing)"]
     T --> H["Koltuk tut, rezerve et,<br/>bilet kes (Ticketing)"]
-    H --> O["Ödeme (Purchases)"]
+    H -- TicketIssuanceCreated… --> R["PaymentRequest<br/>(Purchases)"]
+    R --> O["Ödeme (Purchases)"]
     O -- PurchaseCreated… --> K["Bilet onaylandı<br/>(Ticketing)"]
 ```
 
@@ -118,10 +118,11 @@ Bir context başka bir context'in verisine ihtiyaç duyduğunda ona sormaz; ihti
 |---|---|---|---|---|
 | `MovieSnapshot` | Scheduling | Catalog `Movie` | Süre, teknoloji | Seans süresi filme uyuyor mu; salon filmi gösterebilir mi |
 | `CinemaHallSnapshot` | Scheduling | Catalog `CinemaHall` | Koltuk sayısı, teknoloji, koltuk düzeni | IMAX için yeterli koltuk var mı; koltukları Ticketing'e iletmek |
-| `ScheduledMovieShow` | Ticketing | Scheduling `Schedule` | Saat, bilet fiyatı, salonun koltukları | Koltuk bu salonda var mı; bilet kaç lira; rezervasyon için geç mi |
+| `ScheduledMovieShow` | Ticketing | Scheduling `Schedule` | Saat, gösterim günleri, bilet fiyatı, salonun koltukları | Koltuk bu salonda var mı; o gün seans var mı; bilet kaç lira |
+| `PaymentRequest` | Purchases | Ticketing `TicketIssuance` | Kim, ne kadar, ne zamana kadar | Ödeme kabul edilebilir mi |
 
 Kopyanın **kazancı**: Scheduling film programlarken Catalog çalışmıyor olsa da çalışır. Ticketing bilet satarken
-Scheduling'e ihtiyaç duymaz.
+Scheduling'e ihtiyaç duymaz. Purchases ödeme alırken Ticketing'e ihtiyaç duymaz.
 
 Kopyanın **bedeli**: kısa bir süre eski olabilir, ve kaynak değişirse kopyayı güncelleyen bir event gerekir.
 
@@ -129,23 +130,46 @@ Kopyanın **bedeli**: kısa bir süre eski olabilir, ve kaynak değişirse kopya
 değişirse kopyalar güncellenmez; bunun için ne endpoint ne event yazıldı. Derste iyi bir alıştırma:
 `CinemaHallSeatsChangedIntegrationEvent` eklemek için nerelere dokunmak gerekir?
 
-## 3. Senkron sorgu: tek istisna
+## 3. İki yönlü konuşma ve telafi
 
-Purchases, ödemeyi kaydetmeden önce Ticketing'e sorar:
+Ticketing ile Purchases iki yönde de event gönderir.
+
+```mermaid
+sequenceDiagram
+    participant T as Ticketing
+    participant MQ as RabbitMQ
+    participant P as Purchases
+    participant G as Ödeme sağlayıcısı
+
+    T->>MQ: TicketIssuanceCreatedIntegrationEvent (tutar, son ödeme anı)
+    MQ->>P: PaymentRequest oluştur
+    Note over P: müşteri öder
+    P->>P: PaymentRequest.EnsurePayable (kendi kopyası)
+    P->>G: kartı çek
+    P->>MQ: PurchaseCreatedIntegrationEvent
+    MQ->>T: bileti onayla
+    alt kesim o arada iptal edilmişse
+        T->>MQ: PurchaseRejectedIntegrationEvent
+        MQ->>P: iade et, Purchase = Refunded
+    end
+```
+
+Purchases ödemeyi kabul ederken Ticketing'e sormaz; kendi `PaymentRequest` kopyasına bakar:
 
 ```csharp
 // PurchaseAppService.cs
-TicketIssuancePaymentInfo? issuance =
-    await ticketIssuanceQueryService.GetPaymentInfo(userId, request.TicketIssuanceId);
+PaymentRequest? paymentRequest = await paymentRequestRepository.GetByIdAsync(request.TicketIssuanceId);
+DomainResult payable = paymentRequest.EnsurePayable(new Price(request.Price.Amount, request.Price.Currency));
 ```
 
-Dönen şey `TicketIssuance` aggregate'i değil, bu soruya özel küçük bir kayıttır: kimlik, tutar, para birimi,
-ödenmiş mi.
+Kopya yeterlidir çünkü tutar değişmez ve son ödeme anı bir saattir; ikisi de event ile bir kez gelir.
 
-Neden burada kopya değil de sorgu? Çünkü yanlış tutarla ödeme almak ya da aynı bileti iki kez ödetmek kabul
-edilemez; değer o an doğru olmalı. Bedeli: Ticketing çalışmıyorsa ödeme alınamaz. Bu bir tasarım tercihidir.
+Geriye tek bir boşluk kalır: ödeme son saniyede kabul edilir, ama onay Ticketing'e ulaşmadan kesim iptal edilmiş
+olur (örneğin RabbitMQ bir süre kapalıydı). İki context'i tek transaction'a almak mümkün değildir; çözüm
+**telafi**dir: Ticketing `PurchaseRejectedIntegrationEvent` yayınlar, Purchases parayı iade eder.
 
-Mikroservise geçilirse bu çağrı bir HTTP isteğine dönüşür; arayüz (`ITicketIssuanceQueryService`) aynı kalır.
+Projenin önceki sürümünde Purchases, Ticketing'i senkron sorguluyordu. O tasarımda Ticketing çalışmıyorsa ödeme
+alınamıyordu ve iki context birbirine çift yönlü bağlıydı.
 
 ## 4. Kimlik paylaşımı
 
@@ -165,9 +189,10 @@ Bir context'te yapılan değişiklik diğerinde hemen görünmez.
 |---|---|
 | Film eklendikten hemen sonra programlamak | "Film bulunamadı" (`MovieSnapshot` henüz oluşmadı) |
 | Programlandıktan hemen sonra koltuk tutmak | "Gösterim bulunamadı" (`ScheduledMovieShow` henüz oluşmadı) |
+| Bilet kesildikten hemen sonra ödemek | "Bilet kaydı bulunamadı" (`PaymentRequest` henüz oluşmadı) |
 | Ödemeden hemen sonra bileti sorgulamak | Bilet henüz onaylanmamış görünür |
 
-`.http` senaryolarındaki 1,5 saniyelik iki bekleme bu yüzdendir. Gerçek bir arayüzde bu gecikme insan hızının çok
+`.http` senaryolarındaki 1,5 saniyelik dört bekleme bu yüzdendir. Gerçek bir arayüzde bu gecikme insan hızının çok
 altındadır.
 
 ### En az bir kez teslim
@@ -178,6 +203,7 @@ Outbox ve RabbitMQ bir mesajın kaybolmamasını sağlar, ama iki kez gelmesini 
 |---|---|
 | Snapshot oluşturanlar | Kayıt varsa çıkar |
 | `PurchaseCreatedIntegrationEventHandler` | `TicketIssuance.Confirm()` zaten onaylıysa hiçbir şey yapmaz |
+| `PurchaseRejectedIntegrationEventHandler` | Satın alma zaten iade edilmişse çıkar |
 
 ### Hata durumları
 
@@ -207,4 +233,4 @@ bir kuyruk: `cinema-ticketing.{EventAdı}`.
 2. Integration event içinde `Duration` sınıfını göndermek neden kötü fikir?
 3. Aggregate neden integration event'i kendisi üretmiyor?
 4. Bir mesaj iki kez gelirse hangi handler bozulurdu, neden bozulmuyor?
-5. Purchases → Ticketing sorgusunu da event'e çevirmek mümkün mü? Neyi feda ederdik?
+5. Ödeme ile bilet onayı neden tek transaction'da yapılamıyor? Telafi olmasa hangi durumda müşteri zarar görürdü?

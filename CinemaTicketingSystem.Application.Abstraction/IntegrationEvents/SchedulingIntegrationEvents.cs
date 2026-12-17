@@ -8,7 +8,7 @@ namespace CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
 
 /// <summary>
 ///     Scheduling -> Ticketing: a movie was put on a hall's programme. Carries everything Ticketing needs to sell
-///     seats of that show, including the hall's seat codes ("A:1").
+///     seats of that show: the daily time, the days it plays, the price and the hall's seat codes ("A:1").
 /// </summary>
 public record MovieScheduledIntegrationEvent(
     Guid ScheduleId,
@@ -18,4 +18,6 @@ public record MovieScheduledIntegrationEvent(
     TimeOnly EndTime,
     decimal TicketAmount,
     string TicketCurrency,
-    string[] HallSeats) : IIntegrationEvent;
+    string[] HallSeats,
+    DateOnly FirstScreeningDate,
+    DateOnly LastScreeningDate) : IIntegrationEvent;

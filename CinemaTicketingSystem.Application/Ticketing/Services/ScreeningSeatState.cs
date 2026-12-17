@@ -14,10 +14,14 @@ using CinemaTicketingSystem.Domain.Repositories;
 
 namespace CinemaTicketingSystem.Application.Ticketing.Services;
 
-/// <summary>Everything that can occupy a seat of one screening: holds, sold tickets and confirmed reservations.</summary>
+/// <summary>
+///     Everything that can occupy a seat of one screening: holds, ticket issuances (paid or waiting for payment)
+///     and confirmed reservations. Holds are read first: a claim moves from a hold to an issuance or a
+///     reservation, never back, so this order cannot miss a seat that is changing hands.
+/// </summary>
 public record ScreeningSeatState(
     List<SeatHold> SeatHolds,
-    List<TicketIssuance> ConfirmedIssuances,
+    List<TicketIssuance> Issuances,
     List<Reservation> ConfirmedReservations);
 
 /// <summary>Loads the aggregates the seat availability rule needs; the rule itself is in the domain service.</summary>
@@ -39,7 +43,7 @@ public class ScreeningSeatStateReader(
             await seatHoldRepository.ListAsync(new SeatHoldsByScheduleAndDateSpec(scheduledMovieShowId,
                 screeningDate)),
             await ticketIssuanceRepository.ListAsync(
-                new ConfirmedTicketIssuanceByScheduleAndDateSpec(scheduledMovieShowId, screeningDate)),
+                new TicketIssuancesByScheduleAndDateSpec(scheduledMovieShowId, screeningDate)),
             await reservationRepository.ListAsync(
                 new ConfirmedReservationsByScheduleAndDateSpec(scheduledMovieShowId, screeningDate)));
     }

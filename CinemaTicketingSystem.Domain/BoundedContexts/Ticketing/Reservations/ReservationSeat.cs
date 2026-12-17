@@ -13,7 +13,7 @@ public class ReservationSeat : Entity<Guid>
     {
         Id = Guid.CreateVersion7();
         // A copy: the caller's instance may already belong to another entity (e.g. the seat hold).
-        SeatPosition = new SeatPosition(seatPosition.Row, seatPosition.Number);
+        SeatPosition = seatPosition.Copy();
     }
 
     protected ReservationSeat()

@@ -49,14 +49,15 @@ Event'ler: `MovieCreatedEvent` (kurucu), `MovieShowingStartedEvent`, `MovieShowi
 | | |
 |---|---|
 | Root | `Schedule` |
-| İçinde | `ShowTime`, `Price` (value object) |
+| İçinde | `ShowTime`, `ScreeningPeriod`, `Price` (value object) |
 | Başka aggregate'lere bağ | `MovieId`, `HallId` (yalnızca kimlik) |
 | Dosya | `BoundedContexts/Scheduling/Schedule.cs` |
 
 | Değişmez | Nerede |
 |---|---|
 | Film ve salon kimliği boş olamaz | Kurucu |
-| Seans başlangıcı bitişinden önce | `ShowTime.Create` |
+| Bitiş saati açıkça verilmişse başlangıçtan sonra olmalı; süreden hesaplanan seans gece yarısını aşabilir | `ShowTime.Create` |
+| Son gösterim günü ilkinden önce olamaz | `ScreeningPeriod` kurucusu |
 
 Aggregate'in dışında, ama Scheduling'in kuralları:
 
@@ -64,7 +65,9 @@ Aggregate'in dışında, ama Scheduling'in kuralları:
 |---|---|
 | Salon filmin teknolojisini desteklemeli; IMAX için en az 100 koltuk | `MovieHallCompatibilityService` (domain servisi) |
 | Seans süresi filmin süresiyle eşleşmeli | `MovieSnapshot.IsValidDuration` |
-| Aynı salonda seanslar çakışamaz (30 dakika temizlik dahil) | `ShowTime.ConflictsWith`, `ScheduleAppService` içinde tüm seanslara karşı |
+| Aynı salonda, ortak günü olan seanslar çakışamaz (30 dakika temizlik dahil, gece yarısını aşan seanslar dahil) | `HallProgramPolicy` (domain servisi), `ShowTime.ConflictsWith` |
+| Film, en erken gösterim tarihinden önce programlanamaz | `HallProgramPolicy`, `MovieSnapshot.CanBeScreenedFrom` |
+| Aynı salonun programını aynı anda iki istek değiştiremez | `CinemaHallSnapshot.ProgramVersion` (eşzamanlılık belirteci) |
 
 Event: `MovieScheduledEvent` (kurucu).
 
@@ -75,8 +78,8 @@ event handler'ları tarafından oluşturulurlar; bir kullanıcı isteği onları
 
 | Kopya | Alanlar |
 |---|---|
-| `MovieSnapshot` | `Duration`, `SupportedTechnology` |
-| `CinemaHallSnapshot` | `SeatCount`, `SupportedTechnologies`, `Seats` (`SeatLayout`) |
+| `MovieSnapshot` | `Duration`, `SupportedTechnology`, `EarliestScreeningDate` |
+| `CinemaHallSnapshot` | `SeatCount`, `SupportedTechnologies`, `Seats` (`SeatLayout`), `ProgramVersion` |
 
 ## Ticketing
 
@@ -86,11 +89,13 @@ Scheduling'deki bir seansın Ticketing'deki kopyası. Kimliği programın kimli�
 
 | Alan | Ne için |
 |---|---|
-| `StartTime`, `EndTime` | Rezervasyon için geç mi |
+| `StartTime`, `EndTime` | Seans başladı mı; rezervasyon için geç mi |
+| `FirstScreeningDate`, `LastScreeningDate` | Seçilen gün bu gösterimin günlerinden biri mi |
 | `TicketPrice` | Bilet fiyatı |
 | `HallSeats` (`SeatLayout`) | İstenen koltuk bu salonda var mı |
 
-Kural: `EnsureSeatsExist` — salonda olmayan koltuk tutulamaz.
+Kurallar: `EnsureSeatsExist` — salonda olmayan koltuk tutulamaz. `EnsureCanBeBooked` — yalnızca gösterimin
+oynadığı bir gün ve henüz başlamamış bir seans için koltuk alınabilir.
 
 ### SeatHold
 
@@ -108,7 +113,7 @@ stateDiagram-v2
     [*] --> Pending: koltuk seçildi (5 dk)
     Pending --> Confirmed: ConfirmHold() (5 dk daha)
     Pending --> [*]: süre doldu / iptal
-    Confirmed --> [*]: rezervasyon onaylandı, bilet ödendi, süre doldu ya da iptal
+    Confirmed --> [*]: rezervasyon onaylandı, bilet kesildi, süre doldu ya da iptal
 ```
 
 | Değişmez | Nerede |
@@ -165,9 +170,9 @@ Event'ler: `ReservationCreatedEvent`, `SeatReservedEvent`, `SeatReservationRelea
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Created: biletler kesildi, ödeme bekleniyor
+    [*] --> Created: biletler kesildi, 10 dk ödeme bekleniyor
     Created --> Confirmed: ödeme geldi
-    Created --> Cancelled: Cancel()
+    Created --> Cancelled: ödeme süresi doldu
 ```
 
 | Değişmez | Nerede |
@@ -175,15 +180,33 @@ stateDiagram-v2
 | En çok 10 bilet | `AddTicket` |
 | Aynı koltuk için iki bilet olamaz | `AddTicket` |
 | Toplam, biletlerin toplamıdır; 3 ve üzeri bilette %10 indirim | `CalculateTotalPrice`, `ApplyBulkDiscountIfEligible` |
+| Kesim oluşturulduğu andan itibaren koltuğu tutar: önce ödeme süresince, ödenince kalıcı olarak | `OccupiesSeat`, `PaymentWindowMinutes` |
 | Onay tekrarlanabilir: ikinci kez çağrılırsa hiçbir şey değişmez | `Confirm` |
+| İptal edilmiş kesim onaylanamaz; ödenmiş kesim iptal edilemez | `Confirm`, `Cancel` |
 | Bilet bir kez kullanılır | `Ticket.MarkAsUsed` |
 
-Event'ler: `TicketIssuanceCreatedEvent`, `TicketIssuanceConfirmedEvent`, `TicketReleasedEvent`, `TicketUsedEvent`.
+Event'ler: `TicketIssuanceCreatedEvent`, `TicketIssuanceConfirmedEvent`, `TicketIssuanceCancelledEvent`,
+`TicketReleasedEvent`, `TicketUsedEvent`.
 
-Yalnızca **onaylı** bilet kesimi koltuğu "satılmış" yapar. Ödenmemiş kesim koltuğu korumaz; koltuğu o sırada
-hold ya da rezervasyon korur.
+Koltuğun sahipliği el değiştirir: hold → bilet kesimi. Kesim oluşturulurken hold'lar aynı transaction'da silinir;
+o andan sonra koltuğu kesim korur. Ödeme süresi (10 dakika) dolarsa koltuk yeniden serbesttir ve kesim iptal
+edilir. Aynı koltuk için ikinci bir kesim, aynı müşteriden gelse bile reddedilir.
 
 ## Purchases
+
+### PaymentRequest
+
+Ticketing'deki bir bilet kesiminin Purchases'taki kopyası: ödenmeyi bekleyen şey. Kimliği bilet kesiminin
+kimliğidir. `TicketIssuanceCreatedIntegrationEvent` ile oluşur.
+
+| Alan | Ne için |
+|---|---|
+| `PayerId` | Ödemeyi yalnızca borçlusu yapabilir |
+| `AmountDue` | Ödenen tutar tam olarak bu olmalı |
+| `PaymentDueUtc` | Bu andan sonra ödeme kabul edilmez |
+| `Status` | `Open`, `Paid`, `Cancelled` |
+
+Kural: `EnsurePayable` — bir kez, zamanında ve tam tutarla ödenir.
 
 ### Purchase
 
@@ -194,15 +217,22 @@ hold ya da rezervasyon korur.
 | Başka aggregate'lere bağ | `TicketIssuanceId` |
 | Dosya | `BoundedContexts/Purchases/Purchase.cs` |
 
+```mermaid
+stateDiagram-v2
+    [*] --> Completed: ödeme sağlayıcısı onayladı
+    Completed --> Refunded: Ticketing bileti onaylayamadı
+```
+
 | Değişmez | Nerede |
 |---|---|
-| Ödeyen, tutar ve bilet kesimi zorunlu | Kurucu |
-| Oluşturulduktan sonra değişmez | Tüm setter'lar `private` |
+| Ödeyen, tutar, bilet kesimi ve sağlayıcının ödeme referansı zorunlu | Kurucu |
+| Alanları dışarıdan değiştirilemez | Tüm setter'lar `private` |
+| İade tekrarlanabilir: ikinci kez çağrılırsa hiçbir şey değişmez | `Refund` |
 
-Aggregate dışındaki kurallar (`PurchaseAppService`): bilet kesimi var olmalı ve ödeyene ait olmalı; tutar bilet
-toplamıyla eşleşmeli; aynı kesim iki kez ödenemez.
+Kart bilgileri saklanmaz; ödeme sağlayıcısına (`IPaymentGateway`) verilir ve yalnızca dönen referans tutulur.
+Bir bilet kesimi için tek satın alma olabilir (`Purchases.TicketIssuanceId` üzerinde unique index).
 
-Event: `PurchaseCreatedEvent`.
+Event'ler: `PurchaseCreatedEvent`, `PurchaseRefundedEvent`.
 
 ## Accounts
 
@@ -220,11 +250,18 @@ Bunlar hiçbir aggregate'in içinde değildir; domain servisinde durur.
 | Kural | Servis | Çağıran |
 |---|---|---|
 | Bir koltuk aynı seansta tek müşteride olabilir | `SeatAvailabilityService.EnsureSeatsAreFree` | Hold, rezervasyon ve bilet servisleri |
-| Boş koltuk sayısı = salon − (satılmış + rezerve) | `SeatAvailabilityService.CountAvailableSeats` | Rezervasyon onayı |
+| Boş koltuk sayısı = salon − (satılmış + ödeme bekleyen + rezerve) | `SeatAvailabilityService.CountAvailableSeats` | Rezervasyon onayı |
+| Bir salonun seansları çakışmaz; film çıkış tarihinden önce programlanmaz | `HallProgramPolicy.EnsureCanBeScheduled` | Programlama |
 | Rezerve koltukların onaylı hold'u olmalı | `ReservationEligibilityPolicy.ValidateOwnershipAndValidity` | Rezervasyon onayı |
 
-"Bir koltuk tek müşteride" kuralının son savunma hattı veritabanındadır: `Ticketing.SeatHolds` üzerinde
-`(ScheduledMovieShowId, ScreeningDate, Row, Number)` unique index. Aynı anda gelen iki istekten biri reddedilir.
+"Bir koltuk tek müşteride" kuralının son savunma hattı veritabanındadır; aynı anda gelen iki istekten biri reddedilir.
+
+| Aşama | Kısıt |
+|---|---|
+| Koltuk tutma | `Ticketing.SeatHolds` üzerinde `(ScheduledMovieShowId, ScreeningDate, Row, Number)` unique index |
+| Bilet kesme ve satış | `Ticketing.LiveTicketSeats`: iptal edilmemiş kesimlerin biletleri üzerinde unique index'li görünüm (indexed view) |
+| Ödeme | `Purchases.Purchases.TicketIssuanceId` unique index |
+| Programlama | `CinemaHallSnapshot.ProgramVersion` eşzamanlılık belirteci |
 
 ## Özet tablo
 
@@ -237,6 +274,7 @@ Bunlar hiçbir aggregate'in içinde değildir; domain servisinde durur.
 | Ticketing | `ScheduledMovieShow` | — | — | 0 |
 | Ticketing | `SeatHold` | — | Pending → Confirmed | 2 |
 | Ticketing | `Reservation` | `ReservationSeat` | Created → Confirmed → Completed / Expired / Canceled | 7 |
-| Ticketing | `TicketIssuance` | `Ticket` | Created → Confirmed / Cancelled | 4 |
-| Purchases | `Purchase` | — | — | 1 |
+| Ticketing | `TicketIssuance` | `Ticket` | Created → Confirmed / Cancelled | 5 |
+| Purchases | `PaymentRequest` | — | Open → Paid / Cancelled | 0 |
+| Purchases | `Purchase` | — | Completed → Refunded | 2 |
 | Accounts | `User`, `RefreshToken` | — | — | 0 |

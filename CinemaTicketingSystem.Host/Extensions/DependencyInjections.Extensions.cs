@@ -3,7 +3,9 @@
 using CinemaTicketingSystem.Application;
 using CinemaTicketingSystem.Application.Contracts.Contracts;
 using CinemaTicketingSystem.Application.Contracts.DependencyInjections;
+using CinemaTicketingSystem.Application.Purchase.IntegrationEventHandlers;
 using CinemaTicketingSystem.Application.Schedules.IntegrationEventHandlers;
+using CinemaTicketingSystem.WebApi.Host.Payments;
 using CinemaTicketingSystem.Application.Ticketing.EventHandlers;
 using CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
 using CinemaTicketingSystem.Domain.Repositories;
@@ -51,6 +53,17 @@ public static class ServiceCollectionExtensions
             .AddIntegrationEventHandler<PurchaseCreatedIntegrationEvent, PurchaseCreatedIntegrationEventHandler>();
         services
             .AddIntegrationEventHandler<MovieScheduledIntegrationEvent, MovieScheduledIntegrationEventHandler>();
+        services
+            .AddIntegrationEventHandler<TicketIssuanceCreatedIntegrationEvent,
+                TicketIssuanceCreatedIntegrationEventHandler>();
+        services
+            .AddIntegrationEventHandler<TicketIssuanceCancelledIntegrationEvent,
+                TicketIssuanceCancelledIntegrationEventHandler>();
+        services
+            .AddIntegrationEventHandler<PurchaseRejectedIntegrationEvent, PurchaseRejectedIntegrationEventHandler>();
+
+        // The payment provider. This one is a stand-in for development; a real provider replaces it here.
+        services.AddSingleton<IPaymentGateway, FakePaymentGateway>();
 
         // Domain events: in-process dispatcher + every IDomainEventHandler<T> of the application layer.
         services.AddDomainEventDispatching(typeof(ApplicationAssembly).Assembly);
@@ -103,7 +116,7 @@ public static class ServiceCollectionExtensions
             options.Password.RequireDigit = false;
             options.Password.RequireLowercase = false;
             options.Password.RequireUppercase = false;
-            options.Password.RequiredLength = 6;
+            options.Password.RequiredLength = AccountConst.PasswordMinLength;
             options.Password.RequireNonAlphanumeric = false;
         }).AddEntityFrameworkStores<AppDbContext>();
 

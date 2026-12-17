@@ -43,6 +43,17 @@ public static class ErrorCodes
     public const string ReservationNotConfirmed = "Ticketing:ReservationNotConfirmed";
     public const string TicketIssuanceNotFound = "Ticketing:TicketIssuanceNotFound";
 
+    public const string SeatAwaitingPayment = "Ticketing:SeatAwaitingPayment";
+    public const string ScreeningDatePassed = "Ticketing:ScreeningDatePassed";
+    public const string ScreeningDateOutOfRange = "Ticketing:ScreeningDateOutOfRange";
+    public const string TicketIssuanceCancelled = "Ticketing:TicketIssuanceCancelled";
+
+    public const string MovieNotReleasedYet = "Schedule:MovieNotReleasedYet";
+    public const string HallProgramChanged = "Schedule:HallProgramChanged";
+    public const string InvalidScreeningPeriod = "Schedule:InvalidScreeningPeriod";
+
+    public const string PaymentWindowExpired = "Purchase:PaymentWindowExpired";
+    public const string PaymentDeclined = "Purchase:PaymentDeclined";
     public const string TicketIssuanceAlreadyPaid = "Purchase:TicketIssuanceAlreadyPaid";
     public const string PurchasePriceMismatch = "Purchase:PriceMismatch";
 
@@ -54,6 +65,7 @@ public static class ErrorCodes
 
 
     public const string BadRequestTitle = "Common:BadRequestTitle";
+    public const string ConcurrentChange = "Common:ConcurrentChange";
     public const string ServerErrorTitle = "Common:ServerErrorTitle";
     public const string ServerErrorDetail = "Common:ServerErrorDetail";
 }

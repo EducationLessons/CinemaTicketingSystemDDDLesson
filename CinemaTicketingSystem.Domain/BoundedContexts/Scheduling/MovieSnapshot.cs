@@ -16,14 +16,23 @@ public class MovieSnapshot : AggregateRoot<Guid>
     }
 
     public MovieSnapshot(Guid movieId, Duration duration,
-        ScreeningTechnology supportedTechnology)
+        ScreeningTechnology supportedTechnology, DateOnly? earliestScreeningDate = null)
     {
+        EarliestScreeningDate = earliestScreeningDate;
         Id = Guard.Against.Default(movieId, nameof(movieId));
         Duration = Guard.Against.Null(duration, nameof(duration));
         SupportedTechnology = supportedTechnology;
     }
 
     public Duration Duration { get; private set; } = null!;
+
+    /// <summary>The release date copied from Catalog; null when the movie can be screened at any time.</summary>
+    public DateOnly? EarliestScreeningDate { get; private set; }
+
+    public bool CanBeScreenedFrom(DateOnly firstScreeningDate)
+    {
+        return EarliestScreeningDate is null || firstScreeningDate >= EarliestScreeningDate;
+    }
 
     public ScreeningTechnology SupportedTechnology { get; private set; } = ScreeningTechnology.Standard;
 

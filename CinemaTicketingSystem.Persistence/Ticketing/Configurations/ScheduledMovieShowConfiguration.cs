@@ -20,6 +20,8 @@ internal class ScheduledMovieShowConfiguration : IEntityTypeConfiguration<Schedu
         builder.Property(x => x.HallId).IsRequired();
         builder.Property(x => x.StartTime).HasColumnType("time").IsRequired();
         builder.Property(x => x.EndTime).HasColumnType("time").IsRequired();
+        builder.Property(x => x.FirstScreeningDate).IsRequired();
+        builder.Property(x => x.LastScreeningDate).IsRequired();
         builder.Ignore(x => x.HallSeatCount);
 
         builder.Property(x => x.HallSeats)

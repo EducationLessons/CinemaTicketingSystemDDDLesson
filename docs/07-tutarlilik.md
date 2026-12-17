@@ -54,7 +54,8 @@ Projede aynı context içinde bu kural bilinçli olarak esnetiliyor:
 | Tetikleyen | Aynı transaction'da değişen diğer aggregate'ler | Neden anında |
 |---|---|---|
 | `Reservation.Confirm()` | Rezerve koltukların `SeatHold`'ları silinir | Rezervasyon koltuğu koruyor; hold artık gereksiz |
-| `TicketIssuance.Confirm()` | Biletlerin `SeatHold`'ları silinir; varsa `Reservation` tamamlanır | Ödenmiş bilet ile "hâlâ bekleyen" rezervasyon aynı anda görünmemeli |
+| Bilet kesme | Kullanılan `SeatHold`'lar silinir; süresi dolmuş eski kesimler iptal edilir | Koltuğun sahipliği hold'dan kesime geçer; arada boşluk olmamalı |
+| `TicketIssuance.Confirm()` | Varsa `Reservation` tamamlanır | Ödenmiş bilet ile "hâlâ bekleyen" rezervasyon aynı anda görünmemeli |
 | Hold oluşturma | Birden çok `SeatHold` birlikte eklenir; süresi dolmuş eskiler silinir | Müşteri iki koltuk istediyse ya ikisi ya hiçbiri |
 
 Bedeli: bu aggregate'ler aynı veritabanında olmak zorunda. Ticketing tek bir context olduğu için sorun değil.
@@ -89,7 +90,9 @@ mesaj yeniden gönderilir. Bu yüzden her tüketici aynı mesajı ikinci kez ald
 | `CinemaHallCreatedIntegrationEventHandler` | Snapshot varsa çıkar |
 | `MovieCreatedIntegrationEventHandler` | Snapshot varsa çıkar |
 | `MovieScheduledIntegrationEventHandler` | Gösterim kopyası varsa çıkar |
+| `TicketIssuanceCreatedIntegrationEventHandler` | Ödeme talebi varsa çıkar |
 | `PurchaseCreatedIntegrationEventHandler` | `TicketIssuance.Confirm()` zaten onaylıysa hiçbir şey yapmaz, event üretmez |
+| `PurchaseRejectedIntegrationEventHandler` | Satın alma zaten iade edilmişse çıkar |
 
 Aynı düşünce API tarafında da var: bir rezervasyonu ikinci kez onaylamak hata değildir, `204` döner.
 
@@ -130,6 +133,37 @@ kontrolü yarışı kaçırdı ve index devreye girdi. Index olmasa çifte hold 
 Ders: "önce kontrol et, sonra yaz" eşzamanlı isteklerde yetmez. Değişmez ya tek bir aggregate'in içinde
 (optimistic concurrency ile) ya da veritabanı kısıtıyla korunmalıdır.
 
+### Aynı kuralın dört savunma hattı
+
+Koltuğun sahipliği aşamalardan geçer: hold → (rezervasyon) → bilet kesimi → satış. Her aşamanın kendi kısıtı var:
+
+| Aşama | Yarış | Kısıt | Sınandı |
+|---|---|---|---|
+| Koltuk tutma | İki müşteri aynı koltuk | `SeatHolds` unique index | 10 turda 10 tek kazanan |
+| Bilet kesme | Aynı istek iki kez (çift tıklama) | `LiveTicketSeats` unique index'li görünüm; hold bir kez silinebilir | 5 turda 5 tek kesim |
+| Ödeme | Aynı kesim için iki ödeme | `Purchases.TicketIssuanceId` unique index; kaybeden ödeme iade edilir | Bir `204`, bir `409` |
+| Programlama | Aynı salona çakışan iki seans | `CinemaHallSnapshot.ProgramVersion` eşzamanlılık belirteci | 5 turda 5 tek kayıt |
+
+`LiveTicketSeats` bir **indexed view**'dur: iptal edilmemiş kesimlerin biletlerini `(gösterim, gün, sıra, numara)`
+olarak listeler ve üzerinde unique index vardır. Koltuk `Tickets` tablosunda, gösterim ve gün `TicketIssuance`
+tablosunda durduğu için sıradan bir unique index bu kuralı ifade edemez.
+
+Kaybeden istek `409` alır. Özel bir mesajı olmayan çakışmalar için `ConflictExceptionHandler` genel bir "tekrar
+deneyin" yanıtı döner.
+
+## Telafi (compensation)
+
+İki context'i tek transaction'a almak mümkün değildir. Ödeme Purchases'ta alınır, bilet Ticketing'de onaylanır;
+ikisinin arasında RabbitMQ vardır.
+
+| Durum | Ne olur |
+|---|---|
+| Ödeme süresi dolmuş | Purchases kendi kopyasına bakar ve ödemeyi baştan reddeder (`409`) |
+| Ödeme son saniyede alındı, onay gelmeden kesim iptal edildi | Ticketing `PurchaseRejectedIntegrationEvent` yayınlar → Purchases iade eder, satın alma `Refunded` olur |
+| Aynı kesim için iki ödeme aynı anda geçti | Unique index birini reddeder; o istek kendi çekimini hemen iade eder |
+
+İkinci satırı seyrekleştirmek için arka plan işi, ödeme süresi dolan kesimi 1 dakika gecikmeyle iptal eder.
+
 ## Zamana bağlı kurallar
 
 Bazı durumlar bir istekle değil, zamanın geçmesiyle değişir.
@@ -138,6 +172,8 @@ Bazı durumlar bir istekle değil, zamanın geçmesiyle değişir.
 |---|---|---|
 | Hold 5 dakikada sona erer | `SeatHold.IsExpired()` saati okur; süresi dolan hold koltuğu tutmaz | `TicketingMaintenanceHostedService` siler |
 | Rezervasyon seanstan 4 saat önce sona erer | Sorgu `ExpirationTime > şimdi` ölçütünü içerir | Aynı iş `Expired` yapar, `ReservationExpiredEvent` üretir |
+| Ödenmeyen bilet kesimi 10 dakikada koltuğu bırakır | `TicketIssuance.OccupiesSeat()` saati okur | Aynı iş `Cancelled` yapar; Purchases'a event gider |
+| Başlamış ya da geçmiş seansa koltuk alınmaz | `ScheduledMovieShow.EnsureCanBeBooked()` saati okur | — |
 
 Önemli ayrıntı: kuralın doğruluğu arka plan işine **bağlı değildir**. İş hiç çalışmasa bile süresi dolmuş bir hold
 ya da rezervasyon koltuğu tutmaz, çünkü her okuma saati kontrol eder. İş yalnızca kayıtları temizler ve event'i
@@ -154,7 +190,8 @@ Saat tek bir yerden okunur: `DomainClock.UtcNow`. Her yerde UTC.
 | Integration event kaybolmaz | Transactional outbox |
 | Mesaj iki kez gelirse zarar vermez | Idempotent tüketiciler |
 | Bozuk mesaj kuyruğu tıkamaz | 3 deneme + dead-letter kuyruğu |
-| Bir koltuk tek müşteride | Domain servisi + unique index |
+| Bir koltuk tek müşteride, bir kez satılır | Domain servisi + her aşamada veritabanı kısıtı |
+| Ödeme alındıysa ya bilet onaylanır ya para iade edilir | Telafi event'i |
 | Süre dolunca hak biter | Her okumada saat kontrolü + temizlik işi |
 
 ## Derste sorulacak sorular

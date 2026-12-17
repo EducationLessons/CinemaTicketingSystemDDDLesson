@@ -13,12 +13,12 @@ flowchart TB
     CAT["<b>Catalog</b><br/>Cinema, Movie"]
     SCH["<b>Scheduling</b><br/>Schedule<br/>MovieSnapshot, CinemaHallSnapshot"]
     TIC["<b>Ticketing</b><br/>SeatHold, Reservation, TicketIssuance<br/>ScheduledMovieShow"]
-    PUR["<b>Purchases</b><br/>Purchase"]
+    PUR["<b>Purchases</b><br/>Purchase, PaymentRequest"]
 
     CAT -- "CinemaHallCreatedIntegrationEvent<br/>MovieCreatedIntegrationEvent<br/>(U → D, Published Language + ACL)" --> SCH
     SCH -- "MovieScheduledIntegrationEvent<br/>(U → D, Published Language + ACL)" --> TIC
-    PUR -- "PurchaseCreatedIntegrationEvent<br/>(U → D, Published Language)" --> TIC
-    TIC -. "bilet tutarı ve sahibi<br/>(senkron sorgu, Customer-Supplier)" .-> PUR
+    TIC -- "TicketIssuanceCreatedIntegrationEvent<br/>TicketIssuanceCancelledIntegrationEvent<br/>PurchaseRejectedIntegrationEvent<br/>(Published Language + ACL)" --> PUR
+    PUR -- "PurchaseCreatedIntegrationEvent<br/>(Published Language)" --> TIC
     ACC -. "UserId, JWT içinde<br/>(Conformist)" .-> TIC
     ACC -. "UserId, JWT içinde<br/>(Conformist)" .-> PUR
 
@@ -29,7 +29,7 @@ flowchart TB
     SK -.- ACC
 ```
 
-Düz ok: asenkron integration event. Kesikli ok: event olmayan bağımlılık. **U** upstream (bilginin kaynağı),
+Düz ok: asenkron integration event. Kesikli ok: event olmayan bağımlılık. Context'ler arasında senkron çağrı yoktur. **U** upstream (bilginin kaynağı),
 **D** downstream (bilgiyi kullanan).
 
 ## İlişkiler
@@ -39,8 +39,10 @@ Düz ok: asenkron integration event. Kesikli ok: event olmayan bağımlılık. *
 | Catalog | Scheduling | Salon: koltuk sayısı, teknoloji, koltuk düzeni | `CinemaHallCreatedIntegrationEvent` | Published Language + Anti-Corruption Layer |
 | Catalog | Scheduling | Film: süre, teknoloji | `MovieCreatedIntegrationEvent` | Published Language + Anti-Corruption Layer |
 | Scheduling | Ticketing | Seans: saat, bilet fiyatı, salonun koltukları | `MovieScheduledIntegrationEvent` | Published Language + Anti-Corruption Layer |
+| Ticketing | Purchases | Ödenecek şey: kim, ne kadar, ne zamana kadar | `TicketIssuanceCreatedIntegrationEvent` | Published Language + Anti-Corruption Layer |
+| Ticketing | Purchases | "Bu kesim iptal oldu, artık ödenemez" | `TicketIssuanceCancelledIntegrationEvent` | Published Language |
 | Purchases | Ticketing | "Bu biletler ödendi" | `PurchaseCreatedIntegrationEvent` | Published Language |
-| Ticketing | Purchases | Bilet kesiminin tutarı, sahibi, ödenmiş mi | `ITicketIssuanceQueryService` (senkron) | Customer-Supplier |
+| Ticketing | Purchases | "Bu ödemeyi onaylayamadım, iade et" | `PurchaseRejectedIntegrationEvent` | Published Language (telafi) |
 | Accounts | Ticketing, Purchases | Kullanıcının kimliği | JWT'deki kullanıcı kimliği (`IUserContext`) | Conformist |
 | Shared Kernel | Hepsi | Temel sınıflar ve ortak value object'ler | Proje referansı | Shared Kernel |
 
@@ -71,6 +73,7 @@ handler'ları bu işi yapar:
 | `CinemaHallCreatedIntegrationEvent` | `CinemaHallCreatedIntegrationEventHandler` | `CinemaHallSnapshot` |
 | `MovieCreatedIntegrationEvent` | `MovieCreatedIntegrationEventHandler` | `MovieSnapshot` |
 | `MovieScheduledIntegrationEvent` | `MovieScheduledIntegrationEventHandler` | `ScheduledMovieShow` |
+| `TicketIssuanceCreatedIntegrationEvent` | `TicketIssuanceCreatedIntegrationEventHandler` | `PaymentRequest` |
 
 ```csharp
 // Scheduling, Catalog'un "int" olarak yolladığı değeri kendi diline çevirir
@@ -81,13 +84,17 @@ MovieSnapshot snapshot = new(message.MovieId, new Duration(message.DurationMinut
 Sonuç: Scheduling'in kodu `Movie` sınıfını hiç görmez. Catalog poster alanını silse ya da yüz yeni alan eklese
 Scheduling derlenmeye devam eder.
 
-### Customer-Supplier
-Downstream'in ihtiyacı upstream'in planını etkiler. Purchases ödeme almadan önce Ticketing'e sorar: bu bilet kesimi
-var mı, bu müşterinin mi, tutarı ne, zaten ödenmiş mi? Ticketing bu soruya özel bir yanıt modeli sunar
-(`TicketIssuancePaymentInfo`); `TicketIssuance` aggregate'ini dışarı vermez.
+### İki yönlü ilişki ve telafi
+Ticketing ile Purchases birbirine iki yönde de event gönderir; hiçbiri diğerini çağırmaz.
 
-Bu, haritadaki tek senkron çağrıdır. Bilerek böyle: ödeme anında tutarın o an doğru olması gerekir, birkaç saniye
-eski bir kopya kabul edilemez.
+1. Ticketing bilet keser → `TicketIssuanceCreatedIntegrationEvent` → Purchases kendi `PaymentRequest` kopyasını oluşturur.
+2. Müşteri öder → Purchases yalnızca kendi kopyasına bakar (sahibi, tutar, son ödeme anı) → `PurchaseCreatedIntegrationEvent`.
+3. Ticketing bileti onaylar.
+
+İki context aynı transaction'da olmadığı için bir boşluk vardır: ödeme son saniyede kabul edilmiş, ama onay
+Ticketing'e ulaşmadan kesim iptal edilmiş olabilir. O durumda Ticketing `PurchaseRejectedIntegrationEvent` yayınlar,
+Purchases parayı iade eder ve satın almayı `Refunded` yapar. Buna **telafi** (compensation) denir: dağıtık bir
+işlemde geri alınamayan adım, onu tersine çeviren ikinci bir adımla dengelenir.
 
 ### Conformist
 Downstream, upstream'in modelini olduğu gibi kabul eder. Ticketing ve Purchases, Accounts'un ürettiği kullanıcı
@@ -102,16 +109,16 @@ ve herkesin aynı anladığı birkaç value object vardır (`Price`, `SeatPositi
 ## Bağımlılık yönü
 
 ```
-Catalog ──► Scheduling ──► Ticketing ◄── Purchases
-                               ▲              │
-                               └──────────────┘  (ödeme öncesi sorgu)
+Catalog ──► Scheduling ──► Ticketing ◄──► Purchases
+                                        (iki yönde de yalnızca event)
 Accounts ──► Ticketing, Purchases  (yalnızca kimlik)
 ```
 
 - **Catalog** kimseyi tanımaz. En bağımsız context.
 - **Ticketing** en çok bilgiyi tüketen context: seans bilgisini Scheduling'den, ödeme haberini Purchases'tan alır.
   Core alt alan olması bununla tutarlıdır; diğerleri ona hizmet eder.
-- **Ticketing ↔ Purchases** çift yönlüdür: Purchases sorar (senkron), sonra haber verir (event).
+- **Ticketing ↔ Purchases** çift yönlüdür ama iki yön de event'tir: Ticketing ödenecek şeyi bildirir, Purchases
+  ödendiğini bildirir. Biri çalışmıyorken diğeri işine devam eder.
 
 ## Haritada olmayanlar
 
@@ -134,5 +141,6 @@ Harita kodla birlikte değişti; değişiklikler [inceleme raporunda](ddd-review
 | Ticketing, Scheduling'i her istekte senkron sorguluyordu | `MovieScheduledIntegrationEvent` ile kendi kopyasını tutuyor |
 | Integration event'ler `Duration`, `PayerId` gibi domain tiplerini taşıyordu | Yalnızca ilkel tipler |
 | Aggregate'ler integration event'i kendileri üretiyordu | Aggregate domain event üretir; application katmanı çevirir |
+| Purchases, ödeme öncesi Ticketing'i senkron sorguluyordu | `TicketIssuanceCreatedIntegrationEvent` ile kendi `PaymentRequest` kopyasını tutuyor |
 
 Ayrıntılı mekanizma: [Bounded context'ler nasıl konuşuyor](03-bounded-context-iletisimi.md).

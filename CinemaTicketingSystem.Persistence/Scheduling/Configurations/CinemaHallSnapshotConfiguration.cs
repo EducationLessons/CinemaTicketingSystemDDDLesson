@@ -26,6 +26,9 @@ public class CinemaHallSnapshotConfiguration : IEntityTypeConfiguration<CinemaHa
 
         builder.Property(ms => ms.SupportedTechnologies);
 
+        // Optimistic concurrency: two requests cannot change one hall's programme at the same moment.
+        builder.Property(ms => ms.ProgramVersion).IsConcurrencyToken();
+
         builder.Property(ms => ms.Seats)
             .HasConversion(seats => seats.ToString(), value => SeatLayout.Parse(value))
             .HasColumnName("Seats")

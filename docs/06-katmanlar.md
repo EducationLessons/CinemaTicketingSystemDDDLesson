@@ -54,7 +54,7 @@ flowchart TB
 Okunacak üç şey:
 
 1. **`Domain` yalnızca `SharedKernel`'e bağımlıdır.** EF Core, ASP.NET, RabbitMQ referansı yoktur. Domain testleri
-   veritabanı olmadan, milisaniyeler içinde çalışır (218 test).
+   veritabanı olmadan, milisaniyeler içinde çalışır (231 test).
 2. **`Presentation.API` domain'i görmez.** Endpoint'ler yalnızca `Application.Contracts`'taki arayüzleri ve
    DTO'ları bilir. Bir endpoint yanlışlıkla bir aggregate'i dışarı veremez.
 3. **Her şeyi bilen tek proje `Host`'tur.** Arayüzleri uygulamalarla orada eşleştirir.
@@ -72,6 +72,7 @@ uygulaması dışarıda.
 | `IIntegrationEventOutbox` — Application.Contracts | `IntegrationEventOutbox` — Persistence |
 | `IIntegrationEventBus` — SharedKernel | `IntegrationEventBus` (RabbitMQ) — Messaging |
 | `IUserContext` — SharedKernel | `UserContext` (JWT) — Authentication |
+| `IPaymentGateway` — Application.Contracts | `FakePaymentGateway` (geliştirme için taklit) — Host |
 
 RabbitMQ yerine başka bir kuyruk kullanmak, yalnızca `Infrastructure.Messaging` projesini değiştirmek demektir.
 Bu projede bu gerçekten yapıldı: MassTransit'ten `RabbitMQ.Client`'a geçilirken domain ve application koduna

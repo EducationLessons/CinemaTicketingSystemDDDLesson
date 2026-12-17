@@ -15,8 +15,8 @@ public static class CancelSeatHoldEndpoint
     public static RouteGroupBuilder CancelSeatHoldGroupItemEndpoint(this RouteGroupBuilder group)
     {
         group.MapPost("/seatholds/cancel",
-                async ([FromServices] ISeatHoldAppService seatHoldAppService) =>
-                (await seatHoldAppService.Cancel()).ToGenericResult())
+                async (CancelSeatHoldRequest request, [FromServices] ISeatHoldAppService seatHoldAppService) =>
+                (await seatHoldAppService.Cancel(request)).ToGenericResult())
             .WithName("CancelSeatHold")
             .MapToApiVersion(1, 0);
 

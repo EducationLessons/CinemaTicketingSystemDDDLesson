@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217201151_AddTicketIssuanceReservationId";
+    public override string LastMigrationId => "20261217223721_AddScreeningPeriodPaymentWindowAndPaymentRequests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -157,6 +157,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Seats", "catalogs");
             });
 
+        modelBuilder.Entity("CinemaTicketingSystem.Domain.BoundedContexts.Purchases.PaymentRequest", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<Guid>("PayerId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<DateTime>("PaymentDueUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
+                b.HasKey("Id");
+
+                b.ToTable("PaymentRequests", "Purchases");
+            });
+
         modelBuilder.Entity("CinemaTicketingSystem.Domain.BoundedContexts.Purchases.Purchase", b =>
             {
                 b.Property<Guid>("Id")
@@ -168,10 +187,24 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("PayerId")
                     .HasColumnType("uniqueidentifier");
 
+                b.Property<string>("PaymentReference")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<DateTime?>("RefundedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<int>("Status")
+                    .HasColumnType("int");
+
                 b.Property<Guid>("TicketIssuanceId")
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("TicketIssuanceId")
+                    .IsUnique();
 
                 b.ToTable("Purchases", "Purchases");
             });
@@ -180,6 +213,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("ProgramVersion")
+                    .IsConcurrencyToken()
+                    .HasColumnType("int");
 
                 b.Property<short>("SeatCount")
                     .HasColumnType("smallint");
@@ -203,6 +240,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly?>("EarliestScreeningDate")
+                    .HasColumnType("date");
 
                 b.Property<int>("SupportedTechnology")
                     .HasColumnType("int");
@@ -291,6 +331,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsDiscountApplied")
                     .HasColumnType("bit");
 
+                b.Property<DateTime?>("PaymentDueUtc")
+                    .HasColumnType("datetime2");
+
                 b.Property<Guid?>("ReservationId")
                     .HasColumnType("uniqueidentifier");
 
@@ -359,6 +402,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<TimeOnly>("EndTime")
                     .HasColumnType("time");
 
+                b.Property<DateOnly>("FirstScreeningDate")
+                    .HasColumnType("date");
+
                 b.Property<Guid>("HallId")
                     .HasColumnType("uniqueidentifier");
 
@@ -366,6 +412,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasColumnType("nvarchar(max)")
                     .HasColumnName("HallSeats");
+
+                b.Property<DateOnly>("LastScreeningDate")
+                    .HasColumnType("date");
 
                 b.Property<Guid>("MovieId")
                     .HasColumnType("uniqueidentifier");
@@ -757,6 +806,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("CinemaTicketingSystem.Domain.BoundedContexts.Purchases.PaymentRequest", b =>
+            {
+                b.OwnsOne("CinemaTicketingSystem.SharedKernel.ValueObjects.Price", "AmountDue", b1 =>
+                    {
+                        b1.Property<Guid>("PaymentRequestId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(9, 2)
+                            .HasColumnType("decimal(9,2)")
+                            .HasColumnName("Amount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("nvarchar(3)")
+                            .HasColumnName("Currency");
+
+                        b1.HasKey("PaymentRequestId");
+
+                        b1.ToTable("PaymentRequests", "Purchases");
+
+                        b1.WithOwner()
+                            .HasForeignKey("PaymentRequestId");
+                    });
+
+                b.Navigation("AmountDue")
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("CinemaTicketingSystem.Domain.BoundedContexts.Purchases.Purchase", b =>
             {
                 b.OwnsOne("CinemaTicketingSystem.SharedKernel.ValueObjects.Price", "TotalPrice", b1 =>
@@ -836,6 +915,27 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasForeignKey("ScheduleId");
                     });
 
+                b.OwnsOne("CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.ScreeningPeriod", "ScreeningPeriod", b1 =>
+                    {
+                        b1.Property<Guid>("ScheduleId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<DateOnly>("FirstScreeningDate")
+                            .HasColumnType("date")
+                            .HasColumnName("FirstScreeningDate");
+
+                        b1.Property<DateOnly>("LastScreeningDate")
+                            .HasColumnType("date")
+                            .HasColumnName("LastScreeningDate");
+
+                        b1.HasKey("ScheduleId");
+
+                        b1.ToTable("Schedules", "scheduling");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ScheduleId");
+                    });
+
                 b.OwnsOne("CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.ShowTime", "ShowTime", b1 =>
                     {
                         b1.Property<Guid>("ScheduleId")
@@ -856,6 +956,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                         b1.WithOwner()
                             .HasForeignKey("ScheduleId");
                     });
+
+                b.Navigation("ScreeningPeriod")
+                    .IsRequired();
 
                 b.Navigation("ShowTime")
                     .IsRequired();

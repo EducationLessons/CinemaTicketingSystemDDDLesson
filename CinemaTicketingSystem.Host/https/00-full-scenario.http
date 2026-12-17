@@ -3,7 +3,7 @@
 # Run the requests from top to bottom ("Run All Requests in File"). Each request stores what the next
 # ones need (accessToken, cinemaId, hallId, movieId, scheduleId, ...) as a global variable.
 # Needs: SQL Server with migrations applied (DbMigrator) and RabbitMQ on localhost:5672.
-# Contexts talk through RabbitMQ, so two requests wait ~1.5 s for the previous step's events to arrive.
+# Contexts talk through RabbitMQ, so four requests wait ~1.5 s for the previous step's events to arrive.
 @HostAddress = http://localhost:5094
 
 # ====================================================================================================
@@ -164,6 +164,11 @@ Accept: application/json
     // Integration events are asynchronous: give RabbitMQ a moment to deliver the hall and movie snapshots.
     const until = Date.now() + 1500;
     while (Date.now() < until) { }
+
+    // The show plays once a day, from the movie's release date (today + 7) for 60 days.
+    const day = offset => { const d = new Date(); d.setDate(d.getDate() + offset); return d.toISOString().substring(0, 10); };
+    request.variables.set("firstScreeningDate", day(7));
+    request.variables.set("lastScreeningDate", day(67));
 %}
 POST {{HostAddress}}/api/v1/schedules/halls/{{hallId}}/movies
 Accept: application/json
@@ -172,6 +177,8 @@ Content-Type: application/json
 {
   "movieId": "{{movieId}}",
   "startTime": "19:00:00",
+  "firstScreeningDate": "{{firstScreeningDate}}",
+  "lastScreeningDate": "{{lastScreeningDate}}",
   "price": {
     "amount": 100,
     "currency": "TRY"
@@ -266,10 +273,16 @@ Authorization: Bearer {{accessToken}}
     client.test("Reservation is confirmed", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
 %}
 
-### 15. Cancel seat holds (nothing left to cancel: confirming the reservation released its holds)
+### 15. Cancel the seat holds of this screening (nothing left: confirming the reservation released them)
 POST {{HostAddress}}/api/v1/ticketing/seatholds/cancel
 Accept: application/json
+Content-Type: application/json
 Authorization: Bearer {{accessToken}}
+
+{
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
 
 > {%
     client.test("Seat holds are cancelled", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
@@ -286,6 +299,11 @@ Authorization: Bearer {{accessToken}}
 %}
 
 ### 17. Pay for the reserved seats (2 tickets x 100 TRY; the amount must match the ticket total)
+< {%
+    // Purchases learns about the order through RabbitMQ: give the event a moment to arrive.
+    const until = Date.now() + 1500;
+    while (Date.now() < until) { }
+%}
 POST {{HostAddress}}/api/v1/purchases
 Accept: application/json
 Content-Type: application/json
@@ -366,6 +384,11 @@ Authorization: Bearer {{accessToken}}
 # ====================================================================================================
 
 ### 21. Pay for the ticket issuance (2 tickets x 100 TRY)
+< {%
+    // Purchases learns about the order through RabbitMQ: give the event a moment to arrive.
+    const until = Date.now() + 1500;
+    while (Date.now() < until) { }
+%}
 POST {{HostAddress}}/api/v1/purchases
 Accept: application/json
 Content-Type: application/json

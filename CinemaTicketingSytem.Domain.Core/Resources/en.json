@@ -42,5 +42,15 @@
   "Catalog:SeatNotFound": "Seat {0}{1} was not found.",
   "Account:UserAlreadyExists": "A user with this e-mail already exists.",
   "Account:UserNotFound": "User not found.",
-  "Common:BadRequestTitle": "The request could not be read."
+  "Common:BadRequestTitle": "The request could not be read.",
+  "Ticketing:SeatAwaitingPayment": "Seat {0}{1} is part of an order that is waiting for payment.",
+  "Ticketing:ScreeningDatePassed": "This screening has already started or is in the past.",
+  "Ticketing:ScreeningDateOutOfRange": "This show is screened between {0} and {1}.",
+  "Ticketing:TicketIssuanceCancelled": "This ticket order was cancelled.",
+  "Schedule:MovieNotReleasedYet": "The movie cannot be screened before {0}.",
+  "Schedule:HallProgramChanged": "The programme of this hall was changed by another request. Please try again.",
+  "Schedule:InvalidScreeningPeriod": "The last screening date must not be before the first.",
+  "Purchase:PaymentWindowExpired": "The payment time for these tickets has expired.",
+  "Purchase:PaymentDeclined": "The payment was declined.",
+  "Common:ConcurrentChange": "The data was changed by another request at the same moment. Please try again."
 }

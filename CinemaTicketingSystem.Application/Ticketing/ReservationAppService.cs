@@ -33,6 +33,11 @@ public class ReservationAppService(
             return appDependencyService.LocalizeError.Error<CreateReservationResponse>(ErrorCodes.ScheduleNotFound,
                 HttpStatusCode.NotFound);
 
+        DomainResult canBeBooked = show.EnsureCanBeBooked(request.ScreeningDate);
+        if (!canBeBooked.IsSuccess)
+            return appDependencyService.LocalizeError.Error<CreateReservationResponse>(canBeBooked.Error!,
+                canBeBooked.ErrorData);
+
         DomainResult notTooLate = reservationEligibilityPolicy.IsReservationTooLate(show.StartTime,
             request.ScreeningDate);
         if (!notTooLate.IsSuccess)
@@ -52,7 +57,7 @@ public class ReservationAppService(
                 : ErrorCodes.SeatHoldExpired);
 
         DomainResult seatsAreFree = seatAvailabilityService.EnsureSeatsAreFree(customerId, seats, state.SeatHolds,
-            state.ConfirmedIssuances, state.ConfirmedReservations);
+            state.Issuances, state.ConfirmedReservations);
         if (!seatsAreFree.IsSuccess)
             return appDependencyService.LocalizeError.Error<CreateReservationResponse>(seatsAreFree.Error!,
                 seatsAreFree.ErrorData, HttpStatusCode.Conflict);
@@ -92,7 +97,7 @@ public class ReservationAppService(
         List<SeatPosition> seats = reservation.ReservationSeatList.Select(seat => seat.SeatPosition).ToList();
 
         int availableSeatCount = seatAvailabilityService.CountAvailableSeats(show.HallSeatCount,
-            state.ConfirmedIssuances, state.ConfirmedReservations);
+            state.Issuances, state.ConfirmedReservations);
 
         if (availableSeatCount <= 0)
             return appDependencyService.LocalizeError.Error(ErrorCodes.SeatNotAvailable, HttpStatusCode.Conflict);
@@ -109,7 +114,7 @@ public class ReservationAppService(
                 [alreadyReserved.Row, alreadyReserved.Number], HttpStatusCode.Conflict);
 
         DomainResult seatsAreFree = seatAvailabilityService.EnsureSeatsAreFree(customerId, seats, state.SeatHolds,
-            state.ConfirmedIssuances, state.ConfirmedReservations);
+            state.Issuances, state.ConfirmedReservations);
         if (!seatsAreFree.IsSuccess)
             return appDependencyService.LocalizeError.Error(seatsAreFree.Error!, seatsAreFree.ErrorData,
                 HttpStatusCode.Conflict);

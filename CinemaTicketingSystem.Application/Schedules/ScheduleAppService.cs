@@ -1,15 +1,17 @@
-﻿#region
+#region
 
+using System.Net;
 using CinemaTicketingSystem.Application.Contracts;
+using CinemaTicketingSystem.Application.Contracts.Contracts;
 using CinemaTicketingSystem.Application.Contracts.DependencyInjections;
 using CinemaTicketingSystem.Application.Contracts.Schedule;
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.Repositories;
+using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.Services;
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.Specifications;
 using CinemaTicketingSystem.Domain.Repositories;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
-using System.Net;
 
 #endregion
 
@@ -19,32 +21,27 @@ public class ScheduleAppService(
     IGenericRepository<CinemaHallSnapshot> cinemaHallSnapshotRepository,
     IGenericRepository<MovieSnapshot> movieShotRepository,
     MovieHallCompatibilityService movieHallCompatibilityService,
+    HallProgramPolicy hallProgramPolicy,
     IScheduleRepository scheduleRepository,
     AppDependencyService appDependencyService) : IScopedDependency, IScheduleAppService
 {
     public async Task<AppResult> AddMovieToHall(Guid hallId, AddMovieToHallRequest request)
     {
         MovieSnapshot? movie = await movieShotRepository.GetByIdAsync(request.MovieId);
-
         if (movie is null) return appDependencyService.LocalizeError.Error(ErrorCodes.MovieNotFound);
 
-        CinemaHallSnapshot? hallSchedule = await cinemaHallSnapshotRepository.GetByIdAsync(hallId);
+        CinemaHallSnapshot? hall = await cinemaHallSnapshotRepository.GetByIdAsync(hallId);
+        if (hall is null) return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaHallNotFound);
 
-        if (hallSchedule is null) return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaHallNotFound);
-
-        DomainResult compatibilityResult = movieHallCompatibilityService.IsCompatible(movie, hallSchedule);
-
-        if (!compatibilityResult.IsSuccess)
-            return appDependencyService.LocalizeError.Error(compatibilityResult.Error!, compatibilityResult.ErrorData);
+        DomainResult compatible = movieHallCompatibilityService.IsCompatible(movie, hall);
+        if (!compatible.IsSuccess)
+            return appDependencyService.LocalizeError.Error(compatible.Error!, compatible.ErrorData);
 
         ShowTime showTime;
-
         if (request.EndTime.HasValue)
         {
-            bool result = movie.IsValidDuration(request.StartTime, request.EndTime.Value);
-            {
-                if (!result) return appDependencyService.LocalizeError.Error(ErrorCodes.MovieDurationMismatch);
-            }
+            if (!movie.IsValidDuration(request.StartTime, request.EndTime.Value))
+                return appDependencyService.LocalizeError.Error(ErrorCodes.MovieDurationMismatch);
 
             showTime = ShowTime.Create(request.StartTime, request.EndTime.Value);
         }
@@ -53,24 +50,49 @@ public class ScheduleAppService(
             showTime = ShowTime.Create(request.StartTime, movie.Duration);
         }
 
-        List<Schedule> schedules = await scheduleRepository.ListAsync(new SchedulesByHallIdSpec(hallId));
+        // Without dates in the request the show starts today (or on the movie's release date, when that is
+        // later) and runs for the default number of days.
+        DateOnly today = DomainClock.Today;
+        DateOnly firstScreeningDate = request.FirstScreeningDate ??
+                                      (movie.EarliestScreeningDate is { } release && release > today
+                                          ? release
+                                          : today);
+        DateOnly lastScreeningDate = request.LastScreeningDate ??
+                                     firstScreeningDate.AddDays(ScreeningPeriod.DefaultRunDays - 1);
 
-        if (schedules.Any(x => x.ShowTime.ConflictsWith(showTime)))
-        {
-            string conflictingShowTimes = string.Join(", ",
-                schedules.Where(x => x.ShowTime.ConflictsWith(showTime))
-                    .Select(x => x.ShowTime.GetDisplayInfo()));
+        if (lastScreeningDate < firstScreeningDate)
+            return appDependencyService.LocalizeError.Error(ErrorCodes.InvalidScreeningPeriod);
 
+        ScreeningPeriod screeningPeriod = new(firstScreeningDate, lastScreeningDate);
 
-            return appDependencyService.LocalizeError.Error(ErrorCodes.ShowTimeConflict, [conflictingShowTimes],
-                HttpStatusCode.Conflict);
-        }
+        List<Schedule> schedulesOfHall = await scheduleRepository.ListAsync(new SchedulesByHallIdSpec(hallId));
 
-        Schedule schedule = new Schedule(request.MovieId, hallId, showTime,
-            new Price(request.Price.Amount, request.Price.Currency));
+        DomainResult canBeScheduled =
+            hallProgramPolicy.EnsureCanBeScheduled(movie, schedulesOfHall, showTime, screeningPeriod);
+        if (!canBeScheduled.IsSuccess)
+            return appDependencyService.LocalizeError.Error(canBeScheduled.Error!, canBeScheduled.ErrorData,
+                canBeScheduled.Error == ErrorCodes.ShowTimeConflict
+                    ? HttpStatusCode.Conflict
+                    : HttpStatusCode.BadRequest);
+
+        Schedule schedule = new(request.MovieId, hallId, showTime,
+            new Price(request.Price.Amount, request.Price.Currency), screeningPeriod);
+
         await scheduleRepository.AddAsync(schedule);
 
-        await appDependencyService.UnitOfWork.SaveChangesAsync();
+        // Every change of a hall's programme bumps the hall's version. Two requests for the same hall at the
+        // same moment both read the old version; only one of them can write the new one.
+        hall.RegisterProgramChange();
+        await cinemaHallSnapshotRepository.UpdateAsync(hall);
+
+        try
+        {
+            await appDependencyService.UnitOfWork.SaveChangesAsync();
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return appDependencyService.LocalizeError.Error(ErrorCodes.HallProgramChanged, HttpStatusCode.Conflict);
+        }
 
         return AppResult.SuccessAsNoContent();
     }

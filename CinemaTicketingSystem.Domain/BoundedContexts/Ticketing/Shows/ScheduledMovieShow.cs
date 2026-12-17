@@ -21,14 +21,16 @@ public class ScheduledMovieShow : AggregateRoot<Guid>
     }
 
     public ScheduledMovieShow(Guid scheduleId, Guid movieId, Guid hallId, TimeOnly startTime, TimeOnly endTime,
-        Price ticketPrice, SeatLayout hallSeats)
+        Price ticketPrice, SeatLayout hallSeats, DateOnly firstScreeningDate, DateOnly lastScreeningDate)
     {
+        FirstScreeningDate = firstScreeningDate;
+        LastScreeningDate = lastScreeningDate;
         Id = Guard.Against.Default(scheduleId, nameof(scheduleId));
         MovieId = Guard.Against.Default(movieId, nameof(movieId));
         HallId = Guard.Against.Default(hallId, nameof(hallId));
         StartTime = startTime;
         EndTime = endTime;
-        TicketPrice = Guard.Against.Null(ticketPrice, nameof(ticketPrice));
+        TicketPrice = Guard.Against.Null(ticketPrice, nameof(ticketPrice)).Copy();
         HallSeats = Guard.Against.Null(hallSeats, nameof(hallSeats));
     }
 
@@ -39,7 +41,27 @@ public class ScheduledMovieShow : AggregateRoot<Guid>
     public Price TicketPrice { get; private set; } = null!;
     public SeatLayout HallSeats { get; private set; } = SeatLayout.Empty;
 
+    /// <summary>The show is screened once a day from the first to the last screening date.</summary>
+    public DateOnly FirstScreeningDate { get; private set; }
+
+    public DateOnly LastScreeningDate { get; private set; }
+
     public int HallSeatCount => HallSeats.Count;
+
+    /// <summary>
+    ///     A seat can be taken only for a screening that exists and has not started: the day must be one of the
+    ///     show's screening days and its start must still be ahead.
+    /// </summary>
+    public DomainResult EnsureCanBeBooked(DateOnly screeningDate)
+    {
+        if (screeningDate < FirstScreeningDate || screeningDate > LastScreeningDate)
+            return DomainResult.Failure(ErrorCodes.ScreeningDateOutOfRange,
+                FirstScreeningDate.ToString("yyyy-MM-dd"), LastScreeningDate.ToString("yyyy-MM-dd"));
+
+        return screeningDate.ToDateTime(StartTime) <= DomainClock.UtcNow
+            ? DomainResult.Failure(ErrorCodes.ScreeningDatePassed)
+            : DomainResult.Success();
+    }
 
     /// <summary>Every requested seat must be a seat of the hall this show plays in.</summary>
     public DomainResult EnsureSeatsExist(IEnumerable<SeatPosition> seats)

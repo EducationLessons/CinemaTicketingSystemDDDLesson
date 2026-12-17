@@ -42,5 +42,15 @@
   "Catalog:SeatNotFound": "{0}{1} koltuğu bulunamadı.",
   "Account:UserAlreadyExists": "Bu e-posta ile kayıtlı bir kullanıcı zaten var.",
   "Account:UserNotFound": "Kullanıcı bulunamadı.",
-  "Common:BadRequestTitle": "İstek okunamadı."
+  "Common:BadRequestTitle": "İstek okunamadı.",
+  "Ticketing:SeatAwaitingPayment": "{0}{1} koltuğu ödeme bekleyen bir siparişe ait.",
+  "Ticketing:ScreeningDatePassed": "Bu seans başlamış ya da geçmiş bir tarihte.",
+  "Ticketing:ScreeningDateOutOfRange": "Bu gösterim {0} ile {1} tarihleri arasında oynuyor.",
+  "Ticketing:TicketIssuanceCancelled": "Bu bilet siparişi iptal edildi.",
+  "Schedule:MovieNotReleasedYet": "Film {0} tarihinden önce gösterilemez.",
+  "Schedule:HallProgramChanged": "Bu salonun programı başka bir istekle değişti. Lütfen tekrar deneyin.",
+  "Schedule:InvalidScreeningPeriod": "Son gösterim tarihi ilkinden önce olamaz.",
+  "Purchase:PaymentWindowExpired": "Bu biletler için ödeme süresi doldu.",
+  "Purchase:PaymentDeclined": "Ödeme reddedildi.",
+  "Common:ConcurrentChange": "Veri aynı anda başka bir istek tarafından değiştirildi. Lütfen tekrar deneyin."
 }

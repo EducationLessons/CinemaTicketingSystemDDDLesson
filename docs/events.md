@@ -19,24 +19,30 @@ katmanındaki bir domain event handler'ı onu integration event'e çevirip outbo
 
 ## Integration event'ler
 
-Dört tane var; her biri bir context'teki değişikliği, o bilgiye ihtiyacı olan başka bir context'e taşır.
+Yedi tane var; her biri bir context'teki değişikliği, o bilgiye ihtiyacı olan başka bir context'e taşır.
+Context'ler arasında senkron çağrı yoktur.
 
-| Event | Tetikleyen istek | Kimden → kime | Alıcıda ne olur |
+| Event | Tetikleyen | Kimden → kime | Alıcıda ne olur |
 |---|---|---|---|
 | `CinemaHallCreatedIntegrationEvent` | Sinemaya salon ekleme (`POST /catalogs/cinemas/{id}/hall`) | Catalog → Scheduling | Salonun kopyası oluşur: koltuk sayısı, teknoloji, koltuk düzeni |
-| `MovieCreatedIntegrationEvent` | Film ekleme (`POST /catalogs/movies`) | Catalog → Scheduling | Filmin kopyası oluşur: süre, teknoloji |
-| `MovieScheduledIntegrationEvent` | Filmi salona programlama (`POST /schedules/halls/{id}/movies`) | Scheduling → Ticketing | Gösterimin kopyası oluşur: saat, bilet fiyatı, salonun koltukları |
-| `PurchaseCreatedIntegrationEvent` | Ödeme (`POST /purchases`) | Purchases → Ticketing | Bilet onaylanır; aynı işlemde hold'lar silinir, bilet rezervasyondan geldiyse rezervasyon `Completed` olur |
+| `MovieCreatedIntegrationEvent` | Film ekleme (`POST /catalogs/movies`) | Catalog → Scheduling | Filmin kopyası oluşur: süre, teknoloji, en erken gösterim tarihi |
+| `MovieScheduledIntegrationEvent` | Filmi salona programlama (`POST /schedules/halls/{id}/movies`) | Scheduling → Ticketing | Gösterimin kopyası oluşur: saat, gösterim günleri, bilet fiyatı, salonun koltukları |
+| `TicketIssuanceCreatedIntegrationEvent` | Bilet kesme (`POST /ticketing/issuance`, `.../reservation/{id}/issuance`) | Ticketing → Purchases | Ödeme talebi oluşur: kim, ne kadar, ne zamana kadar |
+| `TicketIssuanceCancelledIntegrationEvent` | Ödenmeyen kesimin iptali (arka plan işi ya da yeni kesim sırasında) | Ticketing → Purchases | Ödeme talebi iptal edilir; artık ödenemez |
+| `PurchaseCreatedIntegrationEvent` | Ödeme (`POST /purchases`) | Purchases → Ticketing | Bilet onaylanır; bilet rezervasyondan geldiyse rezervasyon `Completed` olur |
+| `PurchaseRejectedIntegrationEvent` | Ödemesi gelen kesim Ticketing'de iptal edilmişse | Ticketing → Purchases | Telafi: para iade edilir, satın alma `Refunded` olur |
 
-İlk üçü veri kopyalamak için. Scheduling bir filmi programlarken Catalog'a sormaz, kendi kopyasına bakar: salon
-bu teknolojiyi destekliyor mu, IMAX için yeterli koltuk var mı, seans süresi filme uyuyor mu. Ticketing de koltuk
-tutarken, rezervasyon ve bilet oluştururken Scheduling'e sormaz; koltuk bu salonda var mı, fiyat ne, seans kaçta
-sorularını kendi kopyasından yanıtlar.
+İlk beşi veri kopyalamak için: her context kararını kendi kopyasına bakarak verir. Scheduling film programlarken
+Catalog'a sormaz; Ticketing koltuk satarken Scheduling'e sormaz; Purchases ödeme alırken Ticketing'e sormaz.
 
-Dördüncüsü bir iş adımını tamamlar: ödeme Purchases'ta kaydedilir, biletin onaylanması Ticketing'in işidir.
+Altıncısı bir iş adımını tamamlar: ödeme Purchases'ta alınır, biletin onaylanması Ticketing'in işidir.
+
+Yedincisi bir **telafi**dir (compensation): iki context aynı transaction'da olmadığı için "ödeme alındı ama bilet
+onaylanamadı" durumu oluşabilir. Geri alınamayan bir adım, onu tersine çeviren ikinci bir adımla dengelenir.
 
 **Sonucu:** kopya, event gelene kadar yoktur. Film eklendikten hemen sonra programlamaya çalışılırsa "film
-bulunamadı" döner; `.http` senaryolarındaki 1,5 saniyelik iki bekleme bu yüzden var.
+bulunamadı" döner; bilet kesildikten hemen sonra ödenmeye çalışılırsa "bilet kaydı bulunamadı" döner. `.http`
+senaryolarındaki 1,5 saniyelik dört bekleme bu yüzden var.
 
 ### Her integration event'in izlediği yol
 
@@ -54,7 +60,7 @@ yüzden tüketiciler aynı mesajı iki kez aldığında ikinciyi etkisiz geçer.
 
 ## Domain event'ler
 
-19 tane var. Altısının handler'ı var; kalan 13'ü yalnızca loglanır.
+21 tane var. Sekizinin handler'ı var; kalan 13'ü yalnızca loglanır.
 
 ### Handler'ı olanlar
 
@@ -63,9 +69,11 @@ yüzden tüketiciler aynı mesajı iki kez aldığında ikinciyi etkisiz geçer.
 | `CinemaHallCreatedEvent` | `Cinema.AddHall()` | Salon ekleme | `CinemaHallCreatedIntegrationEvent`'i outbox'a yazar |
 | `MovieCreatedEvent` | `new Movie(...)` | Film ekleme | `MovieCreatedIntegrationEvent`'i outbox'a yazar |
 | `MovieScheduledEvent` | `new Schedule(...)` | Filmi salona programlama | Salon kopyasından koltukları alıp `MovieScheduledIntegrationEvent`'i outbox'a yazar |
-| `PurchaseCreatedEvent` | `new Purchase(...)` | Ödeme | `PurchaseCreatedIntegrationEvent`'i outbox'a yazar |
+| `TicketIssuanceCreatedEvent` | `new TicketIssuance(...)` | Bilet kesme | Tutarı ve ödeme süresini alıp `TicketIssuanceCreatedIntegrationEvent`'i outbox'a yazar |
+| `TicketIssuanceCancelledEvent` | `TicketIssuance.Cancel()` | Ödeme süresi dolan kesimin iptali | `TicketIssuanceCancelledIntegrationEvent`'i outbox'a yazar |
+| `TicketIssuanceConfirmedEvent` | `TicketIssuance.Confirm()` | `PurchaseCreatedIntegrationEvent` tüketildiğinde | Bilet rezervasyondan geldiyse rezervasyonu `Completed` yapar |
 | `ReservationConfirmedEvent` | `Reservation.Confirm()` | Rezervasyon onayı | Rezerve edilen koltukların hold'larını siler |
-| `TicketIssuanceConfirmedEvent` | `TicketIssuance.Confirm()` | `PurchaseCreatedIntegrationEvent` tüketildiğinde | Biletlerin hold'larını siler; bilet rezervasyondan geldiyse rezervasyonu `Completed` yapar |
+| `PurchaseCreatedEvent` | `new Purchase(...)` | Ödeme | `PurchaseCreatedIntegrationEvent`'i outbox'a yazar |
 
 ### Yalnızca loglananlar
 
@@ -77,7 +85,7 @@ yüzden tüketiciler aynı mesajı iki kez aldığında ikinciyi etkisiz geçer.
 | `SeatReservedEvent` | `Reservation.AddSeat()` | Rezervasyon oluşturma (koltuk başına bir kez) |
 | `ReservationCompletedEvent` | `Reservation.Complete()` | Rezervasyonun biletleri ödendiğinde |
 | `ReservationExpiredEvent` | `Reservation.Expire()` | `TicketingMaintenanceHostedService`, süresi dolan rezervasyon için |
-| `TicketIssuanceCreatedEvent` | `new TicketIssuance(...)` | Bilet oluşturma (hold'dan ya da rezervasyondan) |
+| `PurchaseRefundedEvent` | `Purchase.Refund()` | `PurchaseRejectedIntegrationEvent` tüketildiğinde |
 | `ReservationCanceledEvent` | `Reservation.Cancel()` | Çağıran yok |
 | `SeatReservationReleasedEvent` | `Reservation.RemoveSeat()` | Çağıran yok |
 | `TicketReleasedEvent` | `TicketIssuance.RemoveTicket()` | Çağıran yok |
@@ -100,9 +108,24 @@ yüzden tüketiciler aynı mesajı iki kez aldığında ikinciyi etkisiz geçer.
 Handler başka bir aggregate'i değiştirip yeni event üretebilir; dağıtım, üretilecek event kalmayana kadar sürer
 (en çok 10 tur).
 
-## Bir ödemenin logdaki izi
+## Bir bilet satışının logdaki izi
+
+Bilet kesme (`POST /ticketing/issuance`):
 
 ```
+[DomainEvent] TicketIssuanceCreatedEvent raised, 1 handler(s): {...}
+[IntegrationEvent] TicketIssuanceCreatedIntegrationEvent stored in outbox (<id>): {"ticketIssuanceId":"...","amount":200.00,"currency":"TRY","paymentDueUtc":"..."}
+[DomainEvent] TicketIssuanceCreatedEvent handled by TicketIssuanceCreatedEventHandler
+[IntegrationEvent] TicketIssuanceCreatedIntegrationEvent publishing to RabbitMQ (<id>)
+[IntegrationEvent] TicketIssuanceCreatedIntegrationEvent received from RabbitMQ (<id>)
+[IntegrationEvent] TicketIssuanceCreatedIntegrationEvent confirmed by RabbitMQ, outbox row closed (<id>)
+[IntegrationEvent] TicketIssuanceCreatedIntegrationEvent handled by TicketIssuanceCreatedIntegrationEventHandler (<id>)
+```
+
+Ödeme (`POST /purchases`):
+
+```
+[Payment] charged 200.00 TRY on card ending 1111 (pay_...)
 [DomainEvent] PurchaseCreatedEvent raised, 1 handler(s): {...}
 [IntegrationEvent] PurchaseCreatedIntegrationEvent stored in outbox (<id>): {...}
 [DomainEvent] PurchaseCreatedEvent handled by PurchaseCreatedEventHandler

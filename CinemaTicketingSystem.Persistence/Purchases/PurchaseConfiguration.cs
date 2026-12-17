@@ -23,6 +23,12 @@ internal class PurchaseConfiguration : IEntityTypeConfiguration<Purchase>
             );
 
 
+        builder.Property(x => x.PaymentReference).IsRequired().HasMaxLength(100);
+        builder.Property(x => x.Status).IsRequired();
+
+        // One purchase per ticket issuance, whatever the application checked before.
+        builder.HasIndex(x => x.TicketIssuanceId).IsUnique();
+
         builder.OwnsOne(x => x.TotalPrice, priceBuilder =>
         {
             priceBuilder.Property(p => p.Amount)

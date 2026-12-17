@@ -13,4 +13,6 @@ public record MovieScheduledEvent(
     TimeOnly StartTime,
     TimeOnly EndTime,
     decimal TicketAmount,
-    string TicketCurrency) : IDomainEvent;
+    string TicketCurrency,
+    DateOnly FirstScreeningDate,
+    DateOnly LastScreeningDate) : IDomainEvent;

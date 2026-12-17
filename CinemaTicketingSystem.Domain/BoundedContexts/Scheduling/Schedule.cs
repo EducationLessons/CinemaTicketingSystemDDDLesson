@@ -16,19 +16,21 @@ public class Schedule : AggregateRoot<Guid>
     {
     }
 
-    public Schedule(Guid movieId, Guid hallId, ShowTime showTime, Price price)
+    public Schedule(Guid movieId, Guid hallId, ShowTime showTime, Price price,
+        ScreeningPeriod? screeningPeriod = null)
     {
+        ScreeningPeriod = screeningPeriod ?? ScreeningPeriod.StartingToday();
         Guard.Against.Default(movieId, nameof(movieId));
         Guard.Against.Default(hallId, nameof(hallId));
         ShowTime = Guard.Against.Null(showTime, nameof(showTime));
 
-        TicketPrice = Guard.Against.Null(price, nameof(price));
+        TicketPrice = Guard.Against.Null(price, nameof(price)).Copy();
         MovieId = movieId;
         HallId = hallId;
         Id = Guid.CreateVersion7();
 
         AddDomainEvent(new MovieScheduledEvent(Id, movieId, hallId, showTime.StartTime, showTime.EndTime, price.Amount,
-            price.Currency));
+            price.Currency, ScreeningPeriod.FirstScreeningDate, ScreeningPeriod.LastScreeningDate));
     }
 
     public Guid MovieId { get; private set; }
@@ -36,6 +38,9 @@ public class Schedule : AggregateRoot<Guid>
 
     public Price TicketPrice { get; private set; } = null!;
     public ShowTime ShowTime { get; private set; } = null!;
+
+    /// <summary>The days on which this show is screened.</summary>
+    public ScreeningPeriod ScreeningPeriod { get; private set; } = null!;
 
     /// <summary>
     ///     Updates the showtime for this schedule

@@ -13,23 +13,30 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Services;
 
 /// <summary>
 ///     Owns the rule "a seat of a screening belongs to at most one customer at a time". A seat is taken when it is
-///     sold (confirmed ticket), reserved (confirmed reservation) or held by somebody else (unexpired hold).
-///     Seat holds, reservations and ticket issuances are separate aggregates, so the rule lives here.
+///     sold (paid issuance), being bought (issuance waiting for payment), reserved (confirmed reservation) or
+///     held by somebody else (unexpired hold). Seat holds, reservations and ticket issuances are separate
+///     aggregates, so the rule lives here.
 /// </summary>
 public class SeatAvailabilityService : IDomainService
 {
     /// <summary>Checks that <paramref name="customerId" /> may take every seat in <paramref name="requestedSeats" />.</summary>
+    /// <param name="issuancesOfScreening">Every issuance of the screening that was not cancelled.</param>
     public DomainResult EnsureSeatsAreFree(
         CustomerId customerId,
         IReadOnlyCollection<SeatPosition> requestedSeats,
         IReadOnlyCollection<SeatHold> seatHoldsOfScreening,
-        IReadOnlyCollection<TicketIssuance> confirmedIssuancesOfScreening,
+        IReadOnlyCollection<TicketIssuance> issuancesOfScreening,
         IReadOnlyCollection<Reservation> confirmedReservationsOfScreening)
     {
         foreach (SeatPosition seat in requestedSeats)
         {
-            if (confirmedIssuancesOfScreening.Any(issuance => issuance.HasTicketForSeat(seat)))
+            if (issuancesOfScreening.Any(issuance => issuance.IsConfirmed() && issuance.HasTicketForSeat(seat)))
                 return DomainResult.Failure(ErrorCodes.DuplicateSeat, seat.Row, seat.Number);
+
+            // An order that waits for payment blocks the seat for everybody, its own customer included:
+            // nobody gets two orders for one seat.
+            if (issuancesOfScreening.Any(issuance => issuance.IsAwaitingPayment() && issuance.HasTicketForSeat(seat)))
+                return DomainResult.Failure(ErrorCodes.SeatAwaitingPayment, seat.Row, seat.Number);
 
             if (confirmedReservationsOfScreening.Any(reservation =>
                     reservation.CustomerId != customerId && reservation.HasSeat(seat)))
@@ -43,13 +50,14 @@ public class SeatAvailabilityService : IDomainService
         return DomainResult.Success();
     }
 
-    /// <summary>Seats of the hall that are neither sold nor reserved.</summary>
+    /// <summary>Seats of the hall that are neither sold, nor being bought, nor reserved.</summary>
     public int CountAvailableSeats(
         int hallSeatCount,
-        IReadOnlyCollection<TicketIssuance> confirmedIssuancesOfScreening,
+        IReadOnlyCollection<TicketIssuance> issuancesOfScreening,
         IReadOnlyCollection<Reservation> confirmedReservationsOfScreening)
     {
-        int takenSeatCount = confirmedIssuancesOfScreening
+        int takenSeatCount = issuancesOfScreening
+            .Where(issuance => issuance.IsConfirmed() || issuance.IsAwaitingPayment())
             .SelectMany(issuance => issuance.TicketList.Select(ticket => ticket.SeatPosition))
             .Concat(confirmedReservationsOfScreening.SelectMany(reservation =>
                 reservation.ReservationSeatList.Select(seat => seat.SeatPosition)))

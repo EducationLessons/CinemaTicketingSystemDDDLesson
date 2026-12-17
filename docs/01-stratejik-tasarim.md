@@ -33,7 +33,7 @@ Bounded context, bir modelin ve o modelin dilinin geçerli olduğu sınırdır. 
 | **Catalog** | Sinema, salon, koltuk ve film tanımları | `Cinema`, `Movie` | Katalog |
 | **Scheduling** | Filmi salonun programına koymak | `Schedule`, `MovieSnapshot`, `CinemaHallSnapshot` | Program |
 | **Ticketing** | Koltuk tutma, rezervasyon, bilet | `SeatHold`, `Reservation`, `TicketIssuance`, `ScheduledMovieShow` | Bilet satışı |
-| **Purchases** | Ödeme kaydı | `Purchase` | Ödeme |
+| **Purchases** | Ödeme almak | `Purchase`, `PaymentRequest` | Ödeme |
 | **Accounts** | Kullanıcı ve oturum | `User`, `RefreshToken` | Kimlik |
 
 Bunlara ek olarak **Shared Kernel** (`CinemaTicketingSytem.Domain.Core`) var: tüm context'lerin paylaştığı küçük

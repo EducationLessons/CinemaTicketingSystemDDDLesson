@@ -45,6 +45,7 @@ builder.Services.AddVersioningExt();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BusinessExceptionHandler>().AddExceptionHandler<UserFriendlyExceptionHandler>()
     .AddExceptionHandler<BadRequestExceptionHandler>()
+    .AddExceptionHandler<ConflictExceptionHandler>()
     .AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.RegisterIdentity(builder.Configuration);
 builder.Services.AddHostedService<TicketingMaintenanceHostedService>();

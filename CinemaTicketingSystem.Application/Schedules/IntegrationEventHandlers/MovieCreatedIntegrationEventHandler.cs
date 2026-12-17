@@ -21,7 +21,7 @@ public class MovieCreatedIntegrationEventHandler(
         if (await movieSnapshotRepository.GetByIdAsync(message.MovieId, cancellationToken) is not null) return;
 
         MovieSnapshot snapshot = new(message.MovieId, new Duration(message.DurationMinutes),
-            (ScreeningTechnology)message.SupportedTechnology);
+            (ScreeningTechnology)message.SupportedTechnology, message.EarliestScreeningDate);
 
         await movieSnapshotRepository.AddAsync(snapshot, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

@@ -29,7 +29,7 @@ public class SeatHold : AggregateRoot<Guid>
         Id = Guid.CreateVersion7();
         ScheduledMovieShowId = scheduledMovieShowId;
         CustomerId = customerId;
-        SeatPosition = seatPosition;
+        SeatPosition = seatPosition.Copy();
         Status = HoldStatus.Pending;
         ScreeningDate = screeningDate;
         ExpiresAt = DomainClock.UtcNow.AddMinutes(PendingHoldMinutes);

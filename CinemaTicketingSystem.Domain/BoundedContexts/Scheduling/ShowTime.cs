@@ -55,15 +55,28 @@ public class ShowTime : ValueObject
         other = Guard.Against.Null(other, nameof(other));
         Guard.Against.Negative(cleaningTime, nameof(cleaningTime));
 
-        // İki gösterim arasında çakışma kontrolü
-        // 1. Bu gösterinin sonu + temizlik > diğerinin başlangıcı VE
-        // 2. Bu gösterinin başlangıcı < diğerinin sonu + temizlik
+        // A show occupies the hall from its start until its end plus the cleaning time. Minutes are counted
+        // from midnight and may run past 1440, so a show that ends after midnight is handled like any other.
+        (int start, int end) = OccupiedMinutes(this, cleaningTime);
+        (int otherStart, int otherEnd) = OccupiedMinutes(other, cleaningTime);
 
-        TimeOnly thisEndTimeWithCleaning = EndTime.AddMinutes(cleaningTime);
-        TimeOnly otherEndTimeWithCleaning = other.EndTime.AddMinutes(cleaningTime);
+        // The programme repeats every day: compare with the other show today, tomorrow and yesterday.
+        return Overlaps(start, end, otherStart, otherEnd) ||
+               Overlaps(start, end, otherStart + MinutesPerDay, otherEnd + MinutesPerDay) ||
+               Overlaps(start + MinutesPerDay, end + MinutesPerDay, otherStart, otherEnd);
+    }
 
-        return thisEndTimeWithCleaning > other.StartTime &&
-               StartTime < otherEndTimeWithCleaning;
+    private const int MinutesPerDay = 24 * 60;
+
+    private static (int Start, int End) OccupiedMinutes(ShowTime showTime, int cleaningTime)
+    {
+        int start = showTime.StartTime.Hour * 60 + showTime.StartTime.Minute;
+        return (start, start + (int)showTime.Duration.TotalMinutes + cleaningTime);
+    }
+
+    private static bool Overlaps(int start, int end, int otherStart, int otherEnd)
+    {
+        return start < otherEnd && otherStart < end;
     }
 
     /// <summary>

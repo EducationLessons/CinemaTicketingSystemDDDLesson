@@ -28,6 +28,12 @@ public class SeatPosition : ValueObject
         yield return Number;
     }
 
+    /// <summary>A value object instance has one owner; an entity that keeps a seat position stores a copy.</summary>
+    public SeatPosition Copy()
+    {
+        return new SeatPosition(Row, Number);
+    }
+
     public override string ToString()
     {
         return $"{Row}{Number}";

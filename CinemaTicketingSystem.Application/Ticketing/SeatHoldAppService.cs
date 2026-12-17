@@ -38,6 +38,10 @@ public class SeatHoldAppService(
             .Distinct()
             .ToList();
 
+        DomainResult canBeBooked = show.EnsureCanBeBooked(request.ScreeningDate);
+        if (!canBeBooked.IsSuccess)
+            return appDependencyService.LocalizeError.Error(canBeBooked.Error!, canBeBooked.ErrorData);
+
         DomainResult seatsExist = show.EnsureSeatsExist(requestedSeats);
         if (!seatsExist.IsSuccess)
             return appDependencyService.LocalizeError.Error(seatsExist.Error!, seatsExist.ErrorData);
@@ -46,7 +50,7 @@ public class SeatHoldAppService(
             await screeningSeatStateReader.LoadAsync(request.ScheduledMovieShowId, request.ScreeningDate);
 
         DomainResult seatsAreFree = seatAvailabilityService.EnsureSeatsAreFree(customerId, requestedSeats,
-            state.SeatHolds, state.ConfirmedIssuances, state.ConfirmedReservations);
+            state.SeatHolds, state.Issuances, state.ConfirmedReservations);
 
         if (!seatsAreFree.IsSuccess)
             return appDependencyService.LocalizeError.Error(seatsAreFree.Error!, seatsAreFree.ErrorData,
@@ -109,12 +113,13 @@ public class SeatHoldAppService(
         return AppResult.SuccessAsNoContent();
     }
 
-    public async Task<AppResult> Cancel()
+    /// <summary>Cancels the customer's holds of one screening; holds of other screenings are kept.</summary>
+    public async Task<AppResult> Cancel(CancelSeatHoldRequest request)
     {
         Guid customerId = appDependencyService.UserContext.UserId;
 
         List<SeatHold> seatHolds = await seatHoldRepository.ListAsync(
-            new SeatHoldsByCustomerSpec(customerId));
+            new UserSeatHoldsByScheduleAndDateSpec(customerId, request.ScheduledMovieShowId, request.ScreeningDate));
 
         await seatHoldRepository.DeleteRangeAsync(seatHolds);
         await appDependencyService.UnitOfWork.SaveChangesAsync();

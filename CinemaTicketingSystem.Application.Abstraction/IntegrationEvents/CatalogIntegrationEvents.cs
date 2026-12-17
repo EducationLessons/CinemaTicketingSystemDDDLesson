@@ -17,5 +17,8 @@ public record CinemaHallCreatedIntegrationEvent(
     string[] Seats) : IIntegrationEvent;
 
 /// <summary>Catalog -> Scheduling: a movie was added to the catalogue.</summary>
-public record MovieCreatedIntegrationEvent(Guid MovieId, double DurationMinutes, int SupportedTechnology)
-    : IIntegrationEvent;
+public record MovieCreatedIntegrationEvent(
+    Guid MovieId,
+    double DurationMinutes,
+    int SupportedTechnology,
+    DateOnly? EarliestScreeningDate) : IIntegrationEvent;

@@ -51,11 +51,7 @@ public class CinemaAppService(
         if (cinema is null)
             return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaNotFound, [HttpStatusCode.NotFound]);
 
-        CinemaHall? existCinemaHall = cinema.Halls
-            .FirstOrDefault(x => x.Name.Equals(request.Name, StringComparison.OrdinalIgnoreCase));
-
-
-        if (existCinemaHall is not null)
+        if (cinema.HasHallNamed(request.Name))
             return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaHallAlreadyExists, [request.Name]);
 
 

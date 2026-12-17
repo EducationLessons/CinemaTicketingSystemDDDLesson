@@ -49,6 +49,7 @@ public class AppDbContext(
 
 
     public DbSet<Purchase> Purchases { get; set; }
+    public DbSet<PaymentRequest> PaymentRequests { get; set; }
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

@@ -47,13 +47,19 @@ public class Cinema : AggregateRoot<Guid>
     {
         Guard.Against.Null(hall, nameof(hall));
 
-        if (cinemaHalls.Any(h => h.Name == hall.Name)) throw new CinemaHallAlreadyExistsException(hall.Name);
+        if (HasHallNamed(hall.Name)) throw new CinemaHallAlreadyExistsException(hall.Name);
 
 
         cinemaHalls.Add(hall);
 
         AddDomainEvent(new CinemaHallCreatedEvent(hall.Id, hall.SupportedTechnologies, hall.Capacity,
             SeatLayout.From(hall.Seats.Select(seat => seat.SeatPosition))));
+    }
+
+    /// <summary>Hall names are unique within a cinema, whatever their letter case.</summary>
+    public bool HasHallNamed(string hallName)
+    {
+        return cinemaHalls.Any(hall => hall.Name.Equals(hallName, StringComparison.OrdinalIgnoreCase));
     }
 
     public void RemoveHall(Guid hallId)

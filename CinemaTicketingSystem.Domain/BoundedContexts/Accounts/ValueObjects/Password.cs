@@ -1,5 +1,6 @@
 ﻿#region
 
+using CinemaTicketingSystem.SharedKernel;
 using Ardalis.GuardClauses;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
 using System.Text.RegularExpressions;
@@ -10,8 +11,8 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Accounts.ValueObjects;
 
 public class Password : ValueObject
 {
-    private const int MinLength = 8;
-    private const int MaxLength = 12;
+    private const int MinLength = AccountConst.PasswordMinLength;
+    private const int MaxLength = AccountConst.PasswordMaxLength;
 
     private static readonly Regex UpperCaseRegex = new(@"[A-Z]", RegexOptions.Compiled);
     private static readonly Regex LowerCaseRegex = new(@"[a-z]", RegexOptions.Compiled);

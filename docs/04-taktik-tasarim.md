@@ -43,7 +43,8 @@ yerde engellenir.
 | `Price` | Tutar negatif olamaz; para birimi zorunlu; farklı para birimleri toplanamaz |
 | `SeatPosition` | Sıra boş olamaz (büyük harfe çevrilir); numara pozitif |
 | `Duration` | 0 ile 600 dakika arası |
-| `ShowTime` | Başlangıç bitişten önce |
+| `ShowTime` | Açık bitiş saati başlangıçtan sonra; çakışma hesabı gece yarısını aşan seansları kapsar |
+| `ScreeningPeriod` | Son gün ilk günden önce olamaz |
 | `SeatLayout` | Bir salonun koltuk kümesi; değişmez |
 | `Address` | Ülke, şehir, ilçe, sokak, posta kodu zorunlu |
 | `Email`, `Password`, `UserName` | Biçim ve uzunluk kuralları |
@@ -51,8 +52,10 @@ yerde engellenir.
 
 Eşitlik `ValueObject` taban sınıfında, `GetEqualityComponents()` ile tanımlanır.
 
-**Dikkat:** bir value object örneği iki sahip arasında paylaşılmamalıdır; kopyalanmalıdır. Projede bu iki kez
-hataya yol açtı (tek biletli satışta `Price`, rezervasyonda `SeatPosition`); bkz. [inceleme raporu](ddd-review.md).
+**Dikkat:** bir value object örneği iki sahip arasında paylaşılmamalıdır; kopyalanmalıdır. Projede bu üç kez
+hataya yol açtı (tek biletli satışta `Price`, rezervasyonda `SeatPosition`, ödemede yine `Price`); bkz.
+[inceleme raporu](ddd-review.md). Kural artık koda yazılı: `Price.Copy()` ve `SeatPosition.Copy()` var, ve bir
+aggregate kendisine verilen value object'in kopyasını saklar.
 
 ## Entity
 
@@ -135,19 +138,21 @@ public DomainResult EnsureSeatsAreFree(
     CustomerId customerId,
     IReadOnlyCollection<SeatPosition> requestedSeats,
     IReadOnlyCollection<SeatHold> seatHoldsOfScreening,
-    IReadOnlyCollection<TicketIssuance> confirmedIssuancesOfScreening,
+    IReadOnlyCollection<TicketIssuance> issuancesOfScreening,
     IReadOnlyCollection<Reservation> confirmedReservationsOfScreening)
 ```
 
-Bir koltuk üç durumda doludur: satılmış, başkası tarafından rezerve edilmiş, ya da başkası tarafından tutulmuş.
+Bir koltuk dört durumda doludur: satılmış, ödeme bekleyen bir siparişte, başkası tarafından rezerve edilmiş, ya da
+başkası tarafından tutulmuş.
 Kural üç aggregate'i ilgilendirdiği için hiçbirinin içinde değil, serviste durur. Üç farklı application servisi
 (hold, rezervasyon, bilet) aynı servisi çağırır.
 
 | Domain servisi | Kural |
 |---|---|
-| `SeatAvailabilityService` | Bir koltuk aynı seansta tek müşteride olabilir; boş koltuk sayısı |
+| `SeatAvailabilityService` | Bir koltuk aynı seansta tek müşteride olabilir ve bir kez satılır; boş koltuk sayısı |
 | `ReservationEligibilityPolicy` | Rezervasyon seanstan en az 6 saat önce yapılır; her koltuğun onaylı hold'u olmalı |
 | `MovieHallCompatibilityService` | Salon filmin teknolojisini desteklemeli; IMAX için en az 100 koltuk |
+| `HallProgramPolicy` | Bir salonun seansları çakışmaz; film çıkış tarihinden önce programlanmaz |
 
 Domain servisi veritabanına gitmez. Veriyi application servisi yükler, karar için domain servisine verir.
 

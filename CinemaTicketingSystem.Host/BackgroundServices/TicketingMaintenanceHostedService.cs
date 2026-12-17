@@ -32,10 +32,11 @@ public sealed class TicketingMaintenanceHostedService(
                         .GetRequiredService<ITicketingMaintenanceAppService>()
                         .ExpireOverdueAsync(stoppingToken);
 
-                    if (result.ExpiredReservations > 0 || result.DeletedSeatHolds > 0)
+                    if (result.ExpiredReservations > 0 || result.DeletedSeatHolds > 0 ||
+                        result.CancelledTicketIssuances > 0)
                         logger.LogInformation(
-                            "[Maintenance] {ExpiredReservations} reservation(s) expired, {DeletedSeatHolds} expired seat hold(s) deleted",
-                            result.ExpiredReservations, result.DeletedSeatHolds);
+                            "[Maintenance] {ExpiredReservations} reservation(s) expired, {DeletedSeatHolds} expired seat hold(s) deleted, {CancelledTicketIssuances} unpaid ticket issuance(s) cancelled",
+                            result.ExpiredReservations, result.DeletedSeatHolds, result.CancelledTicketIssuances);
                 }
                 catch (Exception exception) when (exception is not OperationCanceledException)
                 {

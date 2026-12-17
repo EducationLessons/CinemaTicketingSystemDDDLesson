@@ -5,6 +5,11 @@
 @HostAddress = http://localhost:5094
 
 ### 1. Pay for the ticket issuance (2 tickets x 100 TRY)
+< {%
+    // Purchases learns about the order through RabbitMQ: give the event a moment to arrive.
+    const until = Date.now() + 1500;
+    while (Date.now() < until) { }
+%}
 POST {{HostAddress}}/api/v1/purchases
 Accept: application/json
 Content-Type: application/json

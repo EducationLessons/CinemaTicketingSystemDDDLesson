@@ -2,11 +2,10 @@
 
 using System.Net;
 using CinemaTicketingSystem.Application.Contracts;
+using CinemaTicketingSystem.Application.Contracts.Contracts;
 using CinemaTicketingSystem.Application.Contracts.DependencyInjections;
 using CinemaTicketingSystem.Application.Contracts.Purchase;
-using CinemaTicketingSystem.Application.Ticketing.Services;
 using CinemaTicketingSystem.Domain.BoundedContexts.Purchases;
-using CinemaTicketingSystem.Domain.BoundedContexts.Purchases.Specifications;
 using CinemaTicketingSystem.Domain.Repositories;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
@@ -17,41 +16,60 @@ namespace CinemaTicketingSystem.Application.Purchase;
 
 public class PurchaseAppService(
     AppDependencyService appDependencyService,
-    ITicketIssuanceQueryService ticketIssuanceQueryService,
-    IGenericRepository<Domain.BoundedContexts.Purchases.Purchase> purchaseRepository)
+    IGenericRepository<PaymentRequest> paymentRequestRepository,
+    IGenericRepository<Domain.BoundedContexts.Purchases.Purchase> purchaseRepository,
+    IPaymentGateway paymentGateway)
     : IScopedDependency, IPurchaseAppService
 {
     public async Task<AppResult> Create(CreatePurchaseRequest request)
     {
-        Guid userId = appDependencyService.UserContext.UserId;
+        PayerId payerId = PayerId.From(appDependencyService.UserContext.UserId);
 
-        // The issuance must exist and belong to the payer.
-        TicketIssuancePaymentInfo? issuance =
-            await ticketIssuanceQueryService.GetPaymentInfo(userId, request.TicketIssuanceId);
+        // Purchases checks the payment against its own copy; Ticketing is not asked.
+        PaymentRequest? paymentRequest = await paymentRequestRepository.GetByIdAsync(request.TicketIssuanceId);
 
-        if (issuance is null)
+        if (paymentRequest is null || !paymentRequest.IsOwedBy(payerId))
             return appDependencyService.LocalizeError.Error(ErrorCodes.TicketIssuanceNotFound,
                 HttpStatusCode.NotFound);
 
-        // Paid means: the issuance is confirmed, or a purchase exists whose confirmation is still on its way.
-        if (issuance.IsPaid ||
-            await purchaseRepository.AnyAsync(new PurchaseByTicketIssuanceSpec(request.TicketIssuanceId)))
-            return appDependencyService.LocalizeError.Error(ErrorCodes.TicketIssuanceAlreadyPaid,
-                HttpStatusCode.Conflict);
+        DomainResult payable =
+            paymentRequest.EnsurePayable(new Price(request.Price.Amount, request.Price.Currency));
 
-        // The amount is owned by Ticketing; what the client sends is only checked against it.
-        Price amountDue = new(issuance.Amount, issuance.Currency);
-        Price amountOffered = new(request.Price.Amount, request.Price.Currency);
+        if (!payable.IsSuccess)
+            return appDependencyService.LocalizeError.Error(payable.Error!, payable.ErrorData,
+                payable.Error == ErrorCodes.PurchasePriceMismatch
+                    ? HttpStatusCode.BadRequest
+                    : HttpStatusCode.Conflict);
 
-        if (amountOffered != amountDue)
-            return appDependencyService.LocalizeError.Error(ErrorCodes.PurchasePriceMismatch,
-                [amountOffered.Amount, amountOffered.Currency, amountDue.Amount, amountDue.Currency]);
+        // The card goes to the payment provider and nowhere else.
+        PaymentResult payment = await paymentGateway.ChargeAsync(
+            new PaymentCard(request.CardNumber, request.CardHolderName, request.CardExpirationDate,
+                request.CardSecurityNumber),
+            paymentRequest.AmountDue.Amount, paymentRequest.AmountDue.Currency);
 
-        Domain.BoundedContexts.Purchases.Purchase purchase = new(PayerId.From(userId), amountDue,
-            request.TicketIssuanceId);
+        if (!payment.IsApproved)
+            return appDependencyService.LocalizeError.Error(ErrorCodes.PaymentDeclined,
+                HttpStatusCode.PaymentRequired);
+
+        Domain.BoundedContexts.Purchases.Purchase purchase = new(payerId, paymentRequest.AmountDue,
+            paymentRequest.Id, payment.PaymentReference!);
+        paymentRequest.MarkPaid();
 
         await purchaseRepository.AddAsync(purchase);
-        await appDependencyService.UnitOfWork.SaveChangesAsync();
+
+        try
+        {
+            await appDependencyService.UnitOfWork.SaveChangesAsync();
+        }
+        catch (UniqueConstraintViolationException)
+        {
+            // A second payment for the same tickets got through at the same moment; one purchase per issuance
+            // is enforced by a unique index. This charge is returned.
+            await paymentGateway.RefundAsync(payment.PaymentReference!);
+            return appDependencyService.LocalizeError.Error(ErrorCodes.TicketIssuanceAlreadyPaid,
+                HttpStatusCode.Conflict);
+        }
+
         return AppResult.SuccessAsNoContent();
     }
 }

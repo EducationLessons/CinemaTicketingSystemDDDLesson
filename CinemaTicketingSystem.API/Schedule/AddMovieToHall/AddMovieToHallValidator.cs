@@ -15,5 +15,9 @@ public class AddMovieToHallValidator : AbstractValidator<AddMovieToHallRequest>
         RuleFor(x => x.StartTime).NotEmpty();
         // End time is optional: when omitted it is derived from the movie duration.
         RuleFor(x => x.EndTime).GreaterThan(x => x.StartTime).When(x => x.EndTime.HasValue);
+        RuleFor(x => x.Price).NotNull();
+        RuleFor(x => x.LastScreeningDate)
+            .GreaterThanOrEqualTo(x => x.FirstScreeningDate)
+            .When(x => x.FirstScreeningDate.HasValue && x.LastScreeningDate.HasValue);
     }
 }

@@ -47,5 +47,9 @@ public class UnitOfWork(AppDbContext context, IOutboxSignal outboxSignal) : IUni
         {
             throw new UniqueConstraintViolationException(exception);
         }
+        catch (DbUpdateConcurrencyException exception)
+        {
+            throw new ConcurrencyConflictException(exception);
+        }
     }
 }

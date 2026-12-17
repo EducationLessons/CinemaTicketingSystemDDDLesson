@@ -33,6 +33,12 @@ internal class ScheduleConfiguration :
                 .HasColumnType("time");
         });
 
+        builder.OwnsOne(x => x.ScreeningPeriod, period =>
+        {
+            period.Property(p => p.FirstScreeningDate).HasColumnName("FirstScreeningDate").IsRequired();
+            period.Property(p => p.LastScreeningDate).HasColumnName("LastScreeningDate").IsRequired();
+        });
+
         // Configure Price as owned type
         builder.OwnsOne(x => x.TicketPrice, priceBuilder =>
         {

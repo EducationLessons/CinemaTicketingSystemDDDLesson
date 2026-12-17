@@ -22,7 +22,8 @@ veritabanında aynıdır. Bir kelimenin anlamı ancak bir bounded context içind
 | Terim | Kodda | Anlamı |
 |---|---|---|
 | Program | `Schedule` | Bir filmin bir salonda, belirli bir saat aralığında ve fiyatla gösterilmesi |
-| Seans saati | `ShowTime` | Başlangıç ve bitiş saati |
+| Seans saati | `ShowTime` | Başlangıç ve bitiş saati; seans gece yarısını aşabilir |
+| Gösterim günleri | `ScreeningPeriod` | Programın oynadığı ilk ve son gün; arada her gün bir seans |
 | Çakışma | `ShowTime.ConflictsWith()` | İki seansın, aradaki 30 dakikalık temizlik süresi dahil üst üste gelmesi |
 | Uyumluluk | `MovieHallCompatibilityService` | Salonun filmin teknolojisini desteklemesi; IMAX için en az 100 koltuk |
 | Film kopyası | `MovieSnapshot` | Scheduling'in film hakkında bildiği kadarı: süre, teknoloji |
@@ -38,7 +39,7 @@ veritabanında aynıdır. Bir kelimenin anlamı ancak bir bounded context içind
 | Koltuk tutma | `SeatHold` | Müşterinin bir koltuk üzerindeki kısa süreli hakkı |
 | Bekleyen / onaylı hold | `HoldStatus.Pending` / `Confirmed` | Seçildi ama onaylanmadı / onaylandı, rezervasyona ya da bilete dönüşebilir |
 | Rezervasyon | `Reservation` | Ödeme yapmadan koltuk ayırmak; seanstan 4 saat önce sona erer |
-| Bilet kesme | `TicketIssuance` | Bir müşteri için kesilen biletlerin tamamı; ödeme gelince onaylanır |
+| Bilet kesme | `TicketIssuance` | Bir müşteri için kesilen biletlerin tamamı; 10 dakika ödeme bekler, ödeme gelince onaylanır |
 | Bilet | `Ticket` | Tek bir koltuk için giriş hakkı; kodu ve fiyatı var |
 | Müşteri | `CustomerId` | Koltuğu tutan, rezerve eden, bileti alan kişi |
 
@@ -46,7 +47,8 @@ veritabanında aynıdır. Bir kelimenin anlamı ancak bir bounded context içind
 
 | Terim | Kodda | Anlamı |
 |---|---|---|
-| Satın alma | `Purchase` | Bir bilet kesiminin ödenmiş olduğunun kaydı |
+| Ödeme talebi | `PaymentRequest` | Ödenmeyi bekleyen şey: kim, ne kadar, ne zamana kadar; Ticketing'den gelen kopya |
+| Satın alma | `Purchase` | Ödeme sağlayıcısının onayladığı ödeme; iade edilebilir |
 | Ödeyen | `PayerId` | Ödemeyi yapan kişi |
 
 ### Accounts
@@ -79,6 +81,9 @@ gibi bir şeyi düşünemez bile, çünkü elinde yalnızca bir `CustomerId` var
 | Bir seans | — | `Schedule` (sahibi) | `ScheduledMovieShow` (kopya) |
 
 Kopyalar bilerek küçüktür: her context yalnızca kendi kurallarını çalıştırmak için gereken alanları tutar.
+
+Aynı düşünce Ticketing ile Purchases arasında da var: Ticketing'in `TicketIssuance`'ı Purchases'ta `PaymentRequest`
+olarak görünür. Purchases için o bir "bilet" değil, bir "alacak"tır.
 
 ## Dil kodda nasıl görünür?
 

@@ -23,7 +23,7 @@ public class MovieScheduledIntegrationEventHandler(
 
         ScheduledMovieShow show = new(message.ScheduleId, message.MovieId, message.HallId, message.StartTime,
             message.EndTime, new Price(message.TicketAmount, message.TicketCurrency),
-            SeatLayout.FromCodes(message.HallSeats));
+            SeatLayout.FromCodes(message.HallSeats), message.FirstScreeningDate, message.LastScreeningDate);
 
         await scheduledMovieShowRepository.AddAsync(show, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
