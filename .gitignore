@@ -9,3 +9,18 @@ riderModule.iml
 /.vs
 /.sonarqube
 /.idea/.idea.CinemaTicketingSystem/.idea
+
+# Rider: local IDE state
+.idea/
+
+# Per-user settings (Rider, Visual Studio, publish profiles)
+*.user
+*.suo
+
+# Test run output and coverage reports
+TestResults/
+*.coverage
+
+# OS files
+.DS_Store
+Thumbs.db
