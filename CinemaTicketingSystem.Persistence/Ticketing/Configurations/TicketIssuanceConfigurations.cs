@@ -34,7 +34,7 @@ internal class TicketIssuanceConfigurations : IEntityTypeConfiguration<TicketIss
         {
             priceBuilder.Property(p => p.Amount)
                 .HasColumnName("TotalAmount")
-                //.HasPrecision(9, 2)
+                .HasPrecision(18, 2)
                 .IsRequired();
 
             priceBuilder.Property(p => p.Currency)

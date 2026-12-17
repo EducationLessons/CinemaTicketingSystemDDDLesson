@@ -8,7 +8,9 @@ using CinemaTicketingSystem.SharedKernel.ValueObjects;
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.DomainEvents;
 
 public record TicketIssuanceConfirmedEvent(
+    Guid TicketIssuanceId,
     Guid CustomerId,
     Guid ScheduledMovieShowId,
     DateOnly ScreeningDate,
-    List<SeatPosition> SeatPositions) : IDomainEvent;
+    List<SeatPosition> SeatPositions,
+    Guid? ReservationId) : IDomainEvent;

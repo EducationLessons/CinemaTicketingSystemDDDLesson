@@ -5,5 +5,8 @@ public enum ReservationStatus
     Created,
     Confirmed,
     Canceled,
-    Expired
+    Expired,
+
+    /// <summary>The tickets of the reservation were paid.</summary>
+    Completed
 }

@@ -98,7 +98,7 @@ public class TicketIssuanceAppService(
                 seatsAreFree.ErrorData, HttpStatusCode.Conflict);
 
         TicketIssuance ticketIssuance = new(reservation.ScheduledMovieShowId, reservation.CustomerId,
-            reservation.ScreeningDate);
+            reservation.ScreeningDate, reservation.Id);
         foreach (SeatPosition seat in seats) ticketIssuance.AddTicket(seat, show.TicketPrice);
 
         await ticketIssuanceRepository.AddAsync(ticketIssuance);

@@ -68,11 +68,14 @@ public sealed class OutboxPublisherHostedService(
         foreach (OutboxEnvelope message in pending)
             try
             {
+                logger.LogInformation("[IntegrationEvent] {EventName} publishing to RabbitMQ ({OutboxId})",
+                    message.EventName, message.Id);
+
                 await bus.PublishAsync(message.EventName, Encoding.UTF8.GetBytes(message.Payload),
                     message.Id.ToString(), cancellationToken);
                 await outboxStore.MarkPublishedAsync(message.Id, cancellationToken);
 
-                logger.LogInformation("[IntegrationEvent] {EventName} published to RabbitMQ ({OutboxId})",
+                logger.LogInformation("[IntegrationEvent] {EventName} confirmed by RabbitMQ, outbox row closed ({OutboxId})",
                     message.EventName, message.Id);
             }
             catch (Exception exception) when (exception is not OperationCanceledException)

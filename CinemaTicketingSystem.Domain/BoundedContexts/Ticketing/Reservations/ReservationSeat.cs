@@ -12,7 +12,8 @@ public class ReservationSeat : Entity<Guid>
     public ReservationSeat(SeatPosition seatPosition)
     {
         Id = Guid.CreateVersion7();
-        SeatPosition = seatPosition;
+        // A copy: the caller's instance may already belong to another entity (e.g. the seat hold).
+        SeatPosition = new SeatPosition(seatPosition.Row, seatPosition.Number);
     }
 
     protected ReservationSeat()

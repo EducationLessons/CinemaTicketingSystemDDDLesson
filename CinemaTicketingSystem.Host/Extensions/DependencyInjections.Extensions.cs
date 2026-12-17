@@ -91,6 +91,8 @@ public static class ServiceCollectionExtensions
                 sqlServerDbContextOptionsBuilder =>
                 {
                     sqlServerDbContextOptionsBuilder.MigrationsAssembly(typeof(PersistenceAssembly).Assembly);
+                    // Aggregates are loaded whole (AutoInclude); one query per collection avoids row explosion.
+                    sqlServerDbContextOptionsBuilder.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
                 });
         });
 

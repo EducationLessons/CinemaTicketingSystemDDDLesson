@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217190802_AddScheduledMovieShowsAndHallSeats";
+    public override string LastMigrationId => "20261217201151_AddTicketIssuanceReservationId";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -290,6 +290,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("IsDiscountApplied")
                     .HasColumnType("bit");
+
+                b.Property<Guid?>("ReservationId")
+                    .HasColumnType("uniqueidentifier");
 
                 b.Property<Guid>("ScheduledMovieShowId")
                     .HasColumnType("uniqueidentifier");
@@ -906,6 +909,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("uniqueidentifier");
 
                         b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
                             .HasColumnType("decimal(18,2)")
                             .HasColumnName("Amount");
 
@@ -965,6 +969,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                             .HasColumnType("uniqueidentifier");
 
                         b1.Property<decimal>("Amount")
+                            .HasPrecision(18, 2)
                             .HasColumnType("decimal(18,2)")
                             .HasColumnName("TotalAmount");
 

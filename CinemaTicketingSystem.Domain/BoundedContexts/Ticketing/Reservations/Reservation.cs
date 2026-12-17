@@ -97,6 +97,18 @@ public class Reservation : AggregateRoot<Guid>
         AddDomainEvent(new ReservationConfirmedEvent(Id, CustomerId, ScheduledMovieShowId));
     }
 
+    /// <summary>Called when the tickets issued for this reservation are paid. Idempotent.</summary>
+    public void Complete()
+    {
+        if (Status == ReservationStatus.Completed) return;
+
+        if (Status != ReservationStatus.Confirmed)
+            throw new BusinessException(ErrorCodes.ReservationNotConfirmed);
+
+        Status = ReservationStatus.Completed;
+        AddDomainEvent(new ReservationCompletedEvent(Id, CustomerId, ScheduledMovieShowId));
+    }
+
     public void Cancel()
     {
         if (Status == ReservationStatus.Canceled)

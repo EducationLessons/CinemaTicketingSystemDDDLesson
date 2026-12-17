@@ -44,8 +44,21 @@ Aşağıdaki 15 bulgunun hepsi için düzeltme yapıldı. Doğrulama: 226 birim/
 Eski veritabanları için: `AddScheduledMovieShowsAndHallSeats` migration'ı mevcut salon ve programları yeni tablolara
 kopyalar; eski sürümden kalma bir veritabanında denendi.
 
+**Üçüncü tur: loglar ve veritabanı satır satır kontrol edilirken bulunanlar (düzeltildi)**
+
+| Bulgu | Düzeltme |
+|---|---|
+| Ödenmiş rezervasyon `Confirmed` kalıyor, sonra iş tarafından `Expired` yapılacaktı | `TicketIssuance.ReservationId` + `Reservation.Complete()`; ödeme onayında rezervasyon `Completed` olur |
+| `ReservationSeat`, hold'un `SeatPosition` nesnesini paylaşıyordu (EF uyarısı) | Kurucuda kopyalanıyor |
+| Domain event logunda koleksiyonlar okunmuyor, tarih biçimi thread'e göre değişiyordu | Payload JSON olarak loglanıyor |
+| "received" satırı "published" satırından önce çıkıyordu | Gönderimden önce `publishing`, broker onayından sonra `confirmed` loglanıyor |
+| Bilet tutarı kolonlarında precision belirtilmemişti (EF uyarısı) | `HasPrecision(18, 2)`; mevcut kolonla aynı, şema değişmedi |
+| İç içe koleksiyon yüklemede EF uyarısı | `SplitQuery` açıkça seçildi |
+
+Sonuç: tam senaryoda uygulama hiç `warn` / `fail` satırı üretmiyor.
+
 **Hâlâ açık olanlar**
-- 12 domain event'in handler'ı yok. Bunlar bildirim niteliğinde; `DomainEventDispatcher` her birini logluyor.
+- 13 domain event'in handler'ı yok. Bunlar bildirim niteliğinde; `DomainEventDispatcher` her birini logluyor.
   İhtiyaç doğmadan handler eklemek yerine böyle bırakıldı.
 - Salona sonradan koltuk eklenirse (`CinemaHall.AddSeat`) Scheduling ve Ticketing kopyaları güncellenmez; bunun
   için bir endpoint de event de yok.

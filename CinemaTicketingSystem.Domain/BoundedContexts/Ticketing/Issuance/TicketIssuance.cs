@@ -29,8 +29,9 @@ public class TicketIssuance : AggregateRoot<Guid>
     {
     }
 
-    public TicketIssuance(Guid scheduleId, CustomerId customerId, DateOnly screeningDate)
+    public TicketIssuance(Guid scheduleId, CustomerId customerId, DateOnly screeningDate, Guid? reservationId = null)
     {
+        ReservationId = reservationId;
         Id = Guid.CreateVersion7();
         ScheduledMovieShowId = scheduleId;
         CustomerId = customerId;
@@ -43,6 +44,9 @@ public class TicketIssuance : AggregateRoot<Guid>
 
     public CustomerId CustomerId { get; }
     public Guid ScheduledMovieShowId { get; }
+
+    /// <summary>Set when the tickets were issued for the seats of a reservation.</summary>
+    public Guid? ReservationId { get; private set; }
     public DateOnly ScreeningDate { get; private set; }
 
 
@@ -68,8 +72,8 @@ public class TicketIssuance : AggregateRoot<Guid>
         Status = TicketIssuanceStatus.Confirmed;
 
 
-        AddDomainEvent(new TicketIssuanceConfirmedEvent(CustomerId, ScheduledMovieShowId, ScreeningDate,
-            TicketList.Select(t => t.SeatPosition).ToList()));
+        AddDomainEvent(new TicketIssuanceConfirmedEvent(Id, CustomerId, ScheduledMovieShowId, ScreeningDate,
+            TicketList.Select(t => t.SeatPosition).ToList(), ReservationId));
     }
 
     public void Cancel()
