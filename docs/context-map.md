@@ -1,226 +1,138 @@
-# CinemaTicketingSystem — DDD Context Map
+# 3. Context Map
 
-## Bounded Contexts
+Context map, bounded context'ler arasındaki ilişkileri gösterir: kim kime bağımlı, bilgi hangi yönde akıyor, hangi
+desenle bağlanıyorlar. Kod değil, ilişki haritasıdır.
 
-| Bounded Context | Klasör | Temel Aggregate(ler) | Sorumluluk |
-|---|---|---|---|
-| **Catalog** | `BoundedContexts/Catalog` | `Cinema`, `Movie`, `CinemaHall` | Sinema ve film kataloğunu yönetir |
-| **Scheduling** | `BoundedContexts/Scheduling` | `Schedule`, `MovieSnapshot`, `CinemaHallSnapshot` | Film gösterim programlarını oluşturur ve yönetir |
-| **Ticketing** | `BoundedContexts/Ticketing` | `SeatHold`, `Reservation`, `TicketIssuance`, `Ticket` | Koltuk kilitleme, rezervasyon ve bilet kesme |
-| **Purchases** | `BoundedContexts/Purchases` | `Purchase` | Ödeme ve satın alma işlemleri |
-| **Accounts** | `BoundedContexts/Accounts` | `User`, `RefreshToken` | Kullanıcı kimliği ve oturum yönetimi |
-| **Shared Kernel** | `CinemaTicketingSytem.Domain.Core` | — | Ortak base sınıflar, value object'ler, event arayüzleri |
+## Harita
 
----
+```mermaid
+flowchart TB
+    SK["<b>Shared Kernel</b><br/>Entity, AggregateRoot, ValueObject<br/>Price, Duration, SeatPosition, SeatLayout<br/>IDomainEvent, IIntegrationEvent, DomainClock"]
 
-## Context Map (İlişkiler)
+    ACC["<b>Accounts</b><br/>User, RefreshToken"]
+    CAT["<b>Catalog</b><br/>Cinema, Movie"]
+    SCH["<b>Scheduling</b><br/>Schedule<br/>MovieSnapshot, CinemaHallSnapshot"]
+    TIC["<b>Ticketing</b><br/>SeatHold, Reservation, TicketIssuance<br/>ScheduledMovieShow"]
+    PUR["<b>Purchases</b><br/>Purchase"]
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              SHARED KERNEL                                  │
-│  Entity<T>, AggregateRoot<T>, ValueObject, IDomainEvent, IIntegrationEvent  │
-│  Price, Duration, SeatPosition, ScreeningTechnology                         │
-└───────────────────────────┬─────────────────────────────────────────────────┘
-                            │  (hepsi kalıtır / kullanır)
-        ┌───────────────────┼────────────────────────────┐
-        │                   │                            │
-        ▼                   ▼                            ▼
+    CAT -- "CinemaHallCreatedIntegrationEvent<br/>MovieCreatedIntegrationEvent<br/>(U → D, Published Language + ACL)" --> SCH
+    SCH -- "MovieScheduledIntegrationEvent<br/>(U → D, Published Language + ACL)" --> TIC
+    PUR -- "PurchaseCreatedIntegrationEvent<br/>(U → D, Published Language)" --> TIC
+    TIC -. "bilet tutarı ve sahibi<br/>(senkron sorgu, Customer-Supplier)" .-> PUR
+    ACC -. "UserId, JWT içinde<br/>(Conformist)" .-> TIC
+    ACC -. "UserId, JWT içinde<br/>(Conformist)" .-> PUR
 
-┌──────────────────┐   ┌──────────────────┐   ┌─────────────────┐
-│    ACCOUNTS BC   │   │    CATALOG BC    │   │   PURCHASES BC  │
-│  (Upstream / OHS)│   │  (Upstream / PL) │   │  (Upstream / PL)│
-│                  │   │                  │   │                 │
-│ • User           │   │ • Cinema         │   │ • Purchase      │
-│ • RefreshToken   │   │ • CinemaHall     │   │                 │
-│                  │   │ • Movie          │   │ PayerId ──────► │
-│ UserId ─────────►│   │                  │   │  (= UserId)     │
-└──────────────────┘   └────────┬─────────┘   └────────┬────────┘
-        │ U/D                   │ U/D (PL+ACL)          │ U/D (Event)
-        │ (CustomerId)          │ Integration Events    │ PurchaseCreated
-        │                       ▼                       │ IntegrationEvent
-        │              ┌────────────────┐               │
-        │              │ SCHEDULING BC  │               │
-        │              │ (Downstream)   │               │
-        │              │                │               │
-        │              │ • Schedule     │               │
-        │              │ • MovieSnapshot│◄──────────────┤
-        │              │ • HallSnapshot │  (ACL: kendi  │
-        │              │                │   kopyasını   │
-        │              │                │   tutar)      │
-        │              └───────┬────────┘               │
-        │                      │ U/D (Integration Event)│
-        │                      │ MovieScheduled…Event   │
-        │                      ▼                        │
-        │              ┌───────────────────────────┐    │
-        └─────────────►│        TICKETING BC        │◄──┘
-          U/D          │       (Downstream)         │
-          (CustomerId) │                            │
-                       │  ┌─────────────────────┐  │
-                       │  │  Holds Sub-domain    │  │
-                       │  │  • SeatHold          │  │
-                       │  └──────────┬──────────-┘  │
-                       │             │               │
-                       │  ┌──────────▼────────────┐  │
-                       │  │ Reservations Sub-domain│  │
-                       │  │ • Reservation          │  │
-                       │  │ • ReservationSeat      │  │
-                       │  └──────────┬─────────────┘  │
-                       │             │               │
-                       │  ┌──────────▼────────────┐  │
-                       │  │ Issuance Sub-domain   │  │
-                       │  │ • TicketIssuance      │  │
-                       │  │ • Ticket              │  │
-                       │  └───────────────────────┘  │
-                       │                            │
-                       │ + ScheduledMovieShow       │
-                       │   (gösterimin kendi kopyası)│
-                       └───────────────────────────-┘
+    SK -.- CAT
+    SK -.- SCH
+    SK -.- TIC
+    SK -.- PUR
+    SK -.- ACC
 ```
 
----
+Düz ok: asenkron integration event. Kesikli ok: event olmayan bağımlılık. **U** upstream (bilginin kaynağı),
+**D** downstream (bilgiyi kullanan).
 
-## İlişki Detayları
+## İlişkiler
 
-### 1. Catalog → Scheduling  
-**Pattern: Customer-Supplier + Published Language + Anti-Corruption Layer (ACL)**
+| Upstream | Downstream | Ne akıyor | Nasıl | Desen |
+|---|---|---|---|---|
+| Catalog | Scheduling | Salon: koltuk sayısı, teknoloji, koltuk düzeni | `CinemaHallCreatedIntegrationEvent` | Published Language + Anti-Corruption Layer |
+| Catalog | Scheduling | Film: süre, teknoloji | `MovieCreatedIntegrationEvent` | Published Language + Anti-Corruption Layer |
+| Scheduling | Ticketing | Seans: saat, bilet fiyatı, salonun koltukları | `MovieScheduledIntegrationEvent` | Published Language + Anti-Corruption Layer |
+| Purchases | Ticketing | "Bu biletler ödendi" | `PurchaseCreatedIntegrationEvent` | Published Language |
+| Ticketing | Purchases | Bilet kesiminin tutarı, sahibi, ödenmiş mi | `ITicketIssuanceQueryService` (senkron) | Customer-Supplier |
+| Accounts | Ticketing, Purchases | Kullanıcının kimliği | JWT'deki kullanıcı kimliği (`IUserContext`) | Conformist |
+| Shared Kernel | Hepsi | Temel sınıflar ve ortak value object'ler | Proje referansı | Shared Kernel |
 
-Catalog BC, iki integration event yayınlar:
+Catalog ile Ticketing arasında doğrudan ilişki yoktur. Salonun koltukları Ticketing'e Scheduling üzerinden,
+`MovieScheduledIntegrationEvent` içinde ulaşır.
 
-| Integration Event | Scheduling'in Tepkisi |
+## Desenler ve projedeki karşılıkları
+
+### Published Language
+Context'ler arasında dolaşan mesajların ortak, belgelenmiş biçimi. Projede integration event'lerdir:
+`CinemaTicketingSystem.Application.Abstraction/IntegrationEvents`. Yalnızca ilkel tipler taşırlar (`Guid`, `int`,
+`string`, `TimeOnly`, `string[]`); hiçbir domain sınıfı içermezler.
+
+```csharp
+public record MovieCreatedIntegrationEvent(Guid MovieId, double DurationMinutes, int SupportedTechnology)
+    : IIntegrationEvent;
+```
+
+Neden ilkel tip? Catalog `Duration` sınıfını yeniden düzenlerse Scheduling etkilenmemeli. Sözleşme, iki tarafın iç
+modelinden bağımsızdır.
+
+### Anti-Corruption Layer (ACL)
+Downstream context'in, upstream'in modelini kendi modeline çevirdiği katman. Projede integration event
+handler'ları bu işi yapar:
+
+| Gelen event | Çeviren | Çıkan model |
+|---|---|---|
+| `CinemaHallCreatedIntegrationEvent` | `CinemaHallCreatedIntegrationEventHandler` | `CinemaHallSnapshot` |
+| `MovieCreatedIntegrationEvent` | `MovieCreatedIntegrationEventHandler` | `MovieSnapshot` |
+| `MovieScheduledIntegrationEvent` | `MovieScheduledIntegrationEventHandler` | `ScheduledMovieShow` |
+
+```csharp
+// Scheduling, Catalog'un "int" olarak yolladığı değeri kendi diline çevirir
+MovieSnapshot snapshot = new(message.MovieId, new Duration(message.DurationMinutes),
+    (ScreeningTechnology)message.SupportedTechnology);
+```
+
+Sonuç: Scheduling'in kodu `Movie` sınıfını hiç görmez. Catalog poster alanını silse ya da yüz yeni alan eklese
+Scheduling derlenmeye devam eder.
+
+### Customer-Supplier
+Downstream'in ihtiyacı upstream'in planını etkiler. Purchases ödeme almadan önce Ticketing'e sorar: bu bilet kesimi
+var mı, bu müşterinin mi, tutarı ne, zaten ödenmiş mi? Ticketing bu soruya özel bir yanıt modeli sunar
+(`TicketIssuancePaymentInfo`); `TicketIssuance` aggregate'ini dışarı vermez.
+
+Bu, haritadaki tek senkron çağrıdır. Bilerek böyle: ödeme anında tutarın o an doğru olması gerekir, birkaç saniye
+eski bir kopya kabul edilemez.
+
+### Conformist
+Downstream, upstream'in modelini olduğu gibi kabul eder. Ticketing ve Purchases, Accounts'un ürettiği kullanıcı
+kimliğini çevirmeden kullanır; yalnızca kendi tipine sarar (`CustomerId`, `PayerId`). Accounts'u hiç sorgulamazlar:
+kimlik JWT'den gelir.
+
+### Shared Kernel
+İki ya da daha fazla context'in ortak sahip olduğu küçük model. Projede `CinemaTicketingSytem.Domain.Core`.
+Bedeli: buradaki bir değişiklik herkesi etkiler. Bu yüzden küçük tutulur; iş kuralı içermez, yalnızca yapı taşları
+ve herkesin aynı anladığı birkaç value object vardır (`Price`, `SeatPosition`).
+
+## Bağımlılık yönü
+
+```
+Catalog ──► Scheduling ──► Ticketing ◄── Purchases
+                               ▲              │
+                               └──────────────┘  (ödeme öncesi sorgu)
+Accounts ──► Ticketing, Purchases  (yalnızca kimlik)
+```
+
+- **Catalog** kimseyi tanımaz. En bağımsız context.
+- **Ticketing** en çok bilgiyi tüketen context: seans bilgisini Scheduling'den, ödeme haberini Purchases'tan alır.
+  Core alt alan olması bununla tutarlıdır; diğerleri ona hizmet eder.
+- **Ticketing ↔ Purchases** çift yönlüdür: Purchases sorar (senkron), sonra haber verir (event).
+
+## Haritada olmayanlar
+
+Bu projede kullanılmayan, derste adı geçebilecek desenler:
+
+| Desen | Ne zaman kullanılır | Projede neden yok |
+|---|---|---|
+| Open Host Service | Bir context birçok tüketiciye genel bir API sunar | Tüketiciler az ve belli |
+| Partnership | İki ekip birlikte başarır ya da birlikte batar | Tek ekip |
+| Separate Ways | Entegrasyon değmez, iki context ayrı yaşar | Tüm context'ler birbirine ihtiyaç duyuyor |
+| Big Ball of Mud | Sınırı olmayan eski sistem | — |
+
+## Haritanın geçmişi
+
+Harita kodla birlikte değişti; değişiklikler [inceleme raporunda](ddd-review.md) anlatılıyor.
+
+| Önce | Şimdi |
 |---|---|
-| `MovieCreatedIntegrationEvent` | `MovieCreatedIntegrationEventHandler` → `MovieSnapshot` oluşturur |
-| `CinemaHallCreatedIntegrationEvent` | `CinemaHallCreatedIntegrationEventHandler` → `CinemaHallSnapshot` oluşturur |
+| Ticketing, Catalog'un `Movie` ve `Cinema` aggregate'lerini doğrudan okuyordu | İlişki kaldırıldı |
+| Ticketing, Scheduling'i her istekte senkron sorguluyordu | `MovieScheduledIntegrationEvent` ile kendi kopyasını tutuyor |
+| Integration event'ler `Duration`, `PayerId` gibi domain tiplerini taşıyordu | Yalnızca ilkel tipler |
+| Aggregate'ler integration event'i kendileri üretiyordu | Aggregate domain event üretir; application katmanı çevirir |
 
-**ACL detayı:** Scheduling, Catalog'un `Movie` ve `CinemaHall` nesnelerine doğrudan bağımlı değildir. Bunun yerine kendi ihtiyaçlarına göre şekillendirilmiş `MovieSnapshot` ve `CinemaHallSnapshot` sınıflarını (yerel kopya) tutar. Bu ACL sayesinde Catalog'un iç değişiklikleri Scheduling'i etkilemez.
-
----
-
-### 2. Catalog → Ticketing  
-**Doğrudan ilişki yok (2026-12-17'de kaldırıldı)**
-
-Ticketing artık Catalog'u sorgulamıyor; `ICatalogQueryService` silindi. Ticketing'in ihtiyaç duyduğu salon koltukları, Scheduling'in `CinemaHallSnapshot`'ından `MovieScheduledIntegrationEvent` ile gelir. Catalog'daki değişiklikler Ticketing'e yalnızca Scheduling üzerinden ulaşır.
-
----
-
-### 3. Scheduling → Ticketing  
-**Pattern: Customer-Supplier (Integration Event + ACL)**
-
-Scheduling bir filmi programa eklediğinde `MovieScheduledIntegrationEvent` yayınlar (gösterim saati, bilet fiyatı, salonun koltuk kodları). Ticketing bunu kendi `ScheduledMovieShow` modeline çevirip saklar ve hold, rezervasyon, bilet işlemlerinde yalnızca bu kopyayı kullanır; Scheduling'i senkron sorgulamaz (`IScheduleQueryService` 2026-12-17'de kaldırıldı). Event henüz işlenmediyse Ticketing "gösterim bulunamadı" döner.
-
----
-
-### 4. Purchases → Ticketing  
-**Pattern: Event-Driven Integration (Published Language)**
-
-```
-Purchase.Create()
-    └─► PurchaseCreatedIntegrationEvent (yayınlanır)
-            └─► PurchaseCreatedIntegrationEventHandler (Ticketing dinler)
-                    ├─► TicketIssuance.Confirm()   (bilet onaylanır)
-                    └─► SeatHold sil               (koltuk kilidi kaldırılır)
-```
-
-Purchases BC, ödeme tamamlandığında event yayınlar. Ticketing bu event'i tüketerek `TicketIssuance`'ı onaylar ve ilgili `SeatHold`'ları siler.
-
----
-
-### 5. Accounts → Ticketing  
-**Pattern: Upstream/Downstream (Conformist)**
-
-Ticketing BC içindeki `CustomerId` value object'i, Accounts BC'nin `UserId`'sini sarmalar. Ticketing, Accounts modelini sorgulamaz; yalnızca kullanıcı kimliğini ID olarak taşır.
-
----
-
-### 6. Accounts → Purchases  
-**Pattern: Upstream/Downstream (Conformist)**
-
-`PayerId` value object'i, Accounts BC'deki `UserId`'yi temsil eder. Satın alma işlemi sahibini bu ID ile ilişkilendirir.
-
----
-
-## Ticketing BC İçi Akış
-
-Ticketing BC, üç iç alt-etki alanına sahiptir. Bunlar birbirine değil, ortak servisleri (repository'ler) üzerinden koordine edilir:
-
-```
-1. SeatHold (Holds)
-   Kullanıcı koltuğu seçtiğinde kısa süreli (5 dk) kilit oluşturulur.
-   Domain Events: SeatHoldStarted, SeatHoldConfirmed
-
-2. Reservation (Reservations)
-   Aktif ve süresi dolmamış SeatHold'lar üzerinden rezervasyon oluşturulur.
-   Domain Events: ReservationCreated, SeatReserved, ReservationConfirmed,
-                  ReservationExpired, ReservationCanceled, SeatReservationReleased
-
-3. TicketIssuance (Issuance)
-   Rezervasyon ve SeatHold kontrol edildikten sonra bilet kesilebilir duruma gelir.
-   Purchase tamamlandığında Confirmed statüsüne geçer.
-   Domain Events: TicketIssuanceCreated, TicketIssuanceConfirmed, TicketReleased, TicketUsed
-```
-
-**Çakışma koruması:** Hem `ReservationAppService` hem `TicketIssuanceAppService`, yeni kayıt oluşturmadan önce mevcut onaylı `TicketIssuance` listesindeki koltuk pozisyonlarını **ve** aktif `SeatHold` listesini birleştirerek (`Concat + DistinctBy`) çakışma kontrolü yapar.
-
----
-
-## Integration Event Akışı (Özet)
-
-```
-[Catalog BC]
-    Movie.ctor()          ──► MovieCreatedIntegrationEvent
-    Cinema.AddHall()      ──► CinemaHallCreatedIntegrationEvent
-
-[Purchases BC]
-    Purchase.ctor()       ──► PurchaseCreatedIntegrationEvent
-
-[Scheduling BC dinler]
-    MovieCreatedIntegrationEvent      → MovieSnapshot kaydet
-    CinemaHallCreatedIntegrationEvent → CinemaHallSnapshot kaydet
-
-[Ticketing BC dinler]
-    PurchaseCreatedIntegrationEvent   → TicketIssuance onayla + SeatHold sil
-```
-
----
-
-## Domain Event Akışı (Özet)
-
-```
-[Catalog BC]
-    Movie.ctor()              → MovieCreatedEvent
-    Movie.StartShowing()      → MovieShowingStartedEvent
-    Movie.EndShowing()        → MovieShowingEndedEvent
-    Cinema.AddHall()          → CinemaHallCreatedEvent
-    Movie.AssignToHall()      → MovieAssignedToHallEvent
-
-[Ticketing / Holds]
-    SeatHold.ctor()           → SeatHoldStarted
-    SeatHold.ConfirmHold()    → SeatHoldConfirmed
-
-[Ticketing / Reservations]
-    Reservation.ctor()        → ReservationCreatedEvent
-    Reservation.AddSeat()     → SeatReservedEvent
-    Reservation.RemoveSeat()  → SeatReservationReleasedEvent
-    Reservation.Confirm()     → ReservationConfirmedEvent
-    Reservation.Cancel()      → ReservationCanceledEvent
-    Reservation.Expire()      → ReservationExpiredEvent
-
-[Ticketing / Issuance]
-    TicketIssuance.ctor()     → TicketIssuanceCreatedEvent
-    TicketIssuance.Confirm()  → TicketIssuanceConfirmedEvent
-    Ticket.MarkAsUsed()       → TicketUsedEvent
-```
-
----
-
-## Upstream / Downstream Özeti
-
-```
-Accounts ──(U)──► Ticketing   (CustomerId = UserId)
-Accounts ──(U)──► Purchases   (PayerId = UserId)
-Catalog  ──(U)──► Scheduling  (Integration Event + ACL)
-Scheduling──(U)──► Ticketing  (MovieScheduledIntegrationEvent + ACL)
-Purchases──(U)──► Ticketing   (PurchaseCreatedIntegrationEvent)
-```
-
-**Ticketing BC en fazla bağımlılığa sahip downstream context'tir.**  
-Catalog, Scheduling, Purchases ve Accounts'tan bilgi/event tüketir.
+Ayrıntılı mekanizma: [Bounded context'ler nasıl konuşuyor](03-bounded-context-iletisimi.md).

@@ -1,4 +1,4 @@
-# Domain Event'ler ve Integration Event'ler
+# 7. Domain Event'ler ve Integration Event'ler
 
 Görsel özet: [events-infographic.svg](events-infographic.svg) · Context ilişkileri: [context-map.md](context-map.md)
 
