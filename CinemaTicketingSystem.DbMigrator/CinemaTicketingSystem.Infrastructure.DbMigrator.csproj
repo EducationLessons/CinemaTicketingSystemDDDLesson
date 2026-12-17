@@ -13,6 +13,7 @@
 
 	<ItemGroup>
 		<ProjectReference Include="..\CinemaTicketingSystem.Persistence\CinemaTicketingSystem.Infrastructure.Persistence.csproj" />
+		<ProjectReference Include="..\CinemaTicketingSystem.ServiceDefaults\CinemaTicketingSystem.ServiceDefaults.csproj" />
 	</ItemGroup>
 
 </Project>

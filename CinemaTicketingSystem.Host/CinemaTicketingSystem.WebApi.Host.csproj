@@ -21,6 +21,7 @@
         <ProjectReference Include="..\CinemaTicketingSystem.Caching\CinemaTicketingSystem.Infrastructure.Caching.csproj" />
         <ProjectReference Include="..\CinemaTicketingSystem.Persistence\CinemaTicketingSystem.Infrastructure.Persistence.csproj" />
         <ProjectReference Include="..\CinemaTicketingSystem.ServiceBus\CinemaTicketingSystem.Infrastructure.Messaging.csproj" />
+        <ProjectReference Include="..\CinemaTicketingSystem.ServiceDefaults\CinemaTicketingSystem.ServiceDefaults.csproj" />
     </ItemGroup>
 
 </Project>

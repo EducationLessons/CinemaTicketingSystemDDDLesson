@@ -23,6 +23,10 @@ using Scalar.AspNetCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+// OpenTelemetry (logs, traces, metrics), health checks and service discovery; exported to the Aspire
+// dashboard when the application is started by the AppHost, a no-op exporter otherwise.
+builder.AddServiceDefaults();
+
 
 builder.Services.AddOpenApi();
 
@@ -51,6 +55,9 @@ builder.Services.RegisterIdentity(builder.Configuration);
 builder.Services.AddHostedService<TicketingMaintenanceHostedService>();
 WebApplication app = builder.Build();
 app.UseExceptionHandler();
+
+// /health and /alive (Development only); the AppHost waits for /health before it reports the API as ready.
+app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
