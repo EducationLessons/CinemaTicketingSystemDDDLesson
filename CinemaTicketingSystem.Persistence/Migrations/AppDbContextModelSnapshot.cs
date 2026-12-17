@@ -16,16 +16,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217152543_AddReservationScreeningDate";
+    public override string LastMigrationId => "20261217190802_AddScheduledMovieShowsAndHallSeats";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
             .HasAnnotation("ProductVersion", "11.0.1")
-            .HasAnnotation("Proxies:ChangeTracking", false)
-            .HasAnnotation("Proxies:CheckEquality", false)
-            .HasAnnotation("Proxies:LazyLoading", true)
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -187,6 +184,13 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<short>("SeatCount")
                     .HasColumnType("smallint");
 
+                b.Property<string>("Seats")
+                    .IsRequired()
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("nvarchar(max)")
+                    .HasDefaultValue("")
+                    .HasColumnName("Seats");
+
                 b.Property<int>("SupportedTechnologies")
                     .HasColumnType("int");
 
@@ -344,6 +348,33 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ReservationSeats", "Ticketing");
             });
 
+        modelBuilder.Entity("CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Shows.ScheduledMovieShow", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<TimeOnly>("EndTime")
+                    .HasColumnType("time");
+
+                b.Property<Guid>("HallId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("HallSeats")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)")
+                    .HasColumnName("HallSeats");
+
+                b.Property<Guid>("MovieId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<TimeOnly>("StartTime")
+                    .HasColumnType("time");
+
+                b.HasKey("Id");
+
+                b.ToTable("ScheduledMovieShows", "Ticketing");
+            });
+
         modelBuilder.Entity("CinemaTicketingSystem.Infrastructure.Persistence.Accounts.AppRole", b =>
             {
                 b.Property<Guid>("Id")
@@ -457,6 +488,40 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                 b.ToTable("Users", "accounts");
+            });
+
+        modelBuilder.Entity("CinemaTicketingSystem.Infrastructure.Persistence.Outbox.OutboxMessage", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<int>("Attempts")
+                    .HasColumnType("int");
+
+                b.Property<string>("EventName")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.Property<string>("LastError")
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
+
+                b.Property<DateTime>("OccurredOnUtc")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Payload")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime?>("ProcessedOnUtc")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ProcessedOnUtc", "OccurredOnUtc");
+
+                b.ToTable("OutboxMessages", "messaging");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
@@ -957,6 +1022,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Reservation");
 
                 b.Navigation("SeatPosition")
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Shows.ScheduledMovieShow", b =>
+            {
+                b.OwnsOne("CinemaTicketingSystem.SharedKernel.ValueObjects.Price", "TicketPrice", b1 =>
+                    {
+                        b1.Property<Guid>("ScheduledMovieShowId")
+                            .HasColumnType("uniqueidentifier");
+
+                        b1.Property<decimal>("Amount")
+                            .HasPrecision(9, 2)
+                            .HasColumnType("decimal(9,2)")
+                            .HasColumnName("TicketAmount");
+
+                        b1.Property<string>("Currency")
+                            .IsRequired()
+                            .HasMaxLength(3)
+                            .HasColumnType("nvarchar(3)")
+                            .HasColumnName("TicketCurrency");
+
+                        b1.HasKey("ScheduledMovieShowId");
+
+                        b1.ToTable("ScheduledMovieShows", "Ticketing");
+
+                        b1.WithOwner()
+                            .HasForeignKey("ScheduledMovieShowId");
+                    });
+
+                b.Navigation("TicketPrice")
                     .IsRequired();
             });
 

@@ -11,20 +11,18 @@ namespace CinemaTicketingSystem.Infrastructure.Persistence.Ticketing;
 
 public class SeatHoldRepository(AppDbContext context) : GenericRepository<SeatHold>(context), ISeatHoldRepository
 {
-    public async Task DeleteByCustomerAndSeatsAsync(Guid customerId, List<SeatPosition> seatPositions,
-        DateOnly screeningDate,
+    public async Task DeleteByCustomerAndSeatsAsync(Guid customerId, Guid scheduledMovieShowId,
+        DateOnly screeningDate, IReadOnlyCollection<SeatPosition> seatPositions,
         CancellationToken cancellationToken = default)
     {
-        var customerIdValue = new CustomerId(customerId);
+        CustomerId customerIdValue = new(customerId);
 
-        var seatHoldsToDelete = await _context.SeatHolds
-            .Where(x => x.CustomerId == customerIdValue && x.ScreeningDate == screeningDate)
+        List<SeatHold> holdsOfScreening = await _context.SeatHolds
+            .Where(x => x.CustomerId == customerIdValue &&
+                        x.ScheduledMovieShowId == scheduledMovieShowId &&
+                        x.ScreeningDate == screeningDate)
             .ToListAsync(cancellationToken);
 
-        var matchedSeatHolds = seatHoldsToDelete
-            .Where(x => seatPositions.Any(sp => sp.Row == x.SeatPosition.Row && sp.Number == x.SeatPosition.Number))
-            .ToList();
-
-        context.SeatHolds.RemoveRange(matchedSeatHolds);
+        _context.SeatHolds.RemoveRange(holdsOfScreening.Where(hold => seatPositions.Contains(hold.SeatPosition)));
     }
 }

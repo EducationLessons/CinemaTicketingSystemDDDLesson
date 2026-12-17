@@ -28,12 +28,12 @@ public class CinemaHall : Entity<Guid>
 
     public string Name { get; private set; }
     public ScreeningTechnology SupportedTechnologies { get; private set; }
-    public virtual IReadOnlyList<Seat> Seats => seats.AsReadOnly();
+    public IReadOnlyList<Seat> Seats => seats.AsReadOnly();
     public bool IsOperational { get; private set; } = true;
 
     public short Capacity => (short)Seats.Count;
 
-    public virtual Cinema Cinema { get; set; } = null!;
+    public Cinema Cinema { get; protected set; } = null!;
 
     // Technology management methods
     public void AddTechnology(ScreeningTechnology technology)

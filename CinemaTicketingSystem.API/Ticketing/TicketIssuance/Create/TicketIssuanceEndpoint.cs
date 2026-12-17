@@ -18,11 +18,11 @@ public static class TicketIssuanceEndpoint
     {
         group.MapPost("/issuance",
                 async (CreateTicketIssuanceRequest request,
-                        [FromServices] ITicketPurchaseAppService purchaseAppService) =>
-                    (await purchaseAppService.Create(request)).ToGenericResult())
+                        [FromServices] ITicketIssuanceAppService ticketIssuanceAppService) =>
+                    (await ticketIssuanceAppService.Create(request)).ToGenericResult())
             .WithName("TicketIssuance")
             .MapToApiVersion(1, 0)
-            .AddEndpointFilter<ValidationFilter<CreateReservationRequest>>();
+            .AddEndpointFilter<ValidationFilter<CreateTicketIssuanceRequest>>();
 
 
         return group;

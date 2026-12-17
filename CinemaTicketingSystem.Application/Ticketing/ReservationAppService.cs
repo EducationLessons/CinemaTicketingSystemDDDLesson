@@ -1,18 +1,17 @@
-﻿#region
+#region
 
-using CinemaTicketingSystem.Application.Catalog.Services;
+using System.Net;
 using CinemaTicketingSystem.Application.Contracts;
 using CinemaTicketingSystem.Application.Contracts.DependencyInjections;
 using CinemaTicketingSystem.Application.Contracts.Ticketing;
-using CinemaTicketingSystem.Application.Schedules.Services;
+using CinemaTicketingSystem.Application.Ticketing.Services;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Holds;
-using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Holds.Specifications;
-using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance;
-using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.Specifications;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Reservations;
+using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Services;
+using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Shows;
+using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.ValueObjects;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
-
 
 #endregion
 
@@ -20,169 +19,111 @@ namespace CinemaTicketingSystem.Application.Ticketing;
 
 public class ReservationAppService(
     AppDependencyService appDependencyService,
-    IScheduleQueryService iScheduleQueryService,
-    ICatalogQueryService catalogQueryService,
     IReservationRepository reservationRepository,
-    ISeatHoldRepository seatHoldRepository,
-    ITicketIssuanceRepository ticketIssuanceRepository,
+    ScreeningSeatStateReader screeningSeatStateReader,
+    SeatAvailabilityService seatAvailabilityService,
     ReservationEligibilityPolicy reservationEligibilityPolicy) : IScopedDependency, IReservationAppService
 {
     public async Task<AppResult<CreateReservationResponse>> Create(CreateReservationRequest request)
     {
-        AppResult<GetScheduleInfoResponse> scheduleInfo = await iScheduleQueryService.GetScheduleInfo(request.ScheduledMovieShowId);
+        CustomerId customerId = appDependencyService.UserContext.UserId;
 
-        if (scheduleInfo.IsFail) return AppResult<CreateReservationResponse>.Error(scheduleInfo.ProblemDetails!);
+        ScheduledMovieShow? show = await screeningSeatStateReader.FindShowAsync(request.ScheduledMovieShowId);
+        if (show is null)
+            return appDependencyService.LocalizeError.Error<CreateReservationResponse>(ErrorCodes.ScheduleNotFound,
+                HttpStatusCode.NotFound);
 
-
-        DomainResult isReservationTooLate =
-            reservationEligibilityPolicy.IsReservationTooLate(scheduleInfo.Data!.showTime.StartTime,
-                request.ScreeningDate);
-
-
-        if (!isReservationTooLate.IsSuccess)
-            return appDependencyService.LocalizeError.Error<CreateReservationResponse>(isReservationTooLate.Error!,
-                isReservationTooLate.ErrorData);
-
-
-        Guid userId = appDependencyService.UserContext.UserId;
-        List<SeatHold> seatHoldList = await seatHoldRepository.ListAsync(
-            new UserSeatHoldsByScheduleAndDateSpec(userId, request.ScheduledMovieShowId, request.ScreeningDate));
-
-
-        if (seatHoldList.Any(seatHold => seatHold.IsExpired()))
-            return appDependencyService.LocalizeError.Error<CreateReservationResponse>(ErrorCodes.SeatHoldExpired);
-
-
-        // Fetch confirmed seats from tickets
-        List<SeatPosition> confirmedTicketSeatPositions =
-            (await ticketIssuanceRepository.ListAsync(
-                new ConfirmedTicketIssuanceByScheduleAndDateSpec(request.ScheduledMovieShowId, request.ScreeningDate)))
-            .SelectMany(x => x.TicketList)
-            .Select(x => x.SeatPosition)
-            .ToList();
-
-        // Fetch confirmed seats from holds
-        List<SeatPosition> confirmedSeatHoldSeatPositions =
-            (await seatHoldRepository.ListAsync(
-                new ActiveSeatHoldsByScheduleAndDateSpec(request.ScheduledMovieShowId, request.ScreeningDate)))
-            .Where(x => x.CustomerId != userId)
-            .Select(x => x.SeatPosition)
-            .ToList();
-
-
-        // Merge uniquely by seat coordinates
-        List<SeatPosition> occupiedSeatPositions = confirmedTicketSeatPositions
-            .Concat(confirmedSeatHoldSeatPositions)
-            .DistinctBy(sp => (sp.Row, sp.Number))
-            .ToList();
-
-
-        foreach (SeatHold? seat in seatHoldList)
-        {
-            bool seatTaken = occupiedSeatPositions.Any(x =>
-                x.Row == seat.SeatPosition.Row && x.Number == seat.SeatPosition.Number);
-            if (seatTaken)
-                return appDependencyService.LocalizeError.Error<CreateReservationResponse>(ErrorCodes.DuplicateSeat,
-                    [seat.SeatPosition.Row, seat.SeatPosition.Number]);
-        }
-
-
-        Reservation reservation = new Reservation(request.ScheduledMovieShowId, appDependencyService.UserContext.UserId,
+        DomainResult notTooLate = reservationEligibilityPolicy.IsReservationTooLate(show.StartTime,
             request.ScreeningDate);
+        if (!notTooLate.IsSuccess)
+            return appDependencyService.LocalizeError.Error<CreateReservationResponse>(notTooLate.Error!,
+                notTooLate.ErrorData);
 
+        ScreeningSeatState state =
+            await screeningSeatStateReader.LoadAsync(request.ScheduledMovieShowId, request.ScreeningDate);
 
-        foreach (SeatHold? seat in seatHoldList) reservation.AddSeat(new ReservationSeat(seat.SeatPosition));
+        List<SeatHold> ownHolds = state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId)).ToList();
+        List<SeatPosition> seats = ownHolds.Where(hold => !hold.IsExpired())
+            .Select(hold => hold.SeatPosition).ToList();
 
+        if (seats.Count == 0)
+            return appDependencyService.LocalizeError.Error<CreateReservationResponse>(ownHolds.Count == 0
+                ? ErrorCodes.NoSeatHoldFound
+                : ErrorCodes.SeatHoldExpired);
+
+        DomainResult seatsAreFree = seatAvailabilityService.EnsureSeatsAreFree(customerId, seats, state.SeatHolds,
+            state.ConfirmedIssuances, state.ConfirmedReservations);
+        if (!seatsAreFree.IsSuccess)
+            return appDependencyService.LocalizeError.Error<CreateReservationResponse>(seatsAreFree.Error!,
+                seatsAreFree.ErrorData, HttpStatusCode.Conflict);
+
+        Reservation reservation = new(request.ScheduledMovieShowId, customerId, request.ScreeningDate);
+        foreach (SeatPosition seat in seats) reservation.AddSeat(new ReservationSeat(seat));
 
         await reservationRepository.AddAsync(reservation);
         await appDependencyService.UnitOfWork.SaveChangesAsync();
+
         return AppResult<CreateReservationResponse>.SuccessAsOk(new CreateReservationResponse(reservation.Id));
     }
 
-
     public async Task<AppResult> Confirm(Guid reservationId)
     {
+        CustomerId customerId = appDependencyService.UserContext.UserId;
+
         Reservation? reservation = await reservationRepository.GetByIdAsync(reservationId);
+        if (reservation is null || reservation.CustomerId != customerId)
+            return appDependencyService.LocalizeError.Error(ErrorCodes.ReservationNotFound, HttpStatusCode.NotFound);
 
+        // Idempotent: confirming twice is not an error.
+        if (reservation.IsConfirmed()) return AppResult.SuccessAsNoContent();
 
-        AppResult<GetScheduleInfoResponse> scheduleInfo = await iScheduleQueryService.GetScheduleInfo(reservation.ScheduledMovieShowId);
+        ScheduledMovieShow? show = await screeningSeatStateReader.FindShowAsync(reservation.ScheduledMovieShowId);
+        if (show is null)
+            return appDependencyService.LocalizeError.Error(ErrorCodes.ScheduleNotFound, HttpStatusCode.NotFound);
 
-        if (scheduleInfo.IsFail) return scheduleInfo;
+        DomainResult notTooLate = reservationEligibilityPolicy.IsReservationTooLate(show.StartTime,
+            reservation.ScreeningDate);
+        if (!notTooLate.IsSuccess)
+            return appDependencyService.LocalizeError.Error(notTooLate.Error!, notTooLate.ErrorData);
 
+        ScreeningSeatState state = await screeningSeatStateReader.LoadAsync(reservation.ScheduledMovieShowId,
+            reservation.ScreeningDate);
 
-        DomainResult isReservationTooLate =
-            reservationEligibilityPolicy.IsReservationTooLate(scheduleInfo.Data!.showTime.StartTime,
-                reservation.ScreeningDate);
+        List<SeatPosition> seats = reservation.ReservationSeatList.Select(seat => seat.SeatPosition).ToList();
 
-
-        if (!isReservationTooLate.IsSuccess)
-            return appDependencyService.LocalizeError.Error(isReservationTooLate.Error!,
-                isReservationTooLate.ErrorData);
-
-
-        AppResult<GetCatalogInfoResponse> catalogInfo =
-            await catalogQueryService.GetCinemaInfo(scheduleInfo.Data!.CinemaHallId, scheduleInfo.Data.MovieId);
-
-        if (catalogInfo.IsFail) return catalogInfo;
-
-
-        List<Reservation> reservationList =
-            (await reservationRepository.WhereAsync(x =>
-                x.ScheduledMovieShowId == reservation.ScheduledMovieShowId &&
-                x.ScreeningDate == reservation.ScreeningDate && x.Status == ReservationStatus.Confirmed))
-            .ToList();
-
-
-        int reservationCount = reservationList.Count;
-
-        int availableSeatCount = catalogInfo.Data!.SeatCount - reservationCount;
+        int availableSeatCount = seatAvailabilityService.CountAvailableSeats(show.HallSeatCount,
+            state.ConfirmedIssuances, state.ConfirmedReservations);
 
         if (availableSeatCount <= 0)
-            return appDependencyService.LocalizeError.Error(ErrorCodes.SeatNotAvailable);
+            return appDependencyService.LocalizeError.Error(ErrorCodes.SeatNotAvailable, HttpStatusCode.Conflict);
 
+        if (seats.Count > availableSeatCount)
+            return appDependencyService.LocalizeError.Error(ErrorCodes.NotEnoughSeatsAvailable,
+                [availableSeatCount], HttpStatusCode.Conflict);
 
-        if (reservation.ReservationSeatList.Count > availableSeatCount)
-            return appDependencyService.LocalizeError.Error(ErrorCodes.NotEnoughSeatsAvailable, [availableSeatCount]);
-
-
-        List<ReservationSeat> hasReservationSeats = (from reservationSeat in reservation.ReservationSeatList
-                                                     let hasSeat = reservationList.Any(r => r.HasSeat(reservationSeat.SeatPosition))
-                                                     where hasSeat
-                                                     select reservationSeat).ToList();
-
-
-        if (hasReservationSeats.Any())
-        {
-            ReservationSeat reservationSeat = hasReservationSeats.First();
-
+        // A seat of any other confirmed reservation is taken, the customer's own ones included.
+        SeatPosition? alreadyReserved = seats.FirstOrDefault(seat => state.ConfirmedReservations.Any(other =>
+            other.Id != reservation.Id && other.HasSeat(seat)));
+        if (alreadyReserved is not null)
             return appDependencyService.LocalizeError.Error(ErrorCodes.SeatAlreadyReserved,
-                [reservationSeat.SeatPosition.Row, reservationSeat.SeatPosition.Number]);
-        }
+                [alreadyReserved.Row, alreadyReserved.Number], HttpStatusCode.Conflict);
 
+        DomainResult seatsAreFree = seatAvailabilityService.EnsureSeatsAreFree(customerId, seats, state.SeatHolds,
+            state.ConfirmedIssuances, state.ConfirmedReservations);
+        if (!seatsAreFree.IsSuccess)
+            return appDependencyService.LocalizeError.Error(seatsAreFree.Error!, seatsAreFree.ErrorData,
+                HttpStatusCode.Conflict);
 
-        List<SeatHold> seatHoldList = (await seatHoldRepository.WhereAsync(x =>
-                x.ScheduledMovieShowId == reservation.ScheduledMovieShowId &&
-                x.CustomerId == appDependencyService.UserContext.UserId &&
-                x.ScreeningDate == reservation.ScreeningDate))
-            .ToList();
+        List<SeatHold> ownHolds = state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId)).ToList();
+        DomainResult holdsAreValid = reservationEligibilityPolicy.ValidateOwnershipAndValidity(ownHolds, seats);
+        if (!holdsAreValid.IsSuccess)
+            return appDependencyService.LocalizeError.Error(holdsAreValid.Error!, holdsAreValid.ErrorData);
 
+        reservation.Confirm(show.StartTime);
 
-        if (seatHoldList.Any(seatHold => seatHold.IsExpired()))
-            return appDependencyService.LocalizeError.Error(ErrorCodes.SeatHoldExpired);
-
-        DomainResult IsValidateOwnershipAndValidityResult = reservationEligibilityPolicy.ValidateOwnershipAndValidity(
-            seatHoldList,
-            reservation.ReservationSeatList.Select(x => x.SeatPosition).ToList());
-
-
-        if (!IsValidateOwnershipAndValidityResult.IsSuccess)
-            return appDependencyService.LocalizeError.Error(IsValidateOwnershipAndValidityResult.Error!,
-                IsValidateOwnershipAndValidityResult.ErrorData);
-
-
-        reservation.Confirm(scheduleInfo.Data.showTime.StartTime);
         await reservationRepository.UpdateAsync(reservation);
         await appDependencyService.UnitOfWork.SaveChangesAsync();
+
         return AppResult.SuccessAsNoContent();
     }
 }

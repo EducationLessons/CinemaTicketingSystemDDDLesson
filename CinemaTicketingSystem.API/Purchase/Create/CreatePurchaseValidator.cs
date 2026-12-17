@@ -7,7 +7,7 @@ using FluentValidation;
 
 namespace CinemaTicketingSystem.Presentation.API.Purchase.Create;
 
-internal class CreatePurchaseValidator : AbstractValidator<CreatePurchaseRequest>
+public class CreatePurchaseValidator : AbstractValidator<CreatePurchaseRequest>
 {
     public CreatePurchaseValidator()
     {

@@ -1,5 +1,6 @@
 ﻿#region
 
+using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.Domain.BoundedContexts.Accounts.ValueObjects;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 
@@ -20,11 +21,17 @@ public class RefreshToken : AggregateRoot
         UserId = userId;
     }
 
-    public string Token { get; set; } = null!;
-    public DateTime Expiration { get; set; }
-    public bool IsExpired => DateTime.UtcNow >= Expiration;
-    public UserId UserId { get; set; }
+    public string Token { get; private set; } = null!;
+    public DateTime Expiration { get; private set; }
+    public bool IsExpired => DomainClock.UtcNow >= Expiration;
+    public UserId UserId { get; private set; } = null!;
 
+
+    public void Renew(string token, DateTime expiration)
+    {
+        Token = token;
+        Expiration = expiration;
+    }
 
     protected override object?[] GetKeys()
     {

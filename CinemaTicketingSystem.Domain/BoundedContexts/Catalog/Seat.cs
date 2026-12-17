@@ -26,7 +26,7 @@ public class Seat : Entity<Guid>
     public SeatType Type { get; private set; }
     public bool IsAvailable { get; private set; } = true;
 
-    public virtual CinemaHall CinemaHall { get; set; } = null!;
+    public CinemaHall CinemaHall { get; protected set; } = null!;
 
 
     // Business behavior methods

@@ -1,19 +1,20 @@
 ﻿#region
 
+using CinemaTicketingSystem.Application;
 using CinemaTicketingSystem.Application.Contracts.Contracts;
 using CinemaTicketingSystem.Application.Contracts.DependencyInjections;
 using CinemaTicketingSystem.Application.Schedules.IntegrationEventHandlers;
 using CinemaTicketingSystem.Application.Ticketing.EventHandlers;
-using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
-using CinemaTicketingSystem.Domain.BoundedContexts.Purchases.DomainEvents;
+using CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
 using CinemaTicketingSystem.Domain.Repositories;
 using CinemaTicketingSystem.Infrastructure.Caching;
 using CinemaTicketingSystem.Infrastructure.Messaging;
 using CinemaTicketingSystem.Infrastructure.Persistence;
 using CinemaTicketingSystem.Infrastructure.Persistence.Accounts;
+using CinemaTicketingSystem.Infrastructure.Persistence.Outbox;
 using CinemaTicketingSystem.Presentation.API.Localization;
 using CinemaTicketingSystem.SharedKernel;
-using CinemaTicketingSystem.SharedKernel.Options;
+using CinemaTicketingSystem.Application.Contracts.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -48,8 +49,11 @@ public static class ServiceCollectionExtensions
         services.AddIntegrationEventHandler<MovieCreatedIntegrationEvent, MovieCreatedIntegrationEventHandler>();
         services
             .AddIntegrationEventHandler<PurchaseCreatedIntegrationEvent, PurchaseCreatedIntegrationEventHandler>();
+        services
+            .AddIntegrationEventHandler<MovieScheduledIntegrationEvent, MovieScheduledIntegrationEventHandler>();
 
-        services.AddScoped<IDomainEventMediator, DomainEventMediator>();
+        // Domain events: in-process dispatcher + every IDomainEventHandler<T> of the application layer.
+        services.AddDomainEventDispatching(typeof(ApplicationAssembly).Assembly);
 
         return services;
     }
@@ -104,6 +108,8 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IIntegrationEventOutbox, IntegrationEventOutbox>();
+        services.AddScoped<IOutboxStore, OutboxStore>();
 
         services.RegisterRepositories();
 

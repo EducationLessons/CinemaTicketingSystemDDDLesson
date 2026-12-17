@@ -22,7 +22,7 @@ public static class CreateCinemaEndpoint
                 (await cinemaAppService.CreateAsync(request)).ToGenericResult())
             .WithName("CreateCinema")
             .MapToApiVersion(1, 0)
-            .AddEndpointFilter<ValidationFilter<CreateMovieRequest>>();
+            .AddEndpointFilter<ValidationFilter<CreateCinemaRequest>>();
 
 
         return group;

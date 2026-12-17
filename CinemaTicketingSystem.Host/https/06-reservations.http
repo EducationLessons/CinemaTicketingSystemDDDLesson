@@ -1,4 +1,4 @@
-# Scenario 6/6 - Reservation: hold seats -> confirm the hold -> reserve -> confirm the reservation
+# Scenario 6/6 - Reservation: hold seats -> confirm the hold -> reserve -> confirm -> tickets -> pay
 # Needs: accessToken (01-accounts.http), scheduleId (03-schedules.http), screeningDate (04-ticketing.http).
 # Run it after 05-purchases.http: the purchase releases the seat holds of scenario 4, so only A2 and B2 are reserved.
 # The screening must be more than 6 hours away, otherwise the reservation is refused as too late.
@@ -63,11 +63,43 @@ Authorization: Bearer {{accessToken}}
     client.test("Reservation is confirmed", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
 %}
 
-### 5. Cancel the remaining seat holds of the signed-in user (clean-up)
+### 5. Cancel seat holds (nothing left to cancel: confirming the reservation released its holds)
 POST {{HostAddress}}/api/v1/ticketing/seatholds/cancel
 Accept: application/json
 Authorization: Bearer {{accessToken}}
 
 > {%
     client.test("Seat holds are cancelled", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 6. Issue tickets for the seats of the confirmed reservation -> reservationTicketIssuanceId
+POST {{HostAddress}}/api/v1/ticketing/reservation/{{reservationId}}/issuance
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+> {%
+    client.test("Tickets are issued from the reservation", () => client.assert(response.status === 201, "Expected 201, got " + response.status));
+    client.global.set("reservationTicketIssuanceId", response.body.createdTicketIssuanceId);
+%}
+
+### 7. Pay for the reserved seats (2 tickets x 100 TRY; the amount must match the ticket total)
+POST {{HostAddress}}/api/v1/purchases
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "cardNumber": "4111111111111111",
+  "cardHolderName": "FATIH CAKIROGLU",
+  "cardExpirationDate": "12/2027",
+  "cardSecurityNumber": "123",
+  "price": {
+    "amount": 200.00,
+    "currency": "TRY"
+  },
+  "ticketIssuanceId": "{{reservationTicketIssuanceId}}"
+}
+
+> {%
+    client.test("Purchase is created", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
 %}

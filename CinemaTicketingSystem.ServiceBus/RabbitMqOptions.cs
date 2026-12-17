@@ -15,4 +15,9 @@ public sealed class RabbitMqOptions
 
     /// <summary>Queue names are built as "{QueuePrefix}.{EventTypeName}".</summary>
     public string QueuePrefix { get; set; } = "cinema-ticketing";
+
+    /// <summary>Fanout exchange a queue sends a message to when its handler failed on every attempt.</summary>
+    public string DeadLetterExchangeName { get; set; } = "cinema-ticketing.dead-letter";
+
+    public string DeadLetterQueueName { get; set; } = "cinema-ticketing.dead-letter";
 }

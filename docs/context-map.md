@@ -48,8 +48,8 @@
         │              │                │   kopyasını   │
         │              │                │   tutar)      │
         │              └───────┬────────┘               │
-        │                      │ U/D (Query)            │
-        │                      │ IScheduleQueryService  │
+        │                      │ U/D (Integration Event)│
+        │                      │ MovieScheduled…Event   │
         │                      ▼                        │
         │              ┌───────────────────────────┐    │
         └─────────────►│        TICKETING BC        │◄──┘
@@ -72,8 +72,8 @@
                        │  │ • Ticket              │  │
                        │  └───────────────────────┘  │
                        │                            │
-                       │ + ICatalogQueryService     │
-                       │   (Catalog'u sorgular)     │
+                       │ + ScheduledMovieShow       │
+                       │   (gösterimin kendi kopyası)│
                        └───────────────────────────-┘
 ```
 
@@ -96,16 +96,16 @@ Catalog BC, iki integration event yayınlar:
 ---
 
 ### 2. Catalog → Ticketing  
-**Pattern: Customer-Supplier (Open Host Service / Query)**
+**Doğrudan ilişki yok (2026-12-17'de kaldırıldı)**
 
-`TicketIssuanceAppService` ve `ReservationAppService`, `ICatalogQueryService.GetCinemaInfo()` üzerinden Catalog'dan salon ve film bilgisi sorgular. Ticketing, Catalog'un upstream olduğunu kabul eder (conformist değil; kendi response modeline dönüştürür).
+Ticketing artık Catalog'u sorgulamıyor; `ICatalogQueryService` silindi. Ticketing'in ihtiyaç duyduğu salon koltukları, Scheduling'in `CinemaHallSnapshot`'ından `MovieScheduledIntegrationEvent` ile gelir. Catalog'daki değişiklikler Ticketing'e yalnızca Scheduling üzerinden ulaşır.
 
 ---
 
 ### 3. Scheduling → Ticketing  
-**Pattern: Customer-Supplier (Open Host Service / Query)**
+**Pattern: Customer-Supplier (Integration Event + ACL)**
 
-`ReservationAppService` ve `TicketIssuanceAppService`, `IScheduleQueryService.GetScheduleInfo()` ile gösterim saatini ve salon bilgisini okur. Ticketing, rezervasyon/bilet oluşturmadan önce gösterim zamanı kontrolünü bu servise delege eder.
+Scheduling bir filmi programa eklediğinde `MovieScheduledIntegrationEvent` yayınlar (gösterim saati, bilet fiyatı, salonun koltuk kodları). Ticketing bunu kendi `ScheduledMovieShow` modeline çevirip saklar ve hold, rezervasyon, bilet işlemlerinde yalnızca bu kopyayı kullanır; Scheduling'i senkron sorgulamaz (`IScheduleQueryService` 2026-12-17'de kaldırıldı). Event henüz işlenmediyse Ticketing "gösterim bulunamadı" döner.
 
 ---
 
@@ -218,8 +218,7 @@ Ticketing BC, üç iç alt-etki alanına sahiptir. Bunlar birbirine değil, orta
 Accounts ──(U)──► Ticketing   (CustomerId = UserId)
 Accounts ──(U)──► Purchases   (PayerId = UserId)
 Catalog  ──(U)──► Scheduling  (Integration Event + ACL)
-Catalog  ──(U)──► Ticketing   (ICatalogQueryService)
-Scheduling──(U)──► Ticketing  (IScheduleQueryService)
+Scheduling──(U)──► Ticketing  (MovieScheduledIntegrationEvent + ACL)
 Purchases──(U)──► Ticketing   (PurchaseCreatedIntegrationEvent)
 ```
 

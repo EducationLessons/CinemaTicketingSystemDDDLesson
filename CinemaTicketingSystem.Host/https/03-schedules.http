@@ -4,6 +4,11 @@
 @HostAddress = http://localhost:5094
 
 ### 1. Add the movie to the hall (end time is derived from the movie duration)
+< {%
+    // Integration events are asynchronous: give RabbitMQ a moment to deliver the hall and movie snapshots.
+    const until = Date.now() + 1500;
+    while (Date.now() < until) { }
+%}
 POST {{HostAddress}}/api/v1/schedules/halls/{{hallId}}/movies
 Accept: application/json
 Content-Type: application/json

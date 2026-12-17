@@ -23,7 +23,7 @@ public static class AddCinemaHallEndpoint
                     (await cinemaAppService.AddHallAsync(cinemaId, request)).ToGenericResult())
             .WithName("AddCinemaHall")
             .MapToApiVersion(1, 0)
-            .AddEndpointFilter<ValidationFilter<AddCinemaHallValidator>>();
+            .AddEndpointFilter<ValidationFilter<AddCinemaHallRequest>>();
 
 
         return group;

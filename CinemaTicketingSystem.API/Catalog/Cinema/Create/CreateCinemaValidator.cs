@@ -19,6 +19,9 @@ public class CreateCinemaValidator : AbstractValidator<CreateCinemaRequest>
         RuleFor(x => x.Address)
             .NotEmpty();
 
+        When(x => x.Address is not null, () =>
+        {
+
         RuleFor(x => x.Address.Country)
             .NotEmpty()
             .MaximumLength(CinemaConst.CountryMaxLength);
@@ -41,5 +44,6 @@ public class CreateCinemaValidator : AbstractValidator<CreateCinemaRequest>
 
         RuleFor(x => x.Address.Description)
             .MaximumLength(CinemaConst.AddressDescriptionMaxLength);
+        });
     }
 }

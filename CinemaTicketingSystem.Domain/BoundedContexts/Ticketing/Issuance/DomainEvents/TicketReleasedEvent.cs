@@ -8,5 +8,5 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.Domain
 
 public record TicketReleasedEvent(Guid TicketId) : IDomainEvent
 {
-    public DateTime OccurredOn { get; } = DateTime.UtcNow;
+    public DateTime OccurredOn { get; } = DomainClock.UtcNow;
 }

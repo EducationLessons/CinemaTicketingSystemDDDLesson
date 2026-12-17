@@ -1,5 +1,6 @@
 ﻿#region
 
+using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.Domain.BoundedContexts.Accounts.ValueObjects;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 
@@ -16,7 +17,7 @@ public class User : AggregateRoot<Guid>
         Password = password;
         FirstName = firstName;
         LastName = lastName;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = DomainClock.UtcNow;
         IsActive = true;
         UserName = UserName.GenerateFromEmail(email);
     }
@@ -32,7 +33,7 @@ public class User : AggregateRoot<Guid>
         UserName = userName;
     }
 
-    public UserName UserName { get; set; }
+    public UserName UserName { get; private set; }
 
     public Password Password { get; private set; }
     public Email Email { get; private set; }
@@ -61,24 +62,24 @@ public class User : AggregateRoot<Guid>
     {
         FirstName = firstName;
         LastName = lastName;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DomainClock.UtcNow;
     }
 
     public void UpdateEmail(string email)
     {
         Email = Email.From(email);
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DomainClock.UtcNow;
     }
 
     public void Deactivate()
     {
         IsActive = false;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DomainClock.UtcNow;
     }
 
     public void Activate()
     {
         IsActive = true;
-        UpdatedAt = DateTime.UtcNow;
+        UpdatedAt = DomainClock.UtcNow;
     }
 }

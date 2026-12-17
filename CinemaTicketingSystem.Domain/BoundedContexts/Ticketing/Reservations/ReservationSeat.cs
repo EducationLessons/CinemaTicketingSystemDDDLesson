@@ -21,7 +21,7 @@ public class ReservationSeat : Entity<Guid>
 
     public SeatPosition SeatPosition { get; } = null!;
 
-    public virtual Reservation Reservation { get; set; } = null!;
+    public Reservation Reservation { get; protected set; } = null!;
 
     public string GetSeatInfo()
     {

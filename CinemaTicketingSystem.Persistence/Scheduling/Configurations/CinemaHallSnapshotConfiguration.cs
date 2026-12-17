@@ -1,6 +1,7 @@
 ﻿#region
 
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
+using CinemaTicketingSystem.SharedKernel.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,5 +25,11 @@ public class CinemaHallSnapshotConfiguration : IEntityTypeConfiguration<CinemaHa
 
 
         builder.Property(ms => ms.SupportedTechnologies);
+
+        builder.Property(ms => ms.Seats)
+            .HasConversion(seats => seats.ToString(), value => SeatLayout.Parse(value))
+            .HasColumnName("Seats")
+            .IsRequired()
+            .HasDefaultValue(SeatLayout.Empty);
     }
 }

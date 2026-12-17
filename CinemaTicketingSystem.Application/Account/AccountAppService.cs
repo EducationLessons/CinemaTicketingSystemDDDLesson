@@ -57,8 +57,7 @@ public class AccountAppService(
 
         if (hasRefreshToken is not null)
         {
-            hasRefreshToken.Token = tokenResponse.RefreshToken;
-            hasRefreshToken.Expiration = tokenResponse.RefreshTokenExpiration;
+            hasRefreshToken.Renew(tokenResponse.RefreshToken, tokenResponse.RefreshTokenExpiration);
             await refreshTokenRepository.UpdateAsync(hasRefreshToken);
         }
         else

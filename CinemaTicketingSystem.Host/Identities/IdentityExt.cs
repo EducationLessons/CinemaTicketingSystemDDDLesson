@@ -2,7 +2,7 @@
 
 using CinemaTicketingSystem.Infrastructure.Authentication;
 using CinemaTicketingSystem.SharedKernel;
-using CinemaTicketingSystem.SharedKernel.Options;
+using CinemaTicketingSystem.Application.Contracts.Options;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;

@@ -14,7 +14,6 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Reservations;
 public class Reservation : AggregateRoot<Guid>
 {
     private const int MaxSeatCountPerReservation = 10;
-    private const int ReservationCutoffHours = -4;
 
     private readonly List<ReservationSeat> _reservationSeatList = [];
 
@@ -46,7 +45,7 @@ public class Reservation : AggregateRoot<Guid>
     public ReservationStatus Status { get; private set; }
 
 
-    public virtual IReadOnlyCollection<ReservationSeat> ReservationSeatList => _reservationSeatList.AsReadOnly();
+    public IReadOnlyCollection<ReservationSeat> ReservationSeatList => _reservationSeatList.AsReadOnly();
 
     public void AddSeat(ReservationSeat reservationSeat)
     {
@@ -91,9 +90,9 @@ public class Reservation : AggregateRoot<Guid>
 
 
         DateTime movieStartDateTime = ScreeningDate.ToDateTime(MovieStartTime);
-        ExpirationTime = movieStartDateTime.AddHours(ReservationCutoffHours);
+        ExpirationTime = movieStartDateTime.AddHours(-ReservationRules.ExpiresBeforeShowHours);
 
-        ReservationTime = DateTime.UtcNow;
+        ReservationTime = DomainClock.UtcNow;
         Status = ReservationStatus.Confirmed;
         AddDomainEvent(new ReservationConfirmedEvent(Id, CustomerId, ScheduledMovieShowId));
     }
@@ -116,8 +115,13 @@ public class Reservation : AggregateRoot<Guid>
         AddDomainEvent(new ReservationExpiredEvent(Id, CustomerId, ScheduledMovieShowId));
     }
 
+    public bool IsConfirmed()
+    {
+        return Status == ReservationStatus.Confirmed;
+    }
+
     public bool IsExpired()
     {
-        return DateTime.UtcNow > ExpirationTime;
+        return Status == ReservationStatus.Expired || DomainClock.UtcNow > ExpirationTime;
     }
 }

@@ -2,7 +2,6 @@
 
 using Ardalis.GuardClauses;
 using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.DomainEvents;
-using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
@@ -29,8 +28,6 @@ public class Movie : AggregateRoot<Guid>
         SupportedTechnology = supportedTechnology;
 
         AddDomainEvent(new MovieCreatedEvent(Id, duration, supportedTechnology));
-
-        AddIntegrationEvent(new MovieCreatedIntegrationEvent(Id, duration, supportedTechnology));
     }
 
     public Movie()
@@ -85,13 +82,13 @@ public class Movie : AggregateRoot<Guid>
         if (!EarliestShowingDate.HasValue)
             return 0;
 
-        int days = (EarliestShowingDate.Value - DateTime.Today).Days;
+        int days = (EarliestShowingDate.Value - DomainClock.UtcNow.Date).Days;
         return Math.Max(0, days);
     }
 
     public bool IsAvailableForImmediateShowing()
     {
-        return !EarliestShowingDate.HasValue || DateTime.Today >= EarliestShowingDate.Value;
+        return !EarliestShowingDate.HasValue || DomainClock.UtcNow.Date >= EarliestShowingDate.Value;
     }
 
     public void SetCurrentlyShowing(bool isShowing)
@@ -206,7 +203,7 @@ public class Movie : AggregateRoot<Guid>
     // Showing Status Management
     public void StartShowing(DateTime? startDate = null)
     {
-        DateTime proposedStartDate = startDate ?? DateTime.UtcNow;
+        DateTime proposedStartDate = startDate ?? DomainClock.UtcNow;
 
 
         Guard.Against.InvalidInput(proposedStartDate, nameof(startDate), x => CanStartShowingOn(proposedStartDate),
@@ -218,7 +215,7 @@ public class Movie : AggregateRoot<Guid>
 
     public void EndShowing(DateTime? endDate = null)
     {
-        ShowingEndDate = endDate ?? DateTime.UtcNow;
+        ShowingEndDate = endDate ?? DomainClock.UtcNow;
         AddDomainEvent(new MovieShowingEndedEvent(Id, Title, ShowingEndDate.Value));
     }
 
@@ -229,7 +226,7 @@ public class Movie : AggregateRoot<Guid>
         if (!EarliestShowingDate.HasValue)
             return "Available for immediate showing";
 
-        if (DateTime.Today >= EarliestShowingDate.Value)
+        if (DomainClock.UtcNow.Date >= EarliestShowingDate.Value)
             return "Available for showing";
 
         int daysRemaining = GetDaysUntilEarliestShowing();

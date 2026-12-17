@@ -50,5 +50,8 @@ internal class TicketIssuanceConfigurations : IEntityTypeConfiguration<TicketIss
 
 
         builder.HasMany(x => x.TicketList).WithOne(y => y.TicketIssuance);
+
+        // The aggregate is always loaded whole; no lazy loading.
+        builder.Navigation(x => x.TicketList).AutoInclude();
     }
 }

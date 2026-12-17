@@ -9,6 +9,7 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Holds;
 
 public interface ISeatHoldRepository : IGenericRepository<SeatHold>
 {
-    Task DeleteByCustomerAndSeatsAsync(Guid customerId, List<SeatPosition> seatPositions, DateOnly screeningDate,
-        CancellationToken cancellationToken = default);
+    /// <summary>Marks the customer's holds on the given seats of one screening for deletion.</summary>
+    Task DeleteByCustomerAndSeatsAsync(Guid customerId, Guid scheduledMovieShowId, DateOnly screeningDate,
+        IReadOnlyCollection<SeatPosition> seatPositions, CancellationToken cancellationToken = default);
 }

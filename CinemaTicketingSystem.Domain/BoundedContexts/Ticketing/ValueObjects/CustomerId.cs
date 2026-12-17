@@ -11,7 +11,7 @@ public class CustomerId : ValueObject
 {
     public CustomerId(Guid value)
     {
-        Value = Guard.Against.Default(value, nameof(value), "UserId cannot be empty.");
+        Value = Guard.Against.Default(value, nameof(value), "CustomerId cannot be empty.");
     }
 
     protected CustomerId()

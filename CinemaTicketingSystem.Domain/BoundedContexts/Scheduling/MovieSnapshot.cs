@@ -23,7 +23,7 @@ public class MovieSnapshot : AggregateRoot<Guid>
         SupportedTechnology = supportedTechnology;
     }
 
-    public Duration Duration { get; set; }
+    public Duration Duration { get; private set; } = null!;
 
     public ScreeningTechnology SupportedTechnology { get; private set; } = ScreeningTechnology.Standard;
 

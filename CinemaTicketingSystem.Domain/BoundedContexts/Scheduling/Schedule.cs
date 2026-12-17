@@ -1,6 +1,8 @@
 ﻿#region
 
+using CinemaTicketingSystem.SharedKernel;
 using Ardalis.GuardClauses;
+using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.DomainEvents;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
@@ -24,13 +26,16 @@ public class Schedule : AggregateRoot<Guid>
         MovieId = movieId;
         HallId = hallId;
         Id = Guid.CreateVersion7();
+
+        AddDomainEvent(new MovieScheduledEvent(Id, movieId, hallId, showTime.StartTime, showTime.EndTime, price.Amount,
+            price.Currency));
     }
 
     public Guid MovieId { get; private set; }
     public Guid HallId { get; }
 
     public Price TicketPrice { get; private set; }
-    public virtual ShowTime ShowTime { get; private set; } = null!;
+    public ShowTime ShowTime { get; private set; } = null!;
 
     /// <summary>
     ///     Updates the showtime for this schedule
@@ -45,7 +50,7 @@ public class Schedule : AggregateRoot<Guid>
     /// </summary>
     public bool HasStarted()
     {
-        TimeOnly currentTime = TimeOnly.FromDateTime(DateTime.Now);
+        TimeOnly currentTime = TimeOnly.FromDateTime(DomainClock.UtcNow);
         return ShowTime.HasStarted(currentTime);
     }
 
@@ -54,7 +59,7 @@ public class Schedule : AggregateRoot<Guid>
     /// </summary>
     public bool HasEnded()
     {
-        TimeOnly currentTime = TimeOnly.FromDateTime(DateTime.Now);
+        TimeOnly currentTime = TimeOnly.FromDateTime(DomainClock.UtcNow);
         return ShowTime.HasEnded(currentTime);
     }
 
@@ -72,7 +77,7 @@ public class Schedule : AggregateRoot<Guid>
     public bool CanScheduleForDate(DateOnly scheduleDate)
     {
         // Basic validation - can be extended with business rules
-        return scheduleDate >= DateOnly.FromDateTime(DateTime.Today);
+        return scheduleDate >= DomainClock.Today;
     }
 
     /// <summary>

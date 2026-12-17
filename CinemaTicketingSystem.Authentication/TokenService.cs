@@ -3,7 +3,7 @@
 using CinemaTicketingSystem.Application.Contracts.Accounts;
 using CinemaTicketingSystem.Application.Contracts.DependencyInjections;
 using CinemaTicketingSystem.SharedKernel.Identities;
-using CinemaTicketingSystem.SharedKernel.Options;
+using CinemaTicketingSystem.Application.Contracts.Options;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;

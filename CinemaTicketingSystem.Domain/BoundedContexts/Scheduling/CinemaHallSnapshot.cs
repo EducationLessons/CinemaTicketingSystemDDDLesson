@@ -2,6 +2,7 @@
 
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
+using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 #endregion
 
@@ -14,7 +15,8 @@ public class CinemaHallSnapshot : AggregateRoot<Guid>
     }
 
 
-    public CinemaHallSnapshot(Guid cinemaHallId, short seatCount, ScreeningTechnology supportedTechnologies)
+    public CinemaHallSnapshot(Guid cinemaHallId, short seatCount, ScreeningTechnology supportedTechnologies,
+        SeatLayout? seats = null)
     {
         if (cinemaHallId == Guid.Empty)
             throw new ArgumentException("Cinema hall ID cannot be empty", nameof(cinemaHallId));
@@ -24,11 +26,15 @@ public class CinemaHallSnapshot : AggregateRoot<Guid>
         Id = cinemaHallId;
         SeatCount = seatCount;
         SupportedTechnologies = supportedTechnologies;
+        Seats = seats ?? SeatLayout.Empty;
     }
 
 
     public ScreeningTechnology SupportedTechnologies { get; private set; } = ScreeningTechnology.Standard;
 
 
-    public short SeatCount { get; set; }
+    public short SeatCount { get; private set; }
+
+    /// <summary>The hall's seats, copied from Catalog and handed on to Ticketing with every scheduled show.</summary>
+    public SeatLayout Seats { get; private set; } = SeatLayout.Empty;
 }

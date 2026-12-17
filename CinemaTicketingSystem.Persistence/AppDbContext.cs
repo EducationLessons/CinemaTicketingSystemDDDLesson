@@ -1,5 +1,6 @@
 ﻿#region
 
+using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Shows;
 using CinemaTicketingSystem.Domain.BoundedContexts.Accounts;
 using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
 using CinemaTicketingSystem.Domain.BoundedContexts.Purchases;
@@ -9,6 +10,7 @@ using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Reservations;
 using CinemaTicketingSystem.Infrastructure.Persistence.Accounts;
 using CinemaTicketingSystem.Infrastructure.Persistence.Interceptors;
+using CinemaTicketingSystem.Infrastructure.Persistence.Outbox;
 using CinemaTicketingSystem.SharedKernel;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -22,8 +24,7 @@ namespace CinemaTicketingSystem.Infrastructure.Persistence;
 
 public class AppDbContext(
     DbContextOptions<AppDbContext> options,
-    IDomainEventMediator? domainEventMediator,
-    IIntegrationEventBus? integrationEventBus)
+    IDomainEventMediator? domainEventMediator)
     : IdentityDbContext<AppUser, AppRole, Guid>(options)
 {
     public DbSet<Cinema> Cinemas { get; set; }
@@ -44,15 +45,16 @@ public class AppDbContext(
 
     public DbSet<Reservation> Reservations { get; set; }
     public DbSet<SeatHold> SeatHolds { get; set; }
+    public DbSet<ScheduledMovieShow> ScheduledMovieShows { get; set; }
 
 
     public DbSet<Purchase> Purchases { get; set; }
+    public DbSet<OutboxMessage> OutboxMessages { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
-        optionsBuilder.UseLazyLoadingProxies();
 
-        optionsBuilder.AddInterceptors(new DomainEventsInterceptor(integrationEventBus, domainEventMediator));
+        optionsBuilder.AddInterceptors(new DomainEventsInterceptor(domainEventMediator));
         base.OnConfiguring(optionsBuilder);
     }
 

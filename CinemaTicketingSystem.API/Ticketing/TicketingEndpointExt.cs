@@ -7,6 +7,7 @@ using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Cancel;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Confirm;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Create;
 using CinemaTicketingSystem.Presentation.API.Ticketing.TicketIssuance.Create;
+using CinemaTicketingSystem.Presentation.API.Ticketing.TicketIssuance.CreateFromReservation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 
@@ -23,6 +24,7 @@ public static class TicketingEndpointExt
             .ReserveSeatsGroupItemEndpoint()
             .ConfirmReservationGroupItemEndpoint()
             .PurchaseTicketsGroupItemEndpoint()
+            .PurchaseTicketsFromReservationGroupItemEndpoint()
             .CreateSeatHoldGroupItemEndpoint()
             .CancelSeatHoldGroupItemEndpoint()
             .confirmSeatHoldGroupItemEndpoint().RequireAuthorization();

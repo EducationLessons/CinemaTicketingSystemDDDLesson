@@ -31,12 +31,13 @@ namespace CinemaTicketingSystem.Application.Test.core
                 services.AddDbContext<AppDbContext>(options =>
                     options.UseSqlServer(_mssqlContainer.GetConnectionString()));
 
-                // Tests run without a RabbitMQ broker: integration events are dropped and nothing is consumed.
+                // Tests run without a RabbitMQ broker: integration events stay in the outbox table and nothing is consumed.
                 services.RemoveAll<IIntegrationEventBus>();
                 services.AddScoped<IIntegrationEventBus, NoOpIntegrationEventBus>();
-                ServiceDescriptor? consumer = services.FirstOrDefault(descriptor =>
-                    descriptor.ImplementationType == typeof(RabbitMqConsumerHostedService));
-                if (consumer is not null) services.Remove(consumer);
+                foreach (ServiceDescriptor hostedService in services.Where(descriptor =>
+                             descriptor.ImplementationType == typeof(RabbitMqConsumerHostedService) ||
+                             descriptor.ImplementationType == typeof(OutboxPublisherHostedService)).ToList())
+                    services.Remove(hostedService);
 
                 Dictionary<string, string> inMemorySettings = new Dictionary<string, string>();
 
@@ -68,7 +69,7 @@ namespace CinemaTicketingSystem.Application.Test.core
                 .UseSqlServer(connectionString,
                     option => { option.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName); });
 
-            await using AppDbContext dbContext = new AppDbContext(optionsBuilder.Options, null!, null!);
+            await using AppDbContext dbContext = new AppDbContext(optionsBuilder.Options, null);
 
 
             await dbContext.Database.MigrateAsync();
@@ -124,8 +125,8 @@ namespace CinemaTicketingSystem.Application.Test.core
 
         private sealed class NoOpIntegrationEventBus : IIntegrationEventBus
         {
-            public Task PublishAsync<T>(T integrationEvent, CancellationToken cancellationToken = default)
-                where T : IIntegrationEvent
+            public Task PublishAsync(string eventName, ReadOnlyMemory<byte> body, string messageId,
+                CancellationToken cancellationToken = default)
             {
                 return Task.CompletedTask;
             }

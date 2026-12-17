@@ -24,7 +24,7 @@ public class Ticket : Entity<Guid>
     {
     }
 
-    public virtual TicketIssuance TicketIssuance { get; private set; }
+    public TicketIssuance TicketIssuance { get; private set; }
 
     public SeatPosition SeatPosition { get; }
     public Price Price { get; }
@@ -59,6 +59,6 @@ public class Ticket : Entity<Guid>
                 .AddData(TicketCode);
 
         IsUsed = true;
-        UsedAt = DateTime.UtcNow;
+        UsedAt = DomainClock.UtcNow;
     }
 }

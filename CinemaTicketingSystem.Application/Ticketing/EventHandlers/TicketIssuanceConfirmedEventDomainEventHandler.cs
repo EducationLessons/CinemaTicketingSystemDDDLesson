@@ -1,28 +1,24 @@
+#region
+
+using CinemaTicketingSystem.Application.Contracts.Contracts;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Holds;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.DomainEvents;
-using CinemaTicketingSystem.Domain.Repositories;
-using MediatR;
-using Microsoft.Extensions.Logging;
+
+#endregion
 
 namespace CinemaTicketingSystem.Application.Ticketing.EventHandlers;
 
-public class TicketIssuanceConfirmedEventDomainEventHandler(
-    ISeatHoldRepository seatHoldRepository,
-    ILogger<TicketIssuanceConfirmedEventDomainEventHandler> logger) : INotificationHandler<TicketIssuanceConfirmedEvent>
+/// <summary>Sold seats no longer need a hold: the holds are released in the same transaction as the confirmation.</summary>
+public class TicketIssuanceConfirmedEventDomainEventHandler(ISeatHoldRepository seatHoldRepository)
+    : IDomainEventHandler<TicketIssuanceConfirmedEvent>
 {
-    public async Task Handle(TicketIssuanceConfirmedEvent notification, CancellationToken cancellationToken)
+    public Task HandleAsync(TicketIssuanceConfirmedEvent message, CancellationToken cancellationToken = default)
     {
-        await seatHoldRepository.DeleteByCustomerAndSeatsAsync(
-            notification.CustomerId,
-            notification.SeatPositions,
-            notification.ScreeningDate,
+        return seatHoldRepository.DeleteByCustomerAndSeatsAsync(
+            message.CustomerId,
+            message.ScheduledMovieShowId,
+            message.ScreeningDate,
+            message.SeatPositions,
             cancellationToken);
-        
-
-        logger.LogInformation(
-            "Ticket issuance confirmed and seat holds deleted for CustomerId: {CustomerId}, ScreeningDate: {ScreeningDate}, Seats: {SeatCount}",
-            notification.CustomerId,
-            notification.ScreeningDate,
-            notification.SeatPositions.Count);
     }
 }

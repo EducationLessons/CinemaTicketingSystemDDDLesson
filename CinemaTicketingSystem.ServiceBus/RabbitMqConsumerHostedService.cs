@@ -13,6 +13,7 @@ namespace CinemaTicketingSystem.Infrastructure.Messaging;
 /// <summary>
 ///     Declares one durable queue per subscribed integration event and dispatches incoming messages to the handlers.
 ///     The topology is declared in <see cref="StartAsync" />, so the queues exist before the first request is served.
+///     A message whose handler keeps failing is moved to the dead-letter queue instead of being dropped.
 /// </summary>
 public sealed class RabbitMqConsumerHostedService(
     RabbitMqConnection rabbitMqConnection,
@@ -21,6 +22,8 @@ public sealed class RabbitMqConsumerHostedService(
     ILogger<RabbitMqConsumerHostedService> logger) : IHostedService
 {
     private const ushort PrefetchCount = 10;
+    private const int MaxHandlingAttempts = 3;
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(300);
     private IChannel? _channel;
 
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -31,11 +34,24 @@ public sealed class RabbitMqConsumerHostedService(
 
         RabbitMqOptions options = rabbitMqConnection.Options;
 
+        await _channel.ExchangeDeclareAsync(options.DeadLetterExchangeName, ExchangeType.Fanout, true,
+            cancellationToken: cancellationToken);
+        await _channel.QueueDeclareAsync(options.DeadLetterQueueName, true, false, false,
+            cancellationToken: cancellationToken);
+        await _channel.QueueBindAsync(options.DeadLetterQueueName, options.DeadLetterExchangeName, string.Empty,
+            cancellationToken: cancellationToken);
+
+        Dictionary<string, object?> queueArguments = new()
+        {
+            ["x-dead-letter-exchange"] = options.DeadLetterExchangeName
+        };
+
         foreach (IntegrationEventSubscription subscription in subscriptions)
         {
             string queueName = $"{options.QueuePrefix}.{subscription.RoutingKey}";
 
-            await _channel.QueueDeclareAsync(queueName, true, false, false, cancellationToken: cancellationToken);
+            await _channel.QueueDeclareAsync(queueName, true, false, false, queueArguments,
+                cancellationToken: cancellationToken);
             await _channel.QueueBindAsync(queueName, options.ExchangeName, subscription.RoutingKey,
                 cancellationToken: cancellationToken);
 
@@ -60,21 +76,42 @@ public sealed class RabbitMqConsumerHostedService(
     private async Task OnReceivedAsync(IntegrationEventSubscription subscription, BasicDeliverEventArgs eventArgs)
     {
         IChannel channel = _channel!;
+        string eventName = subscription.EventType.Name;
+        string? messageId = eventArgs.BasicProperties.MessageId;
 
-        try
-        {
-            await using AsyncServiceScope scope = serviceScopeFactory.CreateAsyncScope();
-            await subscription.DispatchAsync(scope.ServiceProvider, eventArgs.Body, eventArgs.CancellationToken);
+        logger.LogInformation("[IntegrationEvent] {EventName} received from RabbitMQ ({MessageId})", eventName,
+            messageId);
 
-            await channel.BasicAckAsync(eventArgs.DeliveryTag, false, eventArgs.CancellationToken);
-        }
-        catch (Exception exception)
-        {
-            logger.LogError(exception, "Handling {EventType} failed (message {MessageId})",
-                subscription.EventType.Name, eventArgs.BasicProperties.MessageId);
+        for (int attempt = 1; attempt <= MaxHandlingAttempts; attempt++)
+            try
+            {
+                // A new scope per attempt: a failed attempt must not leave half-changed entities behind.
+                await using AsyncServiceScope scope = serviceScopeFactory.CreateAsyncScope();
+                string handlerName = await subscription.DispatchAsync(scope.ServiceProvider, eventArgs.Body,
+                    eventArgs.CancellationToken);
 
-            // Not requeued: a message that fails once would fail forever and block the queue.
-            await channel.BasicNackAsync(eventArgs.DeliveryTag, false, false, eventArgs.CancellationToken);
-        }
+                await channel.BasicAckAsync(eventArgs.DeliveryTag, false, eventArgs.CancellationToken);
+
+                logger.LogInformation("[IntegrationEvent] {EventName} handled by {Handler} ({MessageId})", eventName,
+                    handlerName, messageId);
+                return;
+            }
+            catch (Exception exception) when (attempt < MaxHandlingAttempts)
+            {
+                logger.LogWarning(exception,
+                    "[IntegrationEvent] {EventName} handling failed ({MessageId}, attempt {Attempt}/{MaxAttempts}); retrying",
+                    eventName, messageId, attempt, MaxHandlingAttempts);
+
+                await Task.Delay(RetryDelay * attempt, eventArgs.CancellationToken);
+            }
+            catch (Exception exception)
+            {
+                logger.LogError(exception,
+                    "[IntegrationEvent] {EventName} handling failed {MaxAttempts} times ({MessageId}); moved to {DeadLetterQueue}",
+                    eventName, MaxHandlingAttempts, messageId, rabbitMqConnection.Options.DeadLetterQueueName);
+
+                // Not requeued: the queue's dead-letter exchange routes it to the dead-letter queue.
+                await channel.BasicNackAsync(eventArgs.DeliveryTag, false, false, eventArgs.CancellationToken);
+            }
     }
 }

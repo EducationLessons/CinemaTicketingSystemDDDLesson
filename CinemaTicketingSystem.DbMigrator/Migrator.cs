@@ -18,12 +18,12 @@ public class Migrator(
 
         try
         {
-            // Migration does not raise domain/integration events, so the context is built without the event buses.
+            // Migration does not raise domain/integration events, so the context is built without the domain event dispatcher.
             DbContextOptions<AppDbContext> options = new DbContextOptionsBuilder<AppDbContext>()
                 .UseSqlServer(configuration.GetConnectionString("CinemaTicketingDb"))
                 .Options;
 
-            await using AppDbContext appDbContext = new(options, null, null);
+            await using AppDbContext appDbContext = new(options, null);
             await appDbContext.Database.MigrateAsync(stoppingToken);
 
             logger.LogInformation("Migrator completed.");

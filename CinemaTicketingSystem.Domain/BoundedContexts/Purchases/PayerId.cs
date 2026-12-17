@@ -11,7 +11,7 @@ public class PayerId : ValueObject
 {
     public PayerId(Guid value)
     {
-        Value = Guard.Against.Default(value, nameof(value), "ContentManagerId cannot be empty.");
+        Value = Guard.Against.Default(value, nameof(value), "PayerId cannot be empty.");
     }
 
     protected PayerId()

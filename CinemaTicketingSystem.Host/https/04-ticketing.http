@@ -9,6 +9,10 @@
     const value = screeningDate.toISOString().substring(0, 10);
     request.variables.set("screeningDate", value);
     client.global.set("screeningDate", value);
+
+    // Integration events are asynchronous: give RabbitMQ a moment to deliver the scheduled show to Ticketing.
+    const until = Date.now() + 1500;
+    while (Date.now() < until) { }
 %}
 POST {{HostAddress}}/api/v1/ticketing/seatholds
 Accept: application/json

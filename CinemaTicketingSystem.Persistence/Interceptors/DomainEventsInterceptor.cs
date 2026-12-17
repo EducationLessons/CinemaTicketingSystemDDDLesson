@@ -1,71 +1,59 @@
-﻿#region
+#region
 
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 #endregion
 
 namespace CinemaTicketingSystem.Infrastructure.Persistence.Interceptors;
 
-internal class DomainEventsInterceptor(
-    IIntegrationEventBus? integrationEventBus,
-    IDomainEventMediator? domainEventMediator) : SaveChangesInterceptor
+/// <summary>
+///     Dispatches the domain events of the tracked aggregates right before the changes are written. Handlers run
+///     in the same DbContext, so whatever they change (other aggregates, outbox rows for integration events) is
+///     committed in the same transaction as the aggregate that raised the event.
+/// </summary>
+internal class DomainEventsInterceptor(IDomainEventMediator? domainEventMediator) : SaveChangesInterceptor
 {
+    /// <summary>A handler may raise further events; this stops an accidental endless chain.</summary>
+    private const int MaxDispatchRounds = 10;
+
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
         InterceptionResult<int> result,
         CancellationToken cancellationToken = new())
     {
-        if (domainEventMediator is null) return await base.SavingChangesAsync(eventData, result, cancellationToken);
+        if (domainEventMediator is null || eventData.Context is null)
+            return await base.SavingChangesAsync(eventData, result, cancellationToken);
 
-        if (eventData.Context is null) return await base.SavingChangesAsync(eventData, result, cancellationToken);
-
-
-        List<IAggregateRoot> aggregates = eventData.Context.ChangeTracker
-            .Entries<IAggregateRoot>()
-            .Where(e => e.Entity.DomainEvents.Any())
-            .Select(e => e.Entity)
-            .ToList();
-
-        List<IDomainEvent> events = new List<IDomainEvent>();
-        foreach (IAggregateRoot aggr in aggregates)
+        for (int round = 0; round < MaxDispatchRounds; round++)
         {
-            events.AddRange(aggr.DomainEvents);
-            aggr.ClearDomainEvents();
+            List<IDomainEvent> events = TakeDomainEvents(eventData.Context);
+            if (events.Count == 0) break;
+
+            foreach (IDomainEvent domainEvent in events)
+                await domainEventMediator.PublishAsync(domainEvent, cancellationToken);
         }
-
-        foreach (IDomainEvent ev in events) await domainEventMediator.PublishAsync(ev, cancellationToken);
-
 
         return await base.SavingChangesAsync(eventData, result, cancellationToken);
     }
 
-
-    public override async ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result,
-        CancellationToken cancellationToken = new())
+    private static List<IDomainEvent> TakeDomainEvents(DbContext context)
     {
-        if (integrationEventBus is null) return await base.SavedChangesAsync(eventData, result, cancellationToken);
-
-
-        if (eventData.Context is null) return await base.SavedChangesAsync(eventData, result, cancellationToken);
-
-        List<IAggregateRoot> aggregates = eventData.Context.ChangeTracker
+        List<IAggregateRoot> aggregates = context.ChangeTracker
             .Entries<IAggregateRoot>()
-            .Where(e => e.Entity.IntegrationEvents.Any())
-            .Select(e => e.Entity)
+            .Where(entry => entry.Entity.DomainEvents.Count > 0)
+            .Select(entry => entry.Entity)
             .ToList();
 
+        List<IDomainEvent> events = [];
 
-        List<IIntegrationEvent> integrationEvents = new List<IIntegrationEvent>();
-        foreach (IAggregateRoot aggr in aggregates)
+        foreach (IAggregateRoot aggregate in aggregates)
         {
-            integrationEvents.AddRange(aggr.IntegrationEvents);
-            aggr.ClearIntegrationEvents();
+            events.AddRange(aggregate.DomainEvents);
+            aggregate.ClearDomainEvents();
         }
 
-        foreach (IIntegrationEvent ev in integrationEvents) await integrationEventBus.PublishAsync(ev, cancellationToken);
-
-
-        return await base.SavedChangesAsync(eventData, result, cancellationToken);
+        return events;
     }
 }

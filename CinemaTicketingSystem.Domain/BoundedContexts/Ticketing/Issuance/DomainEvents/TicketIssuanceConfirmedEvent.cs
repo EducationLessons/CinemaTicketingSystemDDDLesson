@@ -1,4 +1,4 @@
-﻿#region
+#region
 
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
@@ -7,5 +7,8 @@ using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.DomainEvents;
 
-public record TicketIssuanceConfirmedEvent(Guid CustomerId, List<SeatPosition> SeatPositions, DateOnly ScreeningDate)
-    : IDomainEvent;
+public record TicketIssuanceConfirmedEvent(
+    Guid CustomerId,
+    Guid ScheduledMovieShowId,
+    DateOnly ScreeningDate,
+    List<SeatPosition> SeatPositions) : IDomainEvent;

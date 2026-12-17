@@ -36,6 +36,8 @@ public class TicketIssuance : AggregateRoot<Guid>
         CustomerId = customerId;
         ScreeningDate = screeningDate;
         Status = TicketIssuanceStatus.Created;
+
+        AddDomainEvent(new TicketIssuanceCreatedEvent(Id, scheduleId, customerId, screeningDate));
     }
 
 
@@ -51,15 +53,23 @@ public class TicketIssuance : AggregateRoot<Guid>
     public Price TotalPrice { get; private set; }
 
 
-    public virtual IReadOnlyCollection<Ticket> TicketList => _ticketList.AsReadOnly();
+    public IReadOnlyCollection<Ticket> TicketList => _ticketList.AsReadOnly();
 
+    public bool IsConfirmed()
+    {
+        return Status == TicketIssuanceStatus.Confirmed;
+    }
+
+    /// <summary>Idempotent: confirming an already confirmed issuance changes nothing and raises no event.</summary>
     public void Confirm()
     {
+        if (IsConfirmed()) return;
+
         Status = TicketIssuanceStatus.Confirmed;
 
 
-        AddDomainEvent(new TicketIssuanceConfirmedEvent(CustomerId, TicketList.Select(t => t.SeatPosition).ToList(),
-            ScreeningDate));
+        AddDomainEvent(new TicketIssuanceConfirmedEvent(CustomerId, ScheduledMovieShowId, ScreeningDate,
+            TicketList.Select(t => t.SeatPosition).ToList()));
     }
 
     public void Cancel()
@@ -101,9 +111,12 @@ public class TicketIssuance : AggregateRoot<Guid>
 
     private void CalculateTotalPrice()
     {
+        // Always a new Price: with a single ticket, summing would hand back the ticket's own Price instance,
+        // and one value object must never be shared by two owners.
+        string currency = _ticketList[0].Price.Currency;
         Price baseTotal = _ticketList
             .Select(t => t.Price)
-            .Aggregate((total, next) => total + next);
+            .Aggregate(new Price(0, currency), (total, next) => total + next);
 
         if (!IsDiscountApplied)
         {
@@ -121,7 +134,7 @@ public class TicketIssuance : AggregateRoot<Guid>
         foreach (Ticket ticket in _ticketList)
         {
             ticket.MarkAsUsed();
-            AddDomainEvent(new TicketUsedEvent(ticket.Id, CustomerId!.Value, DateTime.UtcNow));
+            AddDomainEvent(new TicketUsedEvent(ticket.Id, CustomerId!.Value, DomainClock.UtcNow));
         }
     }
 

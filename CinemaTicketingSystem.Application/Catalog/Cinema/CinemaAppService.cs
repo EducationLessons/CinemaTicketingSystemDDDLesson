@@ -1,5 +1,6 @@
 ﻿#region
 
+using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.Specifications;
 using CinemaTicketingSystem.Application.Contracts;
 using CinemaTicketingSystem.Application.Contracts.Catalog.Cinema;
 using CinemaTicketingSystem.Application.Contracts.Catalog.Cinema.Hall;
@@ -20,7 +21,7 @@ public class CinemaAppService(
 {
     public async Task<AppResult> CreateAsync(CreateCinemaRequest request)
     {
-        bool existCinema = await cinemaRepository.ExistsAsync(c => c.Name.Equals(request.Name));
+        bool existCinema = await cinemaRepository.AnyAsync(new CinemaByNameSpec(request.Name));
         if (existCinema)
             return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaAlreadyExists, [request.Name]);
 

@@ -2,9 +2,9 @@
 
 using Ardalis.GuardClauses;
 using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.DomainEvents;
-using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 using CinemaTicketingSystem.SharedKernel.Exceptions;
+using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 #endregion
 
@@ -30,7 +30,7 @@ public class Cinema : AggregateRoot<Guid>
 
     public string Name { get; private set; }
     public Address Address { get; private set; }
-    public virtual IReadOnlyCollection<CinemaHall> Halls => cinemaHalls.AsReadOnly();
+    public IReadOnlyCollection<CinemaHall> Halls => cinemaHalls.AsReadOnly();
 
     // Business behavior methods
     public void UpdateName(string newName)
@@ -52,8 +52,8 @@ public class Cinema : AggregateRoot<Guid>
 
         cinemaHalls.Add(hall);
 
-        AddDomainEvent(new CinemaHallCreatedEvent(hall.Id, hall.SupportedTechnologies, hall.Capacity));
-        AddIntegrationEvent(new CinemaHallCreatedIntegrationEvent(hall.Id, hall.SupportedTechnologies, hall.Capacity));
+        AddDomainEvent(new CinemaHallCreatedEvent(hall.Id, hall.SupportedTechnologies, hall.Capacity,
+            SeatLayout.From(hall.Seats.Select(seat => seat.SeatPosition))));
     }
 
     public void RemoveHall(Guid hallId)

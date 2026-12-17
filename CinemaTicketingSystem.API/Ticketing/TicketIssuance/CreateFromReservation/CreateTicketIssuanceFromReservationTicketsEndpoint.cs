@@ -15,8 +15,8 @@ public static class CreateTicketIssuanceFromReservationTicketsEndpoint
     public static RouteGroupBuilder PurchaseTicketsFromReservationGroupItemEndpoint(this RouteGroupBuilder group)
     {
         group.MapPost("/reservation/{reservationId:guid}/issuance",
-                async (Guid reservationId, [FromServices] ITicketPurchaseAppService purchaseAppService) =>
-                (await purchaseAppService.CreateFromReservation(reservationId)).ToGenericResult())
+                async (Guid reservationId, [FromServices] ITicketIssuanceAppService ticketIssuanceAppService) =>
+                (await ticketIssuanceAppService.CreateFromReservation(reservationId)).ToGenericResult())
             .WithName("TicketIssuanceFromReservation")
             .MapToApiVersion(1, 0);
 

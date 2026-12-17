@@ -33,5 +33,8 @@ internal class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
         builder.HasMany(x => x.ReservationSeatList).WithOne(y => y.Reservation);
 
         builder.Metadata.FindNavigation(nameof(Reservation.ReservationSeatList))!.SetField("_reservationSeatList");
+
+        // The aggregate is always loaded whole; no lazy loading.
+        builder.Navigation(x => x.ReservationSeatList).AutoInclude();
     }
 }

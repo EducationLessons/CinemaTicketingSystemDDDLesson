@@ -22,7 +22,7 @@ public static class CreatePurchaseEndpoint
                     (await purcahseAppService.Create(request)).ToGenericResult())
             .WithName("Create")
             .MapToApiVersion(1, 0)
-            .AddEndpointFilter<ValidationFilter<CreatePurchaseValidator>>();
+            .AddEndpointFilter<ValidationFilter<CreatePurchaseRequest>>();
 
 
         return group;

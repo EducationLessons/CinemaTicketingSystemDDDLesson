@@ -64,5 +64,8 @@ public class CinemaConfiguration : IEntityTypeConfiguration<Cinema>
         builder.HasMany(x => x.Halls).WithOne(x => x.Cinema);
 
         builder.Metadata.FindNavigation(nameof(Cinema.Halls))!.SetField("cinemaHalls");
+
+        // The aggregate is always loaded whole; no lazy loading.
+        builder.Navigation(x => x.Halls).AutoInclude();
     }
 }

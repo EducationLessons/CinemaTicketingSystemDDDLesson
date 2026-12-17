@@ -1,7 +1,7 @@
 #region
 
 using CinemaTicketingSystem.Application.Contracts.Contracts;
-using CinemaTicketingSystem.Domain.BoundedContexts.Purchases.DomainEvents;
+using CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.Specifications;
 using CinemaTicketingSystem.Domain.Repositories;
@@ -18,8 +18,13 @@ public class PurchaseCreatedIntegrationEventHandler(
     public async Task HandleAsync(PurchaseCreatedIntegrationEvent message,
         CancellationToken cancellationToken = default)
     {
-        TicketIssuance ticketIssuance = await ticketIssuanceRepository.SingleAsync(
-            new TicketIssuanceByCustomerAndIdSpec(message.userId, message.TicketIssuanceId));
+        TicketIssuance ticketIssuance = await ticketIssuanceRepository.FirstOrDefaultAsync(
+                                            new TicketIssuanceByCustomerAndIdSpec(message.PayerId,
+                                                message.TicketIssuanceId), cancellationToken)
+                                        ?? throw new InvalidOperationException(
+                                            $"Ticket issuance {message.TicketIssuanceId} of purchase {message.PurchaseId} was not found.");
+
+        // TicketIssuance.Confirm is idempotent, so a redelivered message changes nothing.
         ticketIssuance.Confirm();
         await unitOfWork.SaveChangesAsync(cancellationToken);
     }

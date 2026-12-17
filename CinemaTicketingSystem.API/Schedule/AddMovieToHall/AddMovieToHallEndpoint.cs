@@ -22,7 +22,7 @@ public static class AddMovieToHallEndpoint
                     (await scheduleAppService.AddMovieToHall(hallId, request)).ToGenericResult())
             .WithName("AddMovieToHall")
             .MapToApiVersion(1, 0)
-            .AddEndpointFilter<ValidationFilter<AddMovieToHallValidator>>();
+            .AddEndpointFilter<ValidationFilter<AddMovieToHallRequest>>();
 
 
         return group;

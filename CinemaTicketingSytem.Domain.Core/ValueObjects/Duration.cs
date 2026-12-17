@@ -29,12 +29,14 @@ public class Duration : ValueObject
 
     public string GetFormattedDuration()
     {
-        if (Hours == 0)
+        int wholeHours = (int)(Minutes / 60);
+
+        if (wholeHours == 0)
             return $"{Minutes}m";
 
         return RemainingMinutes == 0
-            ? $"{Hours}h"
-            : $"{Hours}h {RemainingMinutes}m";
+            ? $"{wholeHours}h"
+            : $"{wholeHours}h {RemainingMinutes}m";
     }
 
     public bool IsShortMovie()

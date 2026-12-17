@@ -12,6 +12,7 @@ using CinemaTicketingSystem.Presentation.API.Extensions;
 using CinemaTicketingSystem.Presentation.API.Purchase;
 using CinemaTicketingSystem.Presentation.API.Schedule;
 using CinemaTicketingSystem.Presentation.API.Ticketing;
+using CinemaTicketingSystem.WebApi.Host.BackgroundServices;
 using CinemaTicketingSystem.WebApi.Host.Extensions;
 using CinemaTicketingSystem.WebApi.Host.Identities;
 using FluentValidation;
@@ -30,17 +31,12 @@ builder.Services.RegisterLocalization();
 builder.Services.RegisterCaching();
 builder.Services.AddOptions(builder.Configuration);
 builder.Services.RegisterServiceBus(builder.Configuration);
-builder.Services.RegisterDomainServices(typeof(ApplicationAssembly).Assembly);
+builder.Services.RegisterDomainServices(typeof(DomainAssembly).Assembly);
 builder.Services.RegisterPersistence(builder.Configuration);
 builder.Services.RegisterConventions(typeof(ApplicationAssembly).Assembly,
     typeof(ApplicationAbstractionAssembly).Assembly, typeof(IdentityAssembly).Assembly, typeof(ApiAssembly).Assembly);
 
 
-builder.Services.AddMediatR(configuration =>
-{
-    configuration.RegisterServicesFromAssemblies(typeof(ApplicationAssembly).Assembly, typeof(DomainAssembly).Assembly,
-        typeof(PersistenceAssembly).Assembly);
-});
 
 
 builder.Services.AddValidatorsFromAssembly(typeof(ApiAssembly).Assembly);
@@ -48,8 +44,10 @@ builder.Services.AddScoped<AppDependencyService>();
 builder.Services.AddVersioningExt();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<BusinessExceptionHandler>().AddExceptionHandler<UserFriendlyExceptionHandler>()
+    .AddExceptionHandler<BadRequestExceptionHandler>()
     .AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.RegisterIdentity(builder.Configuration);
+builder.Services.AddHostedService<TicketingMaintenanceHostedService>();
 WebApplication app = builder.Build();
 app.UseExceptionHandler();
 if (app.Environment.IsDevelopment())

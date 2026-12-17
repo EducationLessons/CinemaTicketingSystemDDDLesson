@@ -22,7 +22,7 @@ public static class SignUpEndpoint
                     (await accountAppService.SignUpAsync(request)).ToGenericResult())
             .WithName("SignUp")
             .MapToApiVersion(1, 0)
-            .AddEndpointFilter<ValidationFilter<SignUpRequestValidator>>();
+            .AddEndpointFilter<ValidationFilter<SignUpRequest>>();
 
 
         return group;

@@ -32,12 +32,19 @@ public static class ErrorCodes
     public const string CannotCancelExpiredReservation = "Ticketing:CannotCancelExpiredReservation";
     public const string SeatHoldExpired = "Ticketing:SeatHoldExpired";
     public const string SeatAlreadyHeld = "Ticketing:SeatAlreadyHeld";
+    public const string SeatNotInHall = "Ticketing:SeatNotInHall";
     public const string NoSeatHoldFound = "Ticketing:NoSeatHoldFound";
 
 
     public const string SeatHoldNotFound = "Ticketing:SeatHoldNotFound";
     public const string ReservationTooLate = "Ticketing:ReservationTooLate";
     public const string ReservationExpired = "Ticketing:ReservationExpired";
+    public const string ReservationNotFound = "Ticketing:ReservationNotFound";
+    public const string ReservationNotConfirmed = "Ticketing:ReservationNotConfirmed";
+    public const string TicketIssuanceNotFound = "Ticketing:TicketIssuanceNotFound";
+
+    public const string TicketIssuanceAlreadyPaid = "Purchase:TicketIssuanceAlreadyPaid";
+    public const string PurchasePriceMismatch = "Purchase:PriceMismatch";
 
 
     public const string InvalidCredentials = "Account.InvalidCredentials";
@@ -46,6 +53,7 @@ public static class ErrorCodes
     public const string UserNotFound = "Account:UserNotFound";
 
 
+    public const string BadRequestTitle = "Common:BadRequestTitle";
     public const string ServerErrorTitle = "Common:ServerErrorTitle";
     public const string ServerErrorDetail = "Common:ServerErrorDetail";
 }

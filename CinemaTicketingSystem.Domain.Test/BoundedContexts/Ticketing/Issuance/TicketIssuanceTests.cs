@@ -1,6 +1,7 @@
 #region
 
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance;
+using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.DomainEvents;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.ValueObjects;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.Exceptions;
@@ -214,5 +215,31 @@ public class TicketIssuanceTests
 
         // Assert
         Assert.False(hasTicket);
+    }
+}
+public class TicketIssuanceTotalPriceTests
+{
+    [Fact]
+    public void SingleTicket_TotalPriceEqualsTheTicketPrice_ButIsItsOwnInstance()
+    {
+        TicketIssuance issuance = new(Guid.NewGuid(), CustomerId.New(), new DateOnly(2027, 2, 1));
+
+        issuance.AddTicket(new SeatPosition("A", 1), new Price(100, "TRY"));
+
+        Assert.Equal(new Price(100, "TRY"), issuance.TotalPrice);
+        // A value object shared by two owners cannot be persisted (EF Core owned types).
+        Assert.NotSame(issuance.TicketList.Single().Price, issuance.TotalPrice);
+    }
+
+    [Fact]
+    public void Confirm_Twice_RaisesTheConfirmedEventOnce()
+    {
+        TicketIssuance issuance = new(Guid.NewGuid(), CustomerId.New(), new DateOnly(2027, 2, 1));
+        issuance.AddTicket(new SeatPosition("A", 1), new Price(100, "TRY"));
+
+        issuance.Confirm();
+        issuance.Confirm();
+
+        Assert.Single(issuance.DomainEvents.OfType<TicketIssuanceConfirmedEvent>());
     }
 }
