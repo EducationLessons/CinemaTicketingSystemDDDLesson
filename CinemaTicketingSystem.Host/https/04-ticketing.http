@@ -1,0 +1,60 @@
+# Scenario 4/6 - Ticketing: hold seats -> confirm the hold -> issue tickets
+# Needs: accessToken (01-accounts.http), scheduleId (03-schedules.http).
+@HostAddress = http://localhost:5094
+
+### 1. Hold seats A1 and B1 (screening date = today + 30 days, shared with the following requests)
+< {%
+    const screeningDate = new Date();
+    screeningDate.setDate(screeningDate.getDate() + 30);
+    const value = screeningDate.toISOString().substring(0, 10);
+    request.variables.set("screeningDate", value);
+    client.global.set("screeningDate", value);
+%}
+POST {{HostAddress}}/api/v1/ticketing/seatholds
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "seatPositions": [
+    { "row": "A", "number": 1 },
+    { "row": "B", "number": 1 }
+  ],
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Seats are held", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 2. Confirm the seat holds (starts the hold timer)
+POST {{HostAddress}}/api/v1/ticketing/seatholds/confirm
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Seat holds are confirmed", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 3. Issue tickets for the held seats -> ticketIssuanceId
+POST {{HostAddress}}/api/v1/ticketing/issuance
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Tickets are issued", () => client.assert(response.status === 201, "Expected 201, got " + response.status));
+    client.global.set("ticketIssuanceId", response.body.createdTicketIssuanceId);
+%}

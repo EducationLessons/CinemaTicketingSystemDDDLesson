@@ -14,7 +14,6 @@ using CinemaTicketingSystem.Infrastructure.Persistence.Accounts;
 using CinemaTicketingSystem.Presentation.API.Localization;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.Options;
-using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Options;
@@ -43,26 +42,14 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection RegisterServiceBus(this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddRabbitMqMessaging(configuration);
         services
-            .AddScoped<IIntegrationEventHandler<CinemaHallCreatedIntegrationEvent>,
-                CinemaHallCreatedIntegrationEventHandler>();
+            .AddIntegrationEventHandler<CinemaHallCreatedIntegrationEvent, CinemaHallCreatedIntegrationEventHandler>();
+        services.AddIntegrationEventHandler<MovieCreatedIntegrationEvent, MovieCreatedIntegrationEventHandler>();
         services
-            .AddScoped<IIntegrationEventHandler<MovieCreatedIntegrationEvent>, MovieCreatedIntegrationEventHandler>();
+            .AddIntegrationEventHandler<PurchaseCreatedIntegrationEvent, PurchaseCreatedIntegrationEventHandler>();
 
-        services
-            .AddScoped<IIntegrationEventHandler<PurchaseCreatedIntegrationEvent>,
-                PurchaseCreatedIntegrationEventHandler>();
-
-        services.AddScoped<IIntegrationEventBus, IntegrationEventBus>();
         services.AddScoped<IDomainEventMediator, DomainEventMediator>();
-        services.AddMassTransit(configure =>
-        {
-            configure.AddConsumer<MassTransitConsumerAdapter<CinemaHallCreatedIntegrationEvent>>();
-            configure.AddConsumer<MassTransitConsumerAdapter<MovieCreatedIntegrationEvent>>();
-            configure.AddConsumer<MassTransitConsumerAdapter<PurchaseCreatedIntegrationEvent>>();
-
-            configure.UsingInMemory((context, cfg) => { cfg.ConfigureEndpoints(context); });
-        });
 
         return services;
     }

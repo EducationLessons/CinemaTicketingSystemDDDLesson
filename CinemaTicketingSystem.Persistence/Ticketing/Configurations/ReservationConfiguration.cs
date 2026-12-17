@@ -22,6 +22,7 @@ internal class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
         builder.Property(x => x.ReservationTime);
         builder.Property(x => x.ExpirationTime);
         builder.Property(x => x.Status).IsRequired();
+        builder.Property(x => x.ScreeningDate).IsRequired();
 
         builder.Property(x => x.CustomerId)
             .HasConversion(

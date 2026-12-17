@@ -1,0 +1,35 @@
+# Scenario 1/6 - Accounts
+# Run the files in numeric order (01 -> 06). Every request stores what the next ones need
+# (accessToken, cinemaId, hallId, movieId, ...) as a global variable, so no id has to be copied by hand.
+@HostAddress = http://localhost:5094
+
+### 1. Sign up (only once; a second run answers with a "duplicate email" error and can be skipped)
+POST {{HostAddress}}/api/v1/accounts/auth/signup
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "f-cakiroglu@outlook.com",
+  "password": "Password12*",
+  "firstName": "Fatih",
+  "lastName": "Çakıroğlu"
+}
+
+> {%
+    client.test("User is registered", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 2. Sign in -> accessToken
+POST {{HostAddress}}/api/v1/accounts/auth/signin
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "f-cakiroglu@outlook.com",
+  "password": "Password12*"
+}
+
+> {%
+    client.test("Access token is returned", () => client.assert(response.status === 200, "Expected 200, got " + response.status));
+    client.global.set("accessToken", response.body.accessToken);
+%}

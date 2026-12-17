@@ -1,0 +1,107 @@
+# Scenario 2/6 - Catalog: cinema -> hall -> movie
+@HostAddress = http://localhost:5094
+
+### 1. Create a cinema
+< {%
+    const cinemaName = "Galaxy Cinema Mall " + Math.floor(1000 + Math.random() * 9000);
+    request.variables.set("cinemaName", cinemaName);
+    client.global.set("cinemaName", cinemaName);
+%}
+POST {{HostAddress}}/api/v1/catalogs/cinemas
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "{{cinemaName}}",
+  "address": {
+    "country": "Turkey",
+    "city": "Istanbul",
+    "district": "Beyoğlu",
+    "street": "İstiklal Caddesi No: 123",
+    "postalCode": "34430",
+    "description": "Located in the heart of Beyoğlu, next to Galatasaray High School"
+  }
+}
+
+> {%
+    client.test("Cinema is created", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 2. List cinemas -> cinemaId
+GET {{HostAddress}}/api/v1/catalogs/cinemas
+Accept: application/json
+Accept-Language: tr
+
+> {%
+    const cinema = response.body.find(item => item.name === client.global.get("cinemaName"));
+    client.test("Created cinema is listed", () => client.assert(response.status === 200 && !!cinema, "Cinema not found in the list"));
+    client.global.set("cinemaId", cinema.id);
+%}
+
+### 3. Add a hall to the cinema (publishes CinemaHallCreatedIntegrationEvent to RabbitMQ)
+POST {{HostAddress}}/api/v1/catalogs/cinemas/{{cinemaId}}/hall
+Accept: application/json
+Content-Type: application/json
+Accept-Language: en
+
+{
+  "name": "Hall 5 - Standard Premium 2",
+  "technologies": [1, 2],
+  "seatList": [
+    { "row": "A", "number": 1, "seatType": 0 },
+    { "row": "A", "number": 2, "seatType": 0 },
+    { "row": "A", "number": 3, "seatType": 1 },
+    { "row": "A", "number": 4, "seatType": 1 },
+    { "row": "B", "number": 1, "seatType": 0 },
+    { "row": "B", "number": 2, "seatType": 0 },
+    { "row": "B", "number": 3, "seatType": 2 }
+  ]
+}
+
+> {%
+    client.test("Hall is added", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 4. List halls of the cinema -> hallId
+GET {{HostAddress}}/api/v1/catalogs/cinemas/{{cinemaId}}/hall
+Accept: application/json
+
+> {%
+    client.test("Hall is listed with 7 seats", () => client.assert(response.status === 200 && response.body[0].seats.length === 7, "Unexpected hall list"));
+    client.global.set("hallId", response.body[0].id);
+%}
+
+### 5. Create a movie -> movieId (publishes MovieCreatedIntegrationEvent to RabbitMQ)
+< {%
+    const earliestShowingDate = new Date();
+    earliestShowingDate.setDate(earliestShowingDate.getDate() + 7);
+    request.variables.set("earliestShowingDate", earliestShowingDate.toISOString());
+    request.variables.set("movieTitle", "Inception " + Math.floor(1000 + Math.random() * 9000));
+%}
+POST {{HostAddress}}/api/v1/catalogs/movies
+Accept: application/json
+Content-Type: application/json
+
+{
+  "title": "{{movieTitle}}",
+  "originalTitle": "Inception",
+  "description": "A mind-bending thriller that delves into the world of dreams.",
+  "earliestShowingDate": "{{earliestShowingDate}}",
+  "duration": "01:30:00",
+  "posterImageUrl": "http://wwww.abc.com",
+  "supportedTechnology": 1
+}
+
+> {%
+    client.test("Movie is created", () => client.assert(response.status === 201, "Expected 201, got " + response.status));
+    client.global.set("movieId", response.body.newMovieId);
+%}
+
+### 6. List movies
+GET {{HostAddress}}/api/v1/catalogs/movies
+Accept: application/json
+
+> {%
+    const movie = response.body.movies.find(item => item.id === client.global.get("movieId"));
+    client.test("Created movie is listed", () => client.assert(response.status === 200 && !!movie, "Movie not found in the list"));
+%}

@@ -1,0 +1,27 @@
+# Scenario 5/6 - Purchase: pay for the issued tickets
+# Needs: accessToken (01-accounts.http), ticketIssuanceId (04-ticketing.http).
+# Publishes PurchaseCreatedIntegrationEvent to RabbitMQ; its consumer confirms the ticket issuance
+# and releases the seat holds of scenario 4.
+@HostAddress = http://localhost:5094
+
+### 1. Pay for the ticket issuance (2 tickets x 100 TRY)
+POST {{HostAddress}}/api/v1/purchases
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "cardNumber": "4111111111111111",
+  "cardHolderName": "FATIH CAKIROGLU",
+  "cardExpirationDate": "12/2027",
+  "cardSecurityNumber": "123",
+  "price": {
+    "amount": 200.00,
+    "currency": "TRY"
+  },
+  "ticketIssuanceId": "{{ticketIssuanceId}}"
+}
+
+> {%
+    client.test("Purchase is created", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}

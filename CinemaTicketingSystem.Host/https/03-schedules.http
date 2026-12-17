@@ -1,0 +1,32 @@
+# Scenario 3/6 - Scheduling: put the movie on the hall's programme
+# Needs: hallId, movieId (02-catalogs.http). The hall and movie reach this context as snapshots through RabbitMQ,
+# so "movie/hall not found" right after 02 means the events are not consumed yet (is RabbitMQ running?).
+@HostAddress = http://localhost:5094
+
+### 1. Add the movie to the hall (end time is derived from the movie duration)
+POST {{HostAddress}}/api/v1/schedules/halls/{{hallId}}/movies
+Accept: application/json
+Content-Type: application/json
+
+{
+  "movieId": "{{movieId}}",
+  "startTime": "19:00:00",
+  "price": {
+    "amount": 100,
+    "currency": "TRY"
+  }
+}
+
+> {%
+    client.test("Movie is scheduled", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 2. List the scheduled movies of the hall -> scheduleId
+GET {{HostAddress}}/api/v1/schedules/halls/{{hallId}}/movies
+Accept: application/json
+
+> {%
+    const schedule = response.body.find(item => item.movieId === client.global.get("movieId"));
+    client.test("Schedule is listed", () => client.assert(response.status === 200 && !!schedule, "Schedule not found in the list"));
+    client.global.set("scheduleId", schedule.scheduleId);
+%}

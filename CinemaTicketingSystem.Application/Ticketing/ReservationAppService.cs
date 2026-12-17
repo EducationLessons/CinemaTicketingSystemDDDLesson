@@ -65,6 +65,7 @@ public class ReservationAppService(
         List<SeatPosition> confirmedSeatHoldSeatPositions =
             (await seatHoldRepository.ListAsync(
                 new ActiveSeatHoldsByScheduleAndDateSpec(request.ScheduledMovieShowId, request.ScreeningDate)))
+            .Where(x => x.CustomerId != userId)
             .Select(x => x.SeatPosition)
             .ToList();
 
@@ -183,15 +184,5 @@ public class ReservationAppService(
         await reservationRepository.UpdateAsync(reservation);
         await appDependencyService.UnitOfWork.SaveChangesAsync();
         return AppResult.SuccessAsNoContent();
-    }
-
-    Task<AppResult<CreateReservationResponse>> IReservationAppService.Create(CreateReservationRequest request)
-    {
-        throw new NotImplementedException();
-    }
-
-    Task<AppResult> IReservationAppService.Confirm(Guid reservationId)
-    {
-        throw new NotImplementedException();
     }
 }

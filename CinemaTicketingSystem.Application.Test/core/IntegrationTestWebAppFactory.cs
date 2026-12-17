@@ -1,5 +1,6 @@
 ﻿using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
+using CinemaTicketingSystem.Infrastructure.Messaging;
 using CinemaTicketingSystem.Infrastructure.Persistence;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
@@ -29,6 +30,13 @@ namespace CinemaTicketingSystem.Application.Test.core
 
                 services.AddDbContext<AppDbContext>(options =>
                     options.UseSqlServer(_mssqlContainer.GetConnectionString()));
+
+                // Tests run without a RabbitMQ broker: integration events are dropped and nothing is consumed.
+                services.RemoveAll<IIntegrationEventBus>();
+                services.AddScoped<IIntegrationEventBus, NoOpIntegrationEventBus>();
+                ServiceDescriptor? consumer = services.FirstOrDefault(descriptor =>
+                    descriptor.ImplementationType == typeof(RabbitMqConsumerHostedService));
+                if (consumer is not null) services.Remove(consumer);
 
                 Dictionary<string, string> inMemorySettings = new Dictionary<string, string>();
 
@@ -112,6 +120,15 @@ namespace CinemaTicketingSystem.Application.Test.core
         public new async Task DisposeAsync()
         {
             await _mssqlContainer.DisposeAsync();
+        }
+
+        private sealed class NoOpIntegrationEventBus : IIntegrationEventBus
+        {
+            public Task PublishAsync<T>(T integrationEvent, CancellationToken cancellationToken = default)
+                where T : IIntegrationEvent
+            {
+                return Task.CompletedTask;
+            }
         }
     }
 }
