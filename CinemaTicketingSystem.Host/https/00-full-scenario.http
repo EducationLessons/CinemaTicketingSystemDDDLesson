@@ -1,0 +1,346 @@
+# Full scenario from an empty database, in one file:
+#   membership -> catalog -> schedule -> reservation -> tickets -> purchase
+# Run the requests from top to bottom ("Run All Requests in File"). Each request stores what the next
+# ones need (accessToken, cinemaId, hallId, movieId, scheduleId, ...) as a global variable.
+# Needs: SQL Server with migrations applied (DbMigrator) and RabbitMQ on localhost:5672.
+@HostAddress = http://localhost:5094
+
+# ====================================================================================================
+# A. MEMBERSHIP - sign up and sign in
+# ====================================================================================================
+
+### 1. Sign up (a new random e-mail on every run)
+< {%
+    const email = "user" + Math.floor(100000 + Math.random() * 900000) + "@outlook.com";
+    request.variables.set("email", email);
+    client.global.set("email", email);
+%}
+POST {{HostAddress}}/api/v1/accounts/auth/signup
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "Password12*",
+  "firstName": "Fatih",
+  "lastName": "Çakıroğlu"
+}
+
+> {%
+    client.test("User is registered", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 2. Sign in -> accessToken
+POST {{HostAddress}}/api/v1/accounts/auth/signin
+Accept: application/json
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "Password12*"
+}
+
+> {%
+    client.test("Access token is returned", () => client.assert(response.status === 200, "Expected 200, got " + response.status));
+    client.global.set("accessToken", response.body.accessToken);
+%}
+
+# ====================================================================================================
+# B. CATALOG - cinema, hall and movie (hall and movie are sent to scheduling through RabbitMQ)
+# ====================================================================================================
+
+### 3. Create a cinema
+< {%
+    const cinemaName = "Galaxy Cinema Mall " + Math.floor(1000 + Math.random() * 9000);
+    request.variables.set("cinemaName", cinemaName);
+    client.global.set("cinemaName", cinemaName);
+%}
+POST {{HostAddress}}/api/v1/catalogs/cinemas
+Accept: application/json
+Content-Type: application/json
+
+{
+  "name": "{{cinemaName}}",
+  "address": {
+    "country": "Turkey",
+    "city": "Istanbul",
+    "district": "Beyoğlu",
+    "street": "İstiklal Caddesi No: 123",
+    "postalCode": "34430",
+    "description": "Located in the heart of Beyoğlu, next to Galatasaray High School"
+  }
+}
+
+> {%
+    client.test("Cinema is created", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 4. List cinemas -> cinemaId
+GET {{HostAddress}}/api/v1/catalogs/cinemas
+Accept: application/json
+Accept-Language: tr
+
+> {%
+    const cinema = response.body.find(item => item.name === client.global.get("cinemaName"));
+    client.test("Created cinema is listed", () => client.assert(response.status === 200 && !!cinema, "Cinema not found in the list"));
+    client.global.set("cinemaId", cinema.id);
+%}
+
+### 5. Add a hall to the cinema (publishes CinemaHallCreatedIntegrationEvent to RabbitMQ)
+POST {{HostAddress}}/api/v1/catalogs/cinemas/{{cinemaId}}/hall
+Accept: application/json
+Content-Type: application/json
+Accept-Language: en
+
+{
+  "name": "Hall 5 - Standard Premium 2",
+  "technologies": [1, 2],
+  "seatList": [
+    { "row": "A", "number": 1, "seatType": 0 },
+    { "row": "A", "number": 2, "seatType": 0 },
+    { "row": "A", "number": 3, "seatType": 1 },
+    { "row": "A", "number": 4, "seatType": 1 },
+    { "row": "B", "number": 1, "seatType": 0 },
+    { "row": "B", "number": 2, "seatType": 0 },
+    { "row": "B", "number": 3, "seatType": 2 }
+  ]
+}
+
+> {%
+    client.test("Hall is added", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 6. List halls of the cinema -> hallId
+GET {{HostAddress}}/api/v1/catalogs/cinemas/{{cinemaId}}/hall
+Accept: application/json
+
+> {%
+    client.test("Hall is listed with 7 seats", () => client.assert(response.status === 200 && response.body[0].seats.length === 7, "Unexpected hall list"));
+    client.global.set("hallId", response.body[0].id);
+%}
+
+### 7. Create a movie -> movieId (publishes MovieCreatedIntegrationEvent to RabbitMQ)
+< {%
+    const earliestShowingDate = new Date();
+    earliestShowingDate.setDate(earliestShowingDate.getDate() + 7);
+    request.variables.set("earliestShowingDate", earliestShowingDate.toISOString());
+    request.variables.set("movieTitle", "Inception " + Math.floor(1000 + Math.random() * 9000));
+%}
+POST {{HostAddress}}/api/v1/catalogs/movies
+Accept: application/json
+Content-Type: application/json
+
+{
+  "title": "{{movieTitle}}",
+  "originalTitle": "Inception",
+  "description": "A mind-bending thriller that delves into the world of dreams.",
+  "earliestShowingDate": "{{earliestShowingDate}}",
+  "duration": "01:30:00",
+  "posterImageUrl": "http://wwww.abc.com",
+  "supportedTechnology": 1
+}
+
+> {%
+    client.test("Movie is created", () => client.assert(response.status === 201, "Expected 201, got " + response.status));
+    client.global.set("movieId", response.body.newMovieId);
+%}
+
+### 8. List movies
+GET {{HostAddress}}/api/v1/catalogs/movies
+Accept: application/json
+
+> {%
+    const movie = response.body.movies.find(item => item.id === client.global.get("movieId"));
+    client.test("Created movie is listed", () => client.assert(response.status === 200 && !!movie, "Movie not found in the list"));
+%}
+
+# ====================================================================================================
+# C. SCHEDULE - put the movie on the hall's programme
+# ====================================================================================================
+
+### 9. Add the movie to the hall (end time is derived from the movie duration)
+POST {{HostAddress}}/api/v1/schedules/halls/{{hallId}}/movies
+Accept: application/json
+Content-Type: application/json
+
+{
+  "movieId": "{{movieId}}",
+  "startTime": "19:00:00",
+  "price": {
+    "amount": 100,
+    "currency": "TRY"
+  }
+}
+
+> {%
+    client.test("Movie is scheduled", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 10. List the scheduled movies of the hall -> scheduleId
+GET {{HostAddress}}/api/v1/schedules/halls/{{hallId}}/movies
+Accept: application/json
+
+> {%
+    const schedule = response.body.find(item => item.movieId === client.global.get("movieId"));
+    client.test("Schedule is listed", () => client.assert(response.status === 200 && !!schedule, "Schedule not found in the list"));
+    client.global.set("scheduleId", schedule.scheduleId);
+%}
+
+# ====================================================================================================
+# D. RESERVATION - hold seats A2,B2 -> confirm the hold -> reserve -> confirm the reservation
+# ====================================================================================================
+
+### 11. Hold seats A2 and B2 (screening date = today + 30 days, shared with the following requests)
+< {%
+    const screeningDate = new Date();
+    screeningDate.setDate(screeningDate.getDate() + 30);
+    const value = screeningDate.toISOString().substring(0, 10);
+    request.variables.set("screeningDate", value);
+    client.global.set("screeningDate", value);
+%}
+POST {{HostAddress}}/api/v1/ticketing/seatholds
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "seatPositions": [
+    { "row": "A", "number": 2 },
+    { "row": "B", "number": 2 }
+  ],
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Seats are held", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 12. Confirm the seat holds
+POST {{HostAddress}}/api/v1/ticketing/seatholds/confirm
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Seat holds are confirmed", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 13. Create a reservation from the held seats -> reservationId
+POST {{HostAddress}}/api/v1/ticketing/reservation
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Reservation is created", () => client.assert(response.status === 200, "Expected 200, got " + response.status));
+    client.global.set("reservationId", response.body.reservationId);
+%}
+
+### 14. Confirm the reservation
+POST {{HostAddress}}/api/v1/ticketing/reservation/confirm/{{reservationId}}
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+> {%
+    client.test("Reservation is confirmed", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 15. Cancel the seat holds of the reservation, so the ticket part below starts with no holds
+POST {{HostAddress}}/api/v1/ticketing/seatholds/cancel
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+> {%
+    client.test("Seat holds are cancelled", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+# ====================================================================================================
+# E. TICKETS - hold seats A1,B1 -> confirm the hold -> issue tickets
+# ====================================================================================================
+
+### 16. Hold seats A1 and B1
+POST {{HostAddress}}/api/v1/ticketing/seatholds
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "seatPositions": [
+    { "row": "A", "number": 1 },
+    { "row": "B", "number": 1 }
+  ],
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Seats are held", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 17. Confirm the seat holds (starts the hold timer)
+POST {{HostAddress}}/api/v1/ticketing/seatholds/confirm
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Seat holds are confirmed", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
+
+### 18. Issue tickets for the held seats -> ticketIssuanceId
+POST {{HostAddress}}/api/v1/ticketing/issuance
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "screeningDate": "{{screeningDate}}",
+  "scheduledMovieShowId": "{{scheduleId}}"
+}
+
+> {%
+    client.test("Tickets are issued", () => client.assert(response.status === 201, "Expected 201, got " + response.status));
+    client.global.set("ticketIssuanceId", response.body.createdTicketIssuanceId);
+%}
+
+# ====================================================================================================
+# F. PURCHASE - pay for the issued tickets (RabbitMQ consumer confirms the issuance)
+# ====================================================================================================
+
+### 19. Pay for the ticket issuance (2 tickets x 100 TRY)
+POST {{HostAddress}}/api/v1/purchases
+Accept: application/json
+Content-Type: application/json
+Authorization: Bearer {{accessToken}}
+
+{
+  "cardNumber": "4111111111111111",
+  "cardHolderName": "FATIH CAKIROGLU",
+  "cardExpirationDate": "12/2027",
+  "cardSecurityNumber": "123",
+  "price": {
+    "amount": 200.00,
+    "currency": "TRY"
+  },
+  "ticketIssuanceId": "{{ticketIssuanceId}}"
+}
+
+> {%
+    client.test("Purchase is created", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
