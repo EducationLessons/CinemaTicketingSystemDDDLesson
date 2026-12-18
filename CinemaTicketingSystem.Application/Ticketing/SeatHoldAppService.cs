@@ -28,9 +28,7 @@ public class SeatHoldAppService(
 {
     public async Task<AppResult> CreateAsync(CreateSeatHoldRequest request)
     {
-        var httpClient = new HttpClient();
-
-        var result = await httpClient.GetAsync("https://www.google.com");
+    
         
         
         
