@@ -54,6 +54,10 @@ builder.Services.AddExceptionHandler<BusinessExceptionHandler>().AddExceptionHan
 builder.Services.RegisterIdentity(builder.Configuration);
 builder.Services.AddHostedService<TicketingMaintenanceHostedService>();
 WebApplication app = builder.Build();
+
+// Localization runs before the exception handler, so handlers localize error messages in the request's culture.
+IOptions<RequestLocalizationOptions> locOptions = app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>();
+app.UseRequestLocalization(locOptions.Value);
 app.UseExceptionHandler();
 
 // /health and /alive (Development only); the AppHost waits for /health before it reports the API as ready.
@@ -65,8 +69,6 @@ if (app.Environment.IsDevelopment())
 }
 
 
-IOptions<RequestLocalizationOptions> locOptions = app.Services.GetRequiredService<IOptions<RequestLocalizationOptions>>();
-app.UseRequestLocalization(locOptions.Value);
 app.AddCatalogGroupEndpointExt(app.AddVersionSetExt());
 app.AddScheduleGroupEndpointExt(app.AddVersionSetExt());
 app.AddAccountGroupEndpointExt(app.AddVersionSetExt());

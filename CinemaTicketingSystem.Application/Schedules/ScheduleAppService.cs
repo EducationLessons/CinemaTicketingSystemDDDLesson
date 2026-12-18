@@ -11,6 +11,7 @@ using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.Services;
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.Specifications;
 using CinemaTicketingSystem.Domain.Repositories;
 using CinemaTicketingSystem.SharedKernel;
+using CinemaTicketingSystem.SharedKernel.Exceptions;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 #endregion
@@ -28,8 +29,13 @@ public class ScheduleAppService(
     public async Task<AppResult> AddMovieToHall(Guid hallId, AddMovieToHallRequest request)
     {
         MovieSnapshot? movie = await movieShotRepository.GetByIdAsync(request.MovieId);
-        if (movie is null) return appDependencyService.LocalizeError.Error(ErrorCodes.MovieNotFound);
+        if (movie is null) throw UserFriendlyException.Create(ErrorCodes.MovieNotFound, HttpStatusCode.NotFound);
 
+        
+        
+        
+        
+        
         CinemaHallSnapshot? hall = await cinemaHallSnapshotRepository.GetByIdAsync(hallId);
         if (hall is null) return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaHallNotFound);
 

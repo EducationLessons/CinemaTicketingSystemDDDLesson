@@ -1,378 +1,319 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 1720" width="1900" height="1720" role="img" aria-label="Domain event ve integration event haritası">
-<title>CinemaTicketingSystem - Domain Event ve Integration Event haritası</title>
-<rect width="1900" height="1720" fill="#f8fafc"/>
-<text x="50" y="62" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" fill="#0f172a" font-weight="800" text-anchor="start">Domain Event'ler ve Integration Event'ler</text>
-<text x="50" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#64748b" font-weight="400" text-anchor="start">CinemaTicketingSystem · hangi aggregate hangi event'i üretiyor, kim dinliyor</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1900 2419" width="1900" height="2419" role="img" aria-label="Event ve handler haritası">
+<title>CinemaTicketingSystem - Event'ler ve handler'ları</title>
+<rect width="1900" height="2419" fill="#f8fafc"/>
+<text x="50" y="62" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="34" fill="#0f172a" font-weight="800" text-anchor="start">Event'ler ve Handler'ları</text>
+<text x="50" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" fill="#64748b" font-weight="400" text-anchor="start">CinemaTicketingSystem · her event'i hangi aggregate üretiyor, fırlatıldığında hangi handler çalışıyor ve ne yapıyor</text>
 <rect x="1030" y="28" width="196" height="78" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
 <text x="1046" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" fill="#0f172a" font-weight="800" text-anchor="start">21</text>
 <text x="1046" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">domain event</text>
 <rect x="1238" y="28" width="196" height="78" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<text x="1254" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" fill="#0f172a" font-weight="800" text-anchor="start">21</text>
-<text x="1254" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">aggregate'te yayınlanıyor</text>
+<text x="1254" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" fill="#0f172a" font-weight="800" text-anchor="start">8</text>
+<text x="1254" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">domain event handler</text>
 <rect x="1446" y="28" width="196" height="78" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<text x="1462" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" fill="#16a34a" font-weight="800" text-anchor="start">8</text>
-<text x="1462" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">domain event'in handler'ı var</text>
+<text x="1462" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" fill="#0f172a" font-weight="800" text-anchor="start">7</text>
+<text x="1462" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">integration event</text>
 <rect x="1654" y="28" width="196" height="78" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<text x="1670" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" fill="#7c3aed" font-weight="800" text-anchor="start">7</text>
-<text x="1670" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">integration event (RabbitMQ)</text>
-<text x="50" y="150" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#ffffff" font-weight="800" text-anchor="start">1</text>
-<rect x="50" y="126" width="32" height="32" rx="16" fill="#0f172a"/>
-<text x="66" y="148" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" fill="#ffffff" font-weight="800" text-anchor="middle">1</text>
-<text x="94" y="148" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#0f172a" font-weight="800" text-anchor="start">Domain event'ler</text>
-<text x="282" y="148" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#64748b" font-weight="400" text-anchor="start">aynı process · aynı transaction · kayıttan önce</text>
-<rect x="50" y="168" width="1800" height="44" rx="8" fill="#eef2f7"/>
-<text x="68" y="195" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">Aggregate.AddDomainEvent()</text>
-<line x1="278.29999999999995" y1="191" x2="301.29999999999995" y2="191" stroke="#475569" stroke-width="2"/>
-<path d="M299.29999999999995,186 L308.29999999999995,191 L299.29999999999995,196 Z" fill="#475569"/>
-<text x="322.29999999999995" y="195" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">DomainEventsInterceptor.SavingChangesAsync</text>
-<line x1="653.3999999999999" y1="191" x2="676.3999999999999" y2="191" stroke="#475569" stroke-width="2"/>
-<path d="M674.3999999999999,186 L683.3999999999999,191 L674.3999999999999,196 Z" fill="#475569"/>
-<text x="697.3999999999999" y="195" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">DomainEventDispatcher (log)</text>
-<line x1="915.2499999999999" y1="191" x2="938.2499999999999" y2="191" stroke="#475569" stroke-width="2"/>
-<path d="M936.2499999999999,186 L945.2499999999999,191 L936.2499999999999,196 Z" fill="#475569"/>
-<text x="959.2499999999999" y="195" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">IDomainEventHandler&lt;T&gt;</text>
-<line x1="50" y1="250" x2="552" y2="250" stroke="#2563eb" stroke-width="3" stroke-linecap="round"/>
-<text x="50" y="240" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#2563eb" font-weight="800" text-anchor="start" letter-spacing="1">CATALOG BOUNDED CONTEXT</text>
-<line x1="568" y1="250" x2="811" y2="250" stroke="#7c3aed" stroke-width="3" stroke-linecap="round"/>
-<text x="568" y="240" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#7c3aed" font-weight="800" text-anchor="start" letter-spacing="1">SCHEDULING</text>
-<line x1="827" y1="250" x2="1588" y2="250" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
-<text x="827" y="240" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#0d9488" font-weight="800" text-anchor="start" letter-spacing="1">TICKETING BOUNDED CONTEXT</text>
-<line x1="1604" y1="250" x2="1847" y2="250" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
-<text x="1604" y="240" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#d97706" font-weight="800" text-anchor="start" letter-spacing="1">PURCHASES</text>
-<rect x="50" y="264" width="243" height="156" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<path d="M50,274 a10,10 0 0 1 10,-10 h223 a10,10 0 0 1 10,10 v34 h-243 z" fill="#2563eb"/>
-<text x="66" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Cinema</text>
-<text x="277" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff" font-weight="500" text-anchor="end">aggregate</text>
-<rect x="58" y="317" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="269" cy="336" r="6" fill="#16a34a"/>
-<text x="68" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">CinemaHallCreatedEvent</text>
-<text x="68" y="358" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ AddHall()</text>
-<text x="68" y="378" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → outbox'a yazar:</text>
-<text x="68" y="393" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">CinemaHallCreatedIntegrationEvent</text>
-<rect x="309" y="264" width="243" height="252" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<path d="M309,274 a10,10 0 0 1 10,-10 h223 a10,10 0 0 1 10,10 v34 h-243 z" fill="#2563eb"/>
-<text x="325" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Movie</text>
-<text x="536" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff" font-weight="500" text-anchor="end">aggregate</text>
-<rect x="317" y="317" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="528" cy="336" r="6" fill="#16a34a"/>
-<text x="327" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieCreatedEvent</text>
-<text x="327" y="358" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ new Movie(...)</text>
-<text x="327" y="378" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → outbox'a yazar:</text>
-<text x="327" y="393" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">MovieCreatedIntegrationEvent</text>
-<circle cx="528" cy="432" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="327" y="431" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieShowingStartedEvent</text>
-<text x="327" y="448" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ StartShowing()</text>
-<line x1="325" y1="458" x2="536" y2="458" stroke="#e2e8f0"/>
-<circle cx="528" cy="480" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="327" y="479" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieShowingEndedEvent</text>
-<text x="327" y="496" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ EndShowing()</text>
-<line x1="325" y1="506" x2="536" y2="506" stroke="#e2e8f0"/>
-<rect x="568" y="264" width="243" height="156" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<path d="M568,274 a10,10 0 0 1 10,-10 h223 a10,10 0 0 1 10,10 v34 h-243 z" fill="#7c3aed"/>
-<text x="584" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Schedule</text>
-<text x="795" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff" font-weight="500" text-anchor="end">aggregate</text>
-<rect x="576" y="317" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="787" cy="336" r="6" fill="#16a34a"/>
-<text x="586" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieScheduledEvent</text>
-<text x="586" y="358" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ new Schedule(...)</text>
-<text x="586" y="378" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → outbox'a yazar:</text>
-<text x="586" y="393" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">MovieScheduledIntegrationEvent</text>
-<rect x="827" y="264" width="243" height="156" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<path d="M827,274 a10,10 0 0 1 10,-10 h223 a10,10 0 0 1 10,10 v34 h-243 z" fill="#0d9488"/>
-<text x="843" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">SeatHold</text>
-<text x="1054" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff" font-weight="500" text-anchor="end">aggregate</text>
-<circle cx="1046" cy="336" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="845" y="335" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatHoldStarted</text>
-<text x="845" y="352" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ new SeatHold(...)</text>
-<line x1="843" y1="362" x2="1054" y2="362" stroke="#e2e8f0"/>
-<circle cx="1046" cy="384" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="845" y="383" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatHoldConfirmed</text>
-<text x="845" y="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ ConfirmHold()</text>
-<line x1="843" y1="410" x2="1054" y2="410" stroke="#e2e8f0"/>
-<rect x="1086" y="264" width="243" height="444" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<path d="M1086,274 a10,10 0 0 1 10,-10 h223 a10,10 0 0 1 10,10 v34 h-243 z" fill="#0d9488"/>
-<text x="1102" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Reservation</text>
-<text x="1313" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff" font-weight="500" text-anchor="end">aggregate</text>
-<circle cx="1305" cy="336" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1104" y="335" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationCreatedEvent</text>
-<text x="1104" y="352" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ new Reservation(...)</text>
-<line x1="1102" y1="362" x2="1313" y2="362" stroke="#e2e8f0"/>
-<circle cx="1305" cy="384" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1104" y="383" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatReservedEvent</text>
-<text x="1104" y="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ AddSeat()</text>
-<line x1="1102" y1="410" x2="1313" y2="410" stroke="#e2e8f0"/>
-<circle cx="1305" cy="432" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1104" y="431" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatReservationReleasedEvent</text>
-<text x="1104" y="448" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ RemoveSeat()</text>
-<line x1="1102" y1="458" x2="1313" y2="458" stroke="#e2e8f0"/>
-<rect x="1094" y="461" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="1305" cy="480" r="6" fill="#16a34a"/>
-<text x="1104" y="484" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationConfirmedEvent</text>
-<text x="1104" y="502" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ Confirm()</text>
-<text x="1104" y="522" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → aynı transaction'da</text>
-<text x="1104" y="537" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">seat hold'ları siler</text>
-<circle cx="1305" cy="576" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1104" y="575" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationCompletedEvent</text>
-<text x="1104" y="592" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ Complete()</text>
-<line x1="1102" y1="602" x2="1313" y2="602" stroke="#e2e8f0"/>
-<circle cx="1305" cy="624" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1104" y="623" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationCanceledEvent</text>
-<text x="1104" y="640" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ Cancel()</text>
-<line x1="1102" y1="650" x2="1313" y2="650" stroke="#e2e8f0"/>
-<circle cx="1305" cy="672" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1104" y="671" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationExpiredEvent</text>
-<text x="1104" y="688" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ Expire()</text>
-<line x1="1102" y1="698" x2="1313" y2="698" stroke="#e2e8f0"/>
-<rect x="1345" y="264" width="243" height="444" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<path d="M1345,274 a10,10 0 0 1 10,-10 h223 a10,10 0 0 1 10,10 v34 h-243 z" fill="#0d9488"/>
-<text x="1361" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">TicketIssuance</text>
-<text x="1572" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff" font-weight="500" text-anchor="end">aggregate</text>
-<rect x="1353" y="317" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="1564" cy="336" r="6" fill="#16a34a"/>
-<text x="1363" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCreatedEvent</text>
-<text x="1363" y="358" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ new TicketIssuance(...)</text>
-<text x="1363" y="378" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → outbox'a yazar:</text>
-<text x="1363" y="393" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">TicketIssuanceCreatedIntegration…</text>
-<rect x="1353" y="413" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="1564" cy="432" r="6" fill="#16a34a"/>
-<text x="1363" y="436" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCancelledEvent</text>
-<text x="1363" y="454" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ Cancel()</text>
-<text x="1363" y="474" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → outbox'a yazar:</text>
-<text x="1363" y="489" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">TicketIssuanceCancelledIntegration…</text>
-<rect x="1353" y="509" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="1564" cy="528" r="6" fill="#16a34a"/>
-<text x="1363" y="532" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="10.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceConfirmedEvent</text>
-<text x="1363" y="550" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ Confirm()</text>
-<text x="1363" y="570" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → rezervasyonu</text>
-<text x="1363" y="585" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">Completed yapar</text>
-<circle cx="1564" cy="624" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1363" y="623" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketReleasedEvent</text>
-<text x="1363" y="640" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ RemoveTicket()</text>
-<line x1="1361" y1="650" x2="1572" y2="650" stroke="#e2e8f0"/>
-<circle cx="1564" cy="672" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1363" y="671" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketUsedEvent</text>
-<text x="1363" y="688" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ MarkTicketsAsUsed()</text>
-<line x1="1361" y1="698" x2="1572" y2="698" stroke="#e2e8f0"/>
-<rect x="1604" y="264" width="243" height="204" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<path d="M1604,274 a10,10 0 0 1 10,-10 h223 a10,10 0 0 1 10,10 v34 h-243 z" fill="#d97706"/>
-<text x="1620" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Purchase</text>
-<text x="1831" y="292" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#ffffff" font-weight="500" text-anchor="end">aggregate</text>
-<rect x="1612" y="317" width="227" height="90" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
-<circle cx="1823" cy="336" r="6" fill="#16a34a"/>
-<text x="1622" y="340" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedEvent</text>
-<text x="1622" y="358" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ new Purchase(...)</text>
-<text x="1622" y="378" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#166534" font-weight="600" text-anchor="start">handler → outbox'a yazar:</text>
-<text x="1622" y="393" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#166534" font-weight="600" text-anchor="start">PurchaseCreatedIntegrationEvent</text>
-<circle cx="1823" cy="432" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="1622" y="431" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseRefundedEvent</text>
-<text x="1622" y="448" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">↳ Refund()</text>
-<line x1="1620" y1="458" x2="1831" y2="458" stroke="#e2e8f0"/>
-<circle cx="58" cy="658" r="6" fill="#16a34a"/>
-<text x="74" y="662" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">handler'ı var</text>
-<circle cx="58" cy="684" r="5" fill="none" stroke="#94a3b8" stroke-width="2"/>
-<text x="74" y="688" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">handler'ı yok; yine de loglanır</text>
-<text x="309" y="662" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#64748b" font-weight="400" text-anchor="start">Her domain event DomainEventDispatcher'da</text>
-<text x="309" y="680" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#64748b" font-weight="400" text-anchor="start">"[DomainEvent] ... raised" satırıyla loglanır.</text>
-<rect x="50" y="754" width="32" height="32" rx="16" fill="#0f172a"/>
-<text x="66" y="776" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="17" fill="#ffffff" font-weight="800" text-anchor="middle">2</text>
-<text x="94" y="776" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#0f172a" font-weight="800" text-anchor="start">Integration event'ler</text>
-<text x="316" y="776" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="14" fill="#64748b" font-weight="400" text-anchor="start">bounded context'ler arası · outbox + RabbitMQ · asenkron, en az bir kez teslim</text>
-<rect x="50" y="796" width="1800" height="44" rx="8" fill="#eef2f7"/>
-<text x="68" y="823" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">IDomainEventHandler&lt;T&gt;</text>
-<line x1="244.1" y1="819" x2="263.1" y2="819" stroke="#475569" stroke-width="2"/>
-<path d="M261.1,814 L270.1,819 L261.1,824 Z" fill="#475569"/>
-<text x="282.1" y="823" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">IIntegrationEventOutbox (aynı transaction)</text>
-<line x1="609.2" y1="819" x2="628.2" y2="819" stroke="#475569" stroke-width="2"/>
-<path d="M626.2,814 L635.2,819 L626.2,824 Z" fill="#475569"/>
-<text x="647.2" y="823" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">OutboxPublisher (log)</text>
-<line x1="815.75" y1="819" x2="834.75" y2="819" stroke="#475569" stroke-width="2"/>
-<path d="M832.75,814 L841.75,819 L832.75,824 Z" fill="#475569"/>
-<text x="853.75" y="823" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">RabbitMQ</text>
-<line x1="924.15" y1="819" x2="943.15" y2="819" stroke="#475569" stroke-width="2"/>
-<path d="M941.15,814 L950.15,819 L941.15,824 Z" fill="#475569"/>
-<text x="962.15" y="823" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="600" text-anchor="start">IIntegrationEventHandler&lt;T&gt; (log)</text>
-<text x="50" y="874" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="800" text-anchor="start" letter-spacing="1">ÇEVİREN DOMAIN EVENT HANDLER</text>
-<text x="342" y="874" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="800" text-anchor="start" letter-spacing="1">INTEGRATION EVENT</text>
-<text x="722" y="874" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="800" text-anchor="start" letter-spacing="1">RABBITMQ KUYRUĞU</text>
-<text x="1152" y="874" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="800" text-anchor="start" letter-spacing="1">DİNLEYEN VE ETKİSİ</text>
-<rect x="50" y="888" width="262" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="50" y="888" width="6" height="90" rx="3" fill="#2563eb"/>
-<rect x="68" y="900" width="62.199999999999996" height="20" rx="10" fill="#2563eb"/>
-<text x="99.1" y="914" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">CATALOG</text>
-<text x="68" y="942" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">CinemaHallCreatedEventHandler</text>
-<text x="68" y="962" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">↳ CinemaHallCreatedEvent</text>
-<line x1="316" y1="934.0" x2="331" y2="934.0" stroke="#475569" stroke-width="2"/>
-<path d="M329,929.0 L338,934.0 L329,939.0 Z" fill="#475569"/>
-<rect x="342" y="888" width="350" height="90" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-<text x="358" y="928" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start">CinemaHallCreatedIntegrationEvent</text>
-<text x="358" y="950" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">hallId, supportedTechnologies, seatCount, seats[]</text>
-<line x1="696" y1="934.0" x2="711" y2="934.0" stroke="#475569" stroke-width="2"/>
-<path d="M709,929.0 L718,934.0 L709,939.0 Z" fill="#475569"/>
-<rect x="722" y="888" width="400" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
-<text x="738" y="916" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#9a3412" font-weight="700" text-anchor="start" letter-spacing="0.5">durable queue</text>
-<text x="738" y="940" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">cinema-ticketing.</text>
-<text x="738" y="958" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start">CinemaHallCreatedIntegrationEvent</text>
-<line x1="1126" y1="934.0" x2="1141" y2="934.0" stroke="#475569" stroke-width="2"/>
-<path d="M1139,929.0 L1148,934.0 L1139,939.0 Z" fill="#475569"/>
-<rect x="1152" y="888" width="698" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="1152" y="888" width="6" height="90" rx="3" fill="#7c3aed"/>
-<rect x="1170" y="898" width="82.0" height="20" rx="10" fill="#7c3aed"/>
-<text x="1211.0" y="912" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">SCHEDULING</text>
-<text x="1170" y="938" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start">CinemaHallCreatedIntegrationEventHandler</text>
-<text x="1170" y="956" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#166534" font-weight="600" text-anchor="start">CinemaHallSnapshot oluşturur: koltuk düzeniyle birlikte (varsa atlar)</text>
-<rect x="50" y="992" width="262" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="50" y="992" width="6" height="90" rx="3" fill="#2563eb"/>
-<rect x="68" y="1004" width="62.199999999999996" height="20" rx="10" fill="#2563eb"/>
-<text x="99.1" y="1018" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">CATALOG</text>
-<text x="68" y="1046" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieCreatedEventHandler</text>
-<text x="68" y="1066" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">↳ MovieCreatedEvent</text>
-<line x1="316" y1="1038.0" x2="331" y2="1038.0" stroke="#475569" stroke-width="2"/>
-<path d="M329,1033.0 L338,1038.0 L329,1043.0 Z" fill="#475569"/>
-<rect x="342" y="992" width="350" height="90" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-<text x="358" y="1032" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start">MovieCreatedIntegrationEvent</text>
-<text x="358" y="1054" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">movieId, durationMinutes, supportedTechnology</text>
-<line x1="696" y1="1038.0" x2="711" y2="1038.0" stroke="#475569" stroke-width="2"/>
-<path d="M709,1033.0 L718,1038.0 L709,1043.0 Z" fill="#475569"/>
-<rect x="722" y="992" width="400" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
-<text x="738" y="1020" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#9a3412" font-weight="700" text-anchor="start" letter-spacing="0.5">durable queue</text>
-<text x="738" y="1044" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">cinema-ticketing.</text>
-<text x="738" y="1062" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start">MovieCreatedIntegrationEvent</text>
-<line x1="1126" y1="1038.0" x2="1141" y2="1038.0" stroke="#475569" stroke-width="2"/>
-<path d="M1139,1033.0 L1148,1038.0 L1139,1043.0 Z" fill="#475569"/>
-<rect x="1152" y="992" width="698" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="1152" y="992" width="6" height="90" rx="3" fill="#7c3aed"/>
-<rect x="1170" y="1002" width="82.0" height="20" rx="10" fill="#7c3aed"/>
-<text x="1211.0" y="1016" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">SCHEDULING</text>
-<text x="1170" y="1042" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieCreatedIntegrationEventHandler</text>
-<text x="1170" y="1060" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#166534" font-weight="600" text-anchor="start">MovieSnapshot oluşturur (varsa atlar)</text>
-<rect x="50" y="1096" width="262" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="50" y="1096" width="6" height="90" rx="3" fill="#7c3aed"/>
-<rect x="68" y="1108" width="82.0" height="20" rx="10" fill="#7c3aed"/>
-<text x="109.0" y="1122" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">SCHEDULING</text>
-<text x="68" y="1150" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieScheduledEventHandler</text>
-<text x="68" y="1170" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">↳ MovieScheduledEvent</text>
-<line x1="316" y1="1142.0" x2="331" y2="1142.0" stroke="#475569" stroke-width="2"/>
-<path d="M329,1137.0 L338,1142.0 L329,1147.0 Z" fill="#475569"/>
-<rect x="342" y="1096" width="350" height="90" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-<text x="358" y="1136" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start">MovieScheduledIntegrationEvent</text>
-<text x="358" y="1158" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">scheduleId, startTime, screening dates, hallSeats[]</text>
-<line x1="696" y1="1142.0" x2="711" y2="1142.0" stroke="#475569" stroke-width="2"/>
-<path d="M709,1137.0 L718,1142.0 L709,1147.0 Z" fill="#475569"/>
-<rect x="722" y="1096" width="400" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
-<text x="738" y="1124" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#9a3412" font-weight="700" text-anchor="start" letter-spacing="0.5">durable queue</text>
-<text x="738" y="1148" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">cinema-ticketing.</text>
-<text x="738" y="1166" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start">MovieScheduledIntegrationEvent</text>
-<line x1="1126" y1="1142.0" x2="1141" y2="1142.0" stroke="#475569" stroke-width="2"/>
-<path d="M1139,1137.0 L1148,1142.0 L1139,1147.0 Z" fill="#475569"/>
-<rect x="1152" y="1096" width="698" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="1152" y="1096" width="6" height="90" rx="3" fill="#0d9488"/>
-<rect x="1170" y="1106" width="75.4" height="20" rx="10" fill="#0d9488"/>
-<text x="1207.7" y="1120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">TICKETING</text>
-<text x="1170" y="1146" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieScheduledIntegrationEventHandler</text>
-<text x="1170" y="1164" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#166534" font-weight="600" text-anchor="start">ScheduledMovieShow oluşturur: Ticketing'in kendi gösterim kopyası (saat, günler, fiyat, koltuklar)</text>
-<rect x="50" y="1200" width="262" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="50" y="1200" width="6" height="90" rx="3" fill="#0d9488"/>
-<rect x="68" y="1212" width="75.4" height="20" rx="10" fill="#0d9488"/>
-<text x="105.7" y="1226" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">TICKETING</text>
-<text x="68" y="1254" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCreatedEventHandler</text>
-<text x="68" y="1274" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">↳ TicketIssuanceCreatedEvent</text>
-<line x1="316" y1="1246.0" x2="331" y2="1246.0" stroke="#475569" stroke-width="2"/>
-<path d="M329,1241.0 L338,1246.0 L329,1251.0 Z" fill="#475569"/>
-<rect x="342" y="1200" width="350" height="90" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-<text x="358" y="1240" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCreatedIntegrationEvent</text>
-<text x="358" y="1262" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">ticketIssuanceId, amount, paymentDueUtc</text>
-<line x1="696" y1="1246.0" x2="711" y2="1246.0" stroke="#475569" stroke-width="2"/>
-<path d="M709,1241.0 L718,1246.0 L709,1251.0 Z" fill="#475569"/>
-<rect x="722" y="1200" width="400" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
-<text x="738" y="1228" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#9a3412" font-weight="700" text-anchor="start" letter-spacing="0.5">durable queue</text>
-<text x="738" y="1252" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">cinema-ticketing.</text>
-<text x="738" y="1270" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCreatedIntegrationEvent</text>
-<line x1="1126" y1="1246.0" x2="1141" y2="1246.0" stroke="#475569" stroke-width="2"/>
-<path d="M1139,1241.0 L1148,1246.0 L1139,1251.0 Z" fill="#475569"/>
-<rect x="1152" y="1200" width="698" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="1152" y="1200" width="6" height="90" rx="3" fill="#d97706"/>
-<rect x="1170" y="1210" width="75.4" height="20" rx="10" fill="#d97706"/>
-<text x="1207.7" y="1224" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">PURCHASES</text>
-<text x="1170" y="1250" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCreatedIntegrationEventHandler</text>
-<text x="1170" y="1268" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#166534" font-weight="600" text-anchor="start">PaymentRequest oluşturur: Purchases'ın kendi kopyası (kim, ne kadar, ne zamana kadar)</text>
-<rect x="50" y="1304" width="262" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="50" y="1304" width="6" height="90" rx="3" fill="#0d9488"/>
-<rect x="68" y="1316" width="75.4" height="20" rx="10" fill="#0d9488"/>
-<text x="105.7" y="1330" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">TICKETING</text>
-<text x="68" y="1358" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCancelledEventHandler</text>
-<text x="68" y="1378" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">↳ TicketIssuanceCancelledEvent</text>
-<line x1="316" y1="1350.0" x2="331" y2="1350.0" stroke="#475569" stroke-width="2"/>
-<path d="M329,1345.0 L338,1350.0 L329,1355.0 Z" fill="#475569"/>
-<rect x="342" y="1304" width="350" height="90" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-<text x="358" y="1344" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCancelledIntegrationEvent</text>
-<text x="358" y="1366" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">ticketIssuanceId</text>
-<line x1="696" y1="1350.0" x2="711" y2="1350.0" stroke="#475569" stroke-width="2"/>
-<path d="M709,1345.0 L718,1350.0 L709,1355.0 Z" fill="#475569"/>
-<rect x="722" y="1304" width="400" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
-<text x="738" y="1332" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#9a3412" font-weight="700" text-anchor="start" letter-spacing="0.5">durable queue</text>
-<text x="738" y="1356" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">cinema-ticketing.</text>
-<text x="738" y="1374" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCancelledIntegrationEvent</text>
-<line x1="1126" y1="1350.0" x2="1141" y2="1350.0" stroke="#475569" stroke-width="2"/>
-<path d="M1139,1345.0 L1148,1350.0 L1139,1355.0 Z" fill="#475569"/>
-<rect x="1152" y="1304" width="698" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="1152" y="1304" width="6" height="90" rx="3" fill="#d97706"/>
-<rect x="1170" y="1314" width="75.4" height="20" rx="10" fill="#d97706"/>
-<text x="1207.7" y="1328" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">PURCHASES</text>
-<text x="1170" y="1354" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCancelledIntegrationEventHandler</text>
-<text x="1170" y="1372" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#166534" font-weight="600" text-anchor="start">PaymentRequest'i iptal eder: artık ödenemez</text>
-<rect x="50" y="1408" width="262" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="50" y="1408" width="6" height="90" rx="3" fill="#d97706"/>
-<rect x="68" y="1420" width="75.4" height="20" rx="10" fill="#d97706"/>
-<text x="105.7" y="1434" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">PURCHASES</text>
-<text x="68" y="1462" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedEventHandler</text>
-<text x="68" y="1482" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">↳ PurchaseCreatedEvent</text>
-<line x1="316" y1="1454.0" x2="331" y2="1454.0" stroke="#475569" stroke-width="2"/>
-<path d="M329,1449.0 L338,1454.0 L329,1459.0 Z" fill="#475569"/>
-<rect x="342" y="1408" width="350" height="90" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-<text x="358" y="1448" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedIntegrationEvent</text>
-<text x="358" y="1470" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">purchaseId, payerId, ticketIssuanceId</text>
-<line x1="696" y1="1454.0" x2="711" y2="1454.0" stroke="#475569" stroke-width="2"/>
-<path d="M709,1449.0 L718,1454.0 L709,1459.0 Z" fill="#475569"/>
-<rect x="722" y="1408" width="400" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
-<text x="738" y="1436" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#9a3412" font-weight="700" text-anchor="start" letter-spacing="0.5">durable queue</text>
-<text x="738" y="1460" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">cinema-ticketing.</text>
-<text x="738" y="1478" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedIntegrationEvent</text>
-<line x1="1126" y1="1454.0" x2="1141" y2="1454.0" stroke="#475569" stroke-width="2"/>
-<path d="M1139,1449.0 L1148,1454.0 L1139,1459.0 Z" fill="#475569"/>
-<rect x="1152" y="1408" width="698" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="1152" y="1408" width="6" height="90" rx="3" fill="#0d9488"/>
-<rect x="1170" y="1418" width="75.4" height="20" rx="10" fill="#0d9488"/>
-<text x="1207.7" y="1432" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">TICKETING</text>
-<text x="1170" y="1458" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedIntegrationEventHandler</text>
-<text x="1170" y="1476" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#166534" font-weight="600" text-anchor="start">TicketIssuance.Confirm() çağırır (idempotent)</text>
-<text x="1170" y="1491" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">kesim iptal edilmişse → PurchaseRejectedIntegrationEvent</text>
-<rect x="50" y="1512" width="262" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="50" y="1512" width="6" height="90" rx="3" fill="#0d9488"/>
-<rect x="68" y="1524" width="75.4" height="20" rx="10" fill="#0d9488"/>
-<text x="105.7" y="1538" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">TICKETING</text>
-<text x="68" y="1566" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="9.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedIntegrationEventHandler</text>
-<text x="68" y="1586" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">↳ (integration event tüketicisi)</text>
-<line x1="316" y1="1558.0" x2="331" y2="1558.0" stroke="#475569" stroke-width="2"/>
-<path d="M329,1553.0 L338,1558.0 L329,1563.0 Z" fill="#475569"/>
-<rect x="342" y="1512" width="350" height="90" rx="10" fill="#faf5ff" stroke="#c4b5fd" stroke-width="1.5"/>
-<text x="358" y="1552" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="13" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseRejectedIntegrationEvent</text>
-<text x="358" y="1574" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11" fill="#64748b" font-weight="400" text-anchor="start">purchaseId, ticketIssuanceId, reason</text>
-<line x1="696" y1="1558.0" x2="711" y2="1558.0" stroke="#475569" stroke-width="2"/>
-<path d="M709,1553.0 L718,1558.0 L709,1563.0 Z" fill="#475569"/>
-<rect x="722" y="1512" width="400" height="90" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-width="1.5"/>
-<text x="738" y="1540" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#9a3412" font-weight="700" text-anchor="start" letter-spacing="0.5">durable queue</text>
-<text x="738" y="1564" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">cinema-ticketing.</text>
-<text x="738" y="1582" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseRejectedIntegrationEvent</text>
-<line x1="1126" y1="1558.0" x2="1141" y2="1558.0" stroke="#475569" stroke-width="2"/>
-<path d="M1139,1553.0 L1148,1558.0 L1139,1563.0 Z" fill="#475569"/>
-<rect x="1152" y="1512" width="698" height="90" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
-<rect x="1152" y="1512" width="6" height="90" rx="3" fill="#d97706"/>
-<rect x="1170" y="1522" width="75.4" height="20" rx="10" fill="#d97706"/>
-<text x="1207.7" y="1536" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#ffffff" font-weight="700" text-anchor="middle" letter-spacing="0.6">PURCHASES</text>
-<text x="1170" y="1562" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" font-size="12.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseRejectedIntegrationEventHandler</text>
-<text x="1170" y="1580" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#166534" font-weight="600" text-anchor="start">Telafi: parayı iade eder, Purchase = Refunded</text>
-<line x1="50" y1="1630" x2="1850" y2="1630" stroke="#e2e8f0"/>
-<text x="50" y="1656" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#64748b" font-weight="400" text-anchor="start">Exchange: cinema-ticketing.integration-events (direct) · routing key = event tip adı · handler 3 denemede başarısız olursa mesaj cinema-ticketing.dead-letter kuyruğuna taşınır.</text>
-<text x="50" y="1676" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#64748b" font-weight="400" text-anchor="start">Zaman kuralları: TicketingMaintenanceHostedService süresi dolan rezervasyonu Expired yapar, süresi dolan hold'ları siler, ödenmeyen bilet kesimini iptal eder.</text>
-<text x="50" y="1696" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12" fill="#94a3b8" font-weight="400" text-anchor="start">Kaynak: CinemaTicketingSystem.Domain/BoundedContexts, CinemaTicketingSystem.Application/**/EventHandlers, CinemaTicketingSystem.ServiceBus, CinemaTicketingSystem.Persistence/Outbox · 2026-12-18</text>
+<text x="1670" y="70" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="32" fill="#0f172a" font-weight="800" text-anchor="start">7</text>
+<text x="1670" y="92" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">integration event handler</text>
+<circle cx="57" cy="142" r="17" fill="#0f172a"/>
+<text x="57" y="150" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#ffffff" font-weight="800" text-anchor="middle">1</text>
+<text x="86" y="150" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#0f172a" font-weight="800" text-anchor="start">Domain event'ler</text>
+<text x="86" y="172" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13.5" fill="#64748b" font-weight="400" text-anchor="start">Aynı bounded context, aynı process, aynı transaction. Aggregate AddDomainEvent() ile ekler; DomainEventsInterceptor kayıttan hemen önce handler'ları çalıştırır.</text>
+<rect x="50" y="200" width="435" height="40" rx="10" fill="#2563eb"/>
+<text x="64" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Cinema</text>
+<text x="471" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">CATALOG · aggregate</text>
+<rect x="50" y="248" width="435" height="164" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="64" y="270" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">CinemaHallCreatedEvent</text>
+<text x="64" y="289" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Cinema.AddHall()</text>
+<rect x="60" y="302" width="415" height="102" rx="8" fill="#eff6ff"/>
+<text x="70" y="320" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#2563eb" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="130" y="320" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#2563eb" font-weight="700" text-anchor="start">CinemaHallCreatedEventHandler</text>
+<text x="70" y="340" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">CinemaHallCreatedIntegrationEvent'i outbox'a yazar: salon</text>
+<text x="70" y="358" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">id, teknoloji, koltuk sayısı, koltuk kodları. Salonla aynı</text>
+<text x="70" y="376" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">transaction'da kaydedilir; RabbitMQ ile Scheduling'e</text>
+<text x="70" y="394" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">gider.</text>
+<rect x="50" y="432" width="435" height="40" rx="10" fill="#2563eb"/>
+<text x="64" y="457" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Movie</text>
+<text x="471" y="457" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">CATALOG · aggregate</text>
+<rect x="50" y="480" width="435" height="146" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1.6"/>
+<text x="64" y="502" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieCreatedEvent</text>
+<text x="64" y="521" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ new Movie(...)</text>
+<rect x="60" y="534" width="415" height="84" rx="8" fill="#eff6ff"/>
+<text x="70" y="552" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#2563eb" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="130" y="552" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#2563eb" font-weight="700" text-anchor="start">MovieCreatedEventHandler</text>
+<text x="70" y="572" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">Kaydedilmekte olan filmi okuyup en erken gösterim tarihini</text>
+<text x="70" y="590" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">alır. MovieCreatedIntegrationEvent'i outbox'a yazar;</text>
+<text x="70" y="608" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">Scheduling'e gider.</text>
+<rect x="50" y="636" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="64" y="658" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieShowingStartedEvent</text>
+<text x="64" y="677" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Movie.StartShowing()</text>
+<text x="64" y="697" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="50" y="720" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="64" y="742" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieShowingEndedEvent</text>
+<text x="64" y="761" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Movie.EndShowing()</text>
+<text x="64" y="781" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="50" y="814" width="435" height="40" rx="10" fill="#7c3aed"/>
+<text x="64" y="839" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Schedule</text>
+<text x="471" y="839" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">SCHEDULING · aggregate</text>
+<rect x="50" y="862" width="435" height="146" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="64" y="884" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieScheduledEvent</text>
+<text x="64" y="903" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ new Schedule(...)</text>
+<rect x="60" y="916" width="415" height="84" rx="8" fill="#f5f3ff"/>
+<text x="70" y="934" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#7c3aed" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="130" y="934" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#7c3aed" font-weight="700" text-anchor="start">MovieScheduledEventHandler</text>
+<text x="70" y="954" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">Salonun koltuklarını CinemaHallSnapshot'tan okur.</text>
+<text x="70" y="972" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">MovieScheduledIntegrationEvent'i (saat, gün aralığı,</text>
+<text x="70" y="990" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">fiyat, koltuklar) outbox'a yazar; Ticketing'e gider.</text>
+<rect x="505" y="200" width="435" height="40" rx="10" fill="#059669"/>
+<text x="519" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">SeatHold</text>
+<text x="926" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">TICKETING · aggregate</text>
+<rect x="505" y="248" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="270" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatHoldStarted</text>
+<text x="519" y="289" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ new SeatHold(...)</text>
+<text x="519" y="309" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="505" y="332" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="354" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatHoldConfirmed</text>
+<text x="519" y="373" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ SeatHold.ConfirmHold()</text>
+<text x="519" y="393" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="505" y="426" width="435" height="40" rx="10" fill="#059669"/>
+<text x="519" y="451" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Reservation</text>
+<text x="926" y="451" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">TICKETING · aggregate</text>
+<rect x="505" y="474" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="496" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationCreatedEvent</text>
+<text x="519" y="515" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ new Reservation(...)</text>
+<text x="519" y="535" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="505" y="558" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="580" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatReservedEvent</text>
+<text x="519" y="599" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Reservation.AddSeat()</text>
+<text x="519" y="619" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="505" y="642" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="664" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">SeatReservationReleasedEvent</text>
+<text x="519" y="683" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Reservation.RemoveSeat()</text>
+<text x="519" y="703" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="505" y="726" width="435" height="146" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<text x="519" y="748" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationConfirmedEvent</text>
+<text x="519" y="767" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Reservation.Confirm()</text>
+<rect x="515" y="780" width="415" height="84" rx="8" fill="#ecfdf5"/>
+<text x="525" y="798" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#059669" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="585" y="798" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#059669" font-weight="700" text-anchor="start">ReservationConfirmedEventHandler</text>
+<text x="525" y="818" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">Müşterinin bu rezervasyonun koltuklarındaki seat</text>
+<text x="525" y="836" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">hold'larını siler. Aynı transaction'da: onaylı rezervasyon</text>
+<text x="525" y="854" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">koltukları artık kendisi tutar.</text>
+<rect x="505" y="882" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="904" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationCompletedEvent</text>
+<text x="519" y="923" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Reservation.Complete()</text>
+<text x="519" y="943" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="505" y="966" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="988" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationCanceledEvent</text>
+<text x="519" y="1007" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Reservation.Cancel()</text>
+<text x="519" y="1027" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="505" y="1050" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="519" y="1072" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">ReservationExpiredEvent</text>
+<text x="519" y="1091" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Reservation.Expire()</text>
+<text x="519" y="1111" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="960" y="200" width="435" height="40" rx="10" fill="#059669"/>
+<text x="974" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">TicketIssuance</text>
+<text x="1381" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">TICKETING · aggregate</text>
+<rect x="960" y="248" width="435" height="146" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<text x="974" y="270" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCreatedEvent</text>
+<text x="974" y="289" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ new TicketIssuance(...)</text>
+<rect x="970" y="302" width="415" height="84" rx="8" fill="#ecfdf5"/>
+<text x="980" y="320" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#059669" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="1040" y="320" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#059669" font-weight="700" text-anchor="start">TicketIssuanceCreatedEventHandler</text>
+<text x="980" y="340" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">Kesimin toplam tutarını ve ödeme son zamanını (10 dk)</text>
+<text x="980" y="358" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">okur. TicketIssuanceCreatedIntegrationEvent'i outbox'a</text>
+<text x="980" y="376" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">yazar; Purchases ödeme isteği açar.</text>
+<rect x="960" y="404" width="435" height="146" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<text x="974" y="426" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceConfirmedEvent</text>
+<text x="974" y="445" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ TicketIssuance.Confirm()</text>
+<rect x="970" y="458" width="415" height="84" rx="8" fill="#ecfdf5"/>
+<text x="980" y="476" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#059669" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="1040" y="476" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#059669" font-weight="700" text-anchor="start">TicketIssuanceConfirmedEventDomainEventHandler</text>
+<text x="980" y="496" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">Kesim bir rezervasyondan geldiyse ve rezervasyon Confirmed</text>
+<text x="980" y="514" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">ise onu Completed yapar. Aynı transaction. Süresi dolmuş</text>
+<text x="980" y="532" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">ya da iptal rezervasyona dokunmaz.</text>
+<rect x="960" y="560" width="435" height="128" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+<text x="974" y="582" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCancelledEvent</text>
+<text x="974" y="601" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ TicketIssuance.Cancel()</text>
+<rect x="970" y="614" width="415" height="66" rx="8" fill="#ecfdf5"/>
+<text x="980" y="632" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#059669" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="1040" y="632" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#059669" font-weight="700" text-anchor="start">TicketIssuanceCancelledEventHandler</text>
+<text x="980" y="652" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">TicketIssuanceCancelledIntegrationEvent'i outbox'a yazar;</text>
+<text x="980" y="670" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">Purchases ödeme isteğini iptal eder.</text>
+<rect x="960" y="698" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="974" y="720" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketReleasedEvent</text>
+<text x="974" y="739" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ TicketIssuance.RemoveTicket()</text>
+<text x="974" y="759" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="960" y="782" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="974" y="804" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketUsedEvent</text>
+<text x="974" y="823" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ TicketIssuance.MarkTicketsAsUsed()</text>
+<text x="974" y="843" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="1415" y="200" width="435" height="40" rx="10" fill="#d97706"/>
+<text x="1429" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="16" fill="#ffffff" font-weight="800" text-anchor="start">Purchase</text>
+<text x="1836" y="225" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#ffffff" font-weight="600" text-anchor="end">PURCHASES · aggregate</text>
+<rect x="1415" y="248" width="435" height="128" rx="10" fill="#ffffff" stroke="#d97706" stroke-width="1.6"/>
+<text x="1429" y="270" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedEvent</text>
+<text x="1429" y="289" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ new Purchase(...)</text>
+<rect x="1425" y="302" width="415" height="66" rx="8" fill="#fffbeb"/>
+<text x="1435" y="320" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10" fill="#d97706" font-weight="800" text-anchor="start">HANDLER</text>
+<text x="1495" y="320" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#d97706" font-weight="700" text-anchor="start">PurchaseCreatedEventHandler</text>
+<text x="1435" y="340" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">PurchaseCreatedIntegrationEvent'i outbox'a yazar: ödendi</text>
+<text x="1435" y="358" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">bilgisi. Ticketing biletleri onaylar.</text>
+<rect x="1415" y="386" width="435" height="74" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="1429" y="408" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseRefundedEvent</text>
+<text x="1429" y="427" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="12" fill="#64748b" font-weight="400" text-anchor="start">↳ Purchase.Refund()</text>
+<text x="1429" y="447" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start" font-style="italic">handler yok · yalnızca [DomainEvent] logu yazılır</text>
+<rect x="50" y="1154" width="1800" height="44" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="66" y="1168" width="16" height="16" rx="4" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="90" y="1181" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">çerçeveli kart: handler var, ne yaptığı altında yazılı</text>
+<rect x="486" y="1168" width="16" height="16" rx="4" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="510" y="1181" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#0f172a" font-weight="400" text-anchor="start">gri kart: handler yok</text>
+<text x="700" y="1181" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#64748b" font-weight="400" text-anchor="start">Her domain event DomainEventDispatcher'da "[DomainEvent] ... raised, N handler(s)" satırıyla loglanır; handler sonrası "handled by ..." yazılır.</text>
+<circle cx="57" cy="1246" r="17" fill="#0f172a"/>
+<text x="57" y="1254" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#ffffff" font-weight="800" text-anchor="middle">2</text>
+<text x="86" y="1254" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="22" fill="#0f172a" font-weight="800" text-anchor="start">Integration event'ler</text>
+<text x="86" y="1276" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13.5" fill="#64748b" font-weight="400" text-anchor="start">Bounded context'ler arası. Domain event handler outbox'a yazar (aynı transaction) → OutboxPublisher RabbitMQ'ya yollar → diğer context'teki handler çalışır. Asenkron, en az bir kez teslim.</text>
+<text x="50" y="1318" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#64748b" font-weight="800" text-anchor="start">YAYINLAYAN (domain event handler)</text>
+<text x="410" y="1318" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#64748b" font-weight="800" text-anchor="start">INTEGRATION EVENT · RabbitMQ kuyruğu</text>
+<text x="940" y="1318" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11" fill="#64748b" font-weight="800" text-anchor="start">TÜKETEN HANDLER VE NE YAPTIĞI</text>
+<rect x="50" y="1330" width="330" height="119" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="50" y="1330" width="6" height="119" rx="3" fill="#2563eb"/>
+<text x="68" y="1354" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#2563eb" font-weight="800" text-anchor="start">CATALOG</text>
+<text x="68" y="1374" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">CinemaHallCreatedEventHandler</text>
+<text x="68" y="1393" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">outbox'a yazar</text>
+<line x1="384" y1="1389.5" x2="398" y2="1389.5" stroke="#64748b" stroke-width="2"/>
+<path d="M397,1384.5 L406,1389.5 L397,1394.5 Z" fill="#64748b"/>
+<rect x="410" y="1330" width="500" height="119" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="426" y="1356" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="800" text-anchor="start">CinemaHallCreatedIntegrationEvent</text>
+<text x="426" y="1376" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">hallId, supportedTechnologies, seatCount, seats[]</text>
+<text x="426" y="1398" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#475569" font-weight="400" text-anchor="start">kuyruk: cinema-ticketing.CinemaHallCreatedIntegrationEvent</text>
+<line x1="914" y1="1389.5" x2="928" y2="1389.5" stroke="#64748b" stroke-width="2"/>
+<path d="M927,1384.5 L936,1389.5 L927,1394.5 Z" fill="#64748b"/>
+<rect x="940" y="1330" width="910" height="119" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="956" y="1354" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#7c3aed" font-weight="800" text-anchor="start">SCHEDULING</text>
+<text x="1050" y="1354" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#7c3aed" font-weight="800" text-anchor="start">CinemaHallCreatedIntegrationEventHandler</text>
+<text x="956" y="1378" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Aynı salonun CinemaHallSnapshot'ı varsa hiçbir şey yapmaz (mesaj tekrar gelmiş olabilir).</text>
+<text x="956" y="1397" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Yoksa koltuk düzeniyle CinemaHallSnapshot oluşturup kaydeder.</text>
+<text x="956" y="1416" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Scheduling yeni program eklerken salonun teknolojisini ve koltuklarını bu kopyadan okur.</text>
+<rect x="50" y="1463" width="330" height="119" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="50" y="1463" width="6" height="119" rx="3" fill="#2563eb"/>
+<text x="68" y="1487" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#2563eb" font-weight="800" text-anchor="start">CATALOG</text>
+<text x="68" y="1507" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieCreatedEventHandler</text>
+<text x="68" y="1526" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">outbox'a yazar</text>
+<line x1="384" y1="1522.5" x2="398" y2="1522.5" stroke="#64748b" stroke-width="2"/>
+<path d="M397,1517.5 L406,1522.5 L397,1527.5 Z" fill="#64748b"/>
+<rect x="410" y="1463" width="500" height="119" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="426" y="1489" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="800" text-anchor="start">MovieCreatedIntegrationEvent</text>
+<text x="426" y="1509" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">movieId, durationMinutes, supportedTechnology,</text>
+<text x="426" y="1526" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">earliestScreeningDate</text>
+<text x="426" y="1548" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#475569" font-weight="400" text-anchor="start">kuyruk: cinema-ticketing.MovieCreatedIntegrationEvent</text>
+<line x1="914" y1="1522.5" x2="928" y2="1522.5" stroke="#64748b" stroke-width="2"/>
+<path d="M927,1517.5 L936,1522.5 L927,1527.5 Z" fill="#64748b"/>
+<rect x="940" y="1463" width="910" height="119" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="956" y="1487" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#7c3aed" font-weight="800" text-anchor="start">SCHEDULING</text>
+<text x="1050" y="1487" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#7c3aed" font-weight="800" text-anchor="start">MovieCreatedIntegrationEventHandler</text>
+<text x="956" y="1511" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">MovieSnapshot varsa hiçbir şey yapmaz.</text>
+<text x="956" y="1530" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Yoksa süre, teknoloji ve en erken gösterim tarihiyle MovieSnapshot oluşturup kaydeder.</text>
+<text x="956" y="1549" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Program kuralları (süre, teknoloji uyumu, vizyon tarihi) bu kopyaya göre çalışır.</text>
+<rect x="50" y="1596" width="330" height="119" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="50" y="1596" width="6" height="119" rx="3" fill="#7c3aed"/>
+<text x="68" y="1620" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#7c3aed" font-weight="800" text-anchor="start">SCHEDULING</text>
+<text x="68" y="1640" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">MovieScheduledEventHandler</text>
+<text x="68" y="1659" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">outbox'a yazar</text>
+<line x1="384" y1="1655.5" x2="398" y2="1655.5" stroke="#64748b" stroke-width="2"/>
+<path d="M397,1650.5 L406,1655.5 L397,1660.5 Z" fill="#64748b"/>
+<rect x="410" y="1596" width="500" height="119" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="426" y="1622" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="800" text-anchor="start">MovieScheduledIntegrationEvent</text>
+<text x="426" y="1642" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">scheduleId, movieId, hallId, start/end, price, hallSeats[],</text>
+<text x="426" y="1659" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">first/last date</text>
+<text x="426" y="1681" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#475569" font-weight="400" text-anchor="start">kuyruk: cinema-ticketing.MovieScheduledIntegrationEvent</text>
+<line x1="914" y1="1655.5" x2="928" y2="1655.5" stroke="#64748b" stroke-width="2"/>
+<path d="M927,1650.5 L936,1655.5 L927,1660.5 Z" fill="#64748b"/>
+<rect x="940" y="1596" width="910" height="119" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="956" y="1620" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#059669" font-weight="800" text-anchor="start">TICKETING</text>
+<text x="1050" y="1620" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#059669" font-weight="800" text-anchor="start">MovieScheduledIntegrationEventHandler</text>
+<text x="956" y="1644" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">ScheduledMovieShow varsa hiçbir şey yapmaz.</text>
+<text x="956" y="1663" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Yoksa Ticketing'in kendi gösterim kopyasını oluşturur: saat, gün aralığı, fiyat, koltuklar.</text>
+<text x="956" y="1682" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Hold, rezervasyon ve bilet kesimi gösterimi ve koltukları buradan doğrular.</text>
+<rect x="50" y="1729" width="330" height="119" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="50" y="1729" width="6" height="119" rx="3" fill="#059669"/>
+<text x="68" y="1753" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#059669" font-weight="800" text-anchor="start">TICKETING</text>
+<text x="68" y="1773" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCreatedEventHandler</text>
+<text x="68" y="1792" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">outbox'a yazar</text>
+<line x1="384" y1="1788.5" x2="398" y2="1788.5" stroke="#64748b" stroke-width="2"/>
+<path d="M397,1783.5 L406,1788.5 L397,1793.5 Z" fill="#64748b"/>
+<rect x="410" y="1729" width="500" height="119" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="426" y="1755" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="800" text-anchor="start">TicketIssuanceCreatedIntegrationEvent</text>
+<text x="426" y="1775" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">ticketIssuanceId, customerId, amount, currency, paymentDueUtc</text>
+<text x="426" y="1797" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#475569" font-weight="400" text-anchor="start">kuyruk: cinema-ticketing.TicketIssuanceCreatedIntegrationEvent</text>
+<line x1="914" y1="1788.5" x2="928" y2="1788.5" stroke="#64748b" stroke-width="2"/>
+<path d="M927,1783.5 L936,1788.5 L927,1793.5 Z" fill="#64748b"/>
+<rect x="940" y="1729" width="910" height="119" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+<text x="956" y="1753" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#d97706" font-weight="800" text-anchor="start">PURCHASES</text>
+<text x="1050" y="1753" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#d97706" font-weight="800" text-anchor="start">TicketIssuanceCreatedIntegrationEventHandler</text>
+<text x="956" y="1777" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">PaymentRequest varsa hiçbir şey yapmaz.</text>
+<text x="956" y="1796" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Yoksa PaymentRequest oluşturur: kim ödeyecek, ne kadar, ne zamana kadar.</text>
+<text x="956" y="1815" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Ödeme isteği gelince tutar, sahip ve süre bu kayda göre doğrulanır.</text>
+<rect x="50" y="1862" width="330" height="100" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="50" y="1862" width="6" height="100" rx="3" fill="#059669"/>
+<text x="68" y="1886" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#059669" font-weight="800" text-anchor="start">TICKETING</text>
+<text x="68" y="1906" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">TicketIssuanceCancelledEventHandler</text>
+<text x="68" y="1925" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">outbox'a yazar</text>
+<line x1="384" y1="1912.0" x2="398" y2="1912.0" stroke="#64748b" stroke-width="2"/>
+<path d="M397,1907.0 L406,1912.0 L397,1917.0 Z" fill="#64748b"/>
+<rect x="410" y="1862" width="500" height="100" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="426" y="1888" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="800" text-anchor="start">TicketIssuanceCancelledIntegrationEvent</text>
+<text x="426" y="1908" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">ticketIssuanceId</text>
+<text x="426" y="1930" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#475569" font-weight="400" text-anchor="start">kuyruk: cinema-ticketing.TicketIssuanceCancelledIntegrationEvent</text>
+<line x1="914" y1="1912.0" x2="928" y2="1912.0" stroke="#64748b" stroke-width="2"/>
+<path d="M927,1907.0 L936,1912.0 L927,1917.0 Z" fill="#64748b"/>
+<rect x="940" y="1862" width="910" height="100" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+<text x="956" y="1886" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#d97706" font-weight="800" text-anchor="start">PURCHASES</text>
+<text x="1050" y="1886" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#d97706" font-weight="800" text-anchor="start">TicketIssuanceCancelledIntegrationEventHandler</text>
+<text x="956" y="1910" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Kesime ait PaymentRequest'i bulur ve iptal eder; bu kesim için ödeme artık kabul edilmez.</text>
+<text x="956" y="1929" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">PaymentRequest hiç oluşmadıysa hiçbir şey yapmaz.</text>
+<rect x="50" y="1976" width="330" height="138" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="50" y="1976" width="6" height="138" rx="3" fill="#d97706"/>
+<text x="68" y="2000" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#d97706" font-weight="800" text-anchor="start">PURCHASES</text>
+<text x="68" y="2020" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedEventHandler</text>
+<text x="68" y="2039" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">outbox'a yazar</text>
+<line x1="384" y1="2045.0" x2="398" y2="2045.0" stroke="#64748b" stroke-width="2"/>
+<path d="M397,2040.0 L406,2045.0 L397,2050.0 Z" fill="#64748b"/>
+<rect x="410" y="1976" width="500" height="138" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="426" y="2002" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="800" text-anchor="start">PurchaseCreatedIntegrationEvent</text>
+<text x="426" y="2022" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">purchaseId, payerId, ticketIssuanceId</text>
+<text x="426" y="2044" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#475569" font-weight="400" text-anchor="start">kuyruk: cinema-ticketing.PurchaseCreatedIntegrationEvent</text>
+<line x1="914" y1="2045.0" x2="928" y2="2045.0" stroke="#64748b" stroke-width="2"/>
+<path d="M927,2040.0 L936,2045.0 L927,2050.0 Z" fill="#64748b"/>
+<rect x="940" y="1976" width="910" height="138" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+<text x="956" y="2000" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#059669" font-weight="800" text-anchor="start">TICKETING</text>
+<text x="1050" y="2000" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#059669" font-weight="800" text-anchor="start">PurchaseCreatedIntegrationEventHandler</text>
+<text x="956" y="2024" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Müşterinin bilet kesimini bulur.</text>
+<text x="956" y="2043" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Kesim iptal edilmemişse TicketIssuance.Confirm() çağırır (tekrar gelirse değişiklik yok)</text>
+<text x="956" y="2062" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">→ TicketIssuanceConfirmedEvent: rezervasyon Completed olur.</text>
+<text x="956" y="2081" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Kesim iptal edilmişse biletleri onaylamaz; PurchaseRejectedIntegrationEvent'i outbox'a yazar.</text>
+<rect x="50" y="2128" width="330" height="119" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="50" y="2128" width="6" height="119" rx="3" fill="#059669"/>
+<text x="68" y="2152" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#059669" font-weight="800" text-anchor="start">TICKETING</text>
+<text x="68" y="2172" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#0f172a" font-weight="700" text-anchor="start">PurchaseCreatedIntegrationEventHandler</text>
+<text x="68" y="2191" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">outbox'a yazar</text>
+<line x1="384" y1="2187.5" x2="398" y2="2187.5" stroke="#64748b" stroke-width="2"/>
+<path d="M397,2182.5 L406,2187.5 L397,2192.5 Z" fill="#64748b"/>
+<rect x="410" y="2128" width="500" height="119" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+<text x="426" y="2154" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13.5" fill="#0f172a" font-weight="800" text-anchor="start">PurchaseRejectedIntegrationEvent</text>
+<text x="426" y="2174" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" fill="#64748b" font-weight="400" text-anchor="start">purchaseId, ticketIssuanceId, reason</text>
+<text x="426" y="2196" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="11" fill="#475569" font-weight="400" text-anchor="start">kuyruk: cinema-ticketing.PurchaseRejectedIntegrationEvent</text>
+<line x1="914" y1="2187.5" x2="928" y2="2187.5" stroke="#64748b" stroke-width="2"/>
+<path d="M927,2182.5 L936,2187.5 L927,2192.5 Z" fill="#64748b"/>
+<rect x="940" y="2128" width="910" height="119" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+<text x="956" y="2152" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="10.5" fill="#d97706" font-weight="800" text-anchor="start">PURCHASES</text>
+<text x="1050" y="2152" font-family="SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace" font-size="13" fill="#d97706" font-weight="800" text-anchor="start">PurchaseRejectedIntegrationEventHandler</text>
+<text x="956" y="2176" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Telafi (compensation). Satın alma zaten Refunded ise hiçbir şey yapmaz.</text>
+<text x="956" y="2195" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">Yoksa ödeme sağlayıcısından parayı iade eder ve Purchase.Refund() çağırır</text>
+<text x="956" y="2214" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="13" fill="#0f172a" font-weight="400" text-anchor="start">→ PurchaseRefundedEvent; satın alma Refunded olur.</text>
+<rect x="50" y="2271" width="1800" height="88" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+<text x="70" y="2301" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Exchange: cinema-ticketing.integration-events (direct) · routing key = event tip adı · her event'in kendi durable kuyruğu vardır.</text>
+<text x="70" y="2323" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Hata: handler 3 denemede başarısız olursa mesaj cinema-ticketing.dead-letter kuyruğuna taşınır. Tüketen handler'lar idempotenttir: aynı mesaj iki kez gelirse ikinci seferde değişiklik yapmaz.</text>
+<text x="70" y="2345" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="12.5" fill="#334155" font-weight="400" text-anchor="start">Zaman kuralları event'le değil TicketingMaintenanceHostedService ile çalışır: süresi dolan rezervasyonu Expire() eder, süresi dolan hold'ları siler, ödenmeyen kesimi Cancel() eder (→ TicketIssuanceCancelledEvent).</text>
+<text x="50" y="2389" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="11.5" fill="#94a3b8" font-weight="400" text-anchor="start">Kaynak: CinemaTicketingSystem.Domain/BoundedContexts, CinemaTicketingSystem.Application/**/EventHandlers, CinemaTicketingSystem.ServiceBus · 2026-12-18</text>
 </svg>

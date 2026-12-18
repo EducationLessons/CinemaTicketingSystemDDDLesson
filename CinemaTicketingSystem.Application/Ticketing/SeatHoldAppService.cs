@@ -12,6 +12,7 @@ using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Services;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Shows;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.ValueObjects;
 using CinemaTicketingSystem.SharedKernel;
+using CinemaTicketingSystem.SharedKernel.Exceptions;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 #endregion
@@ -27,11 +28,17 @@ public class SeatHoldAppService(
 {
     public async Task<AppResult> CreateAsync(CreateSeatHoldRequest request)
     {
+        var httpClient = new HttpClient();
+
+        var result = await httpClient.GetAsync("https://www.google.com");
+        
+        
+        
         CustomerId customerId = appDependencyService.UserContext.UserId;
 
         ScheduledMovieShow? show = await screeningSeatStateReader.FindShowAsync(request.ScheduledMovieShowId);
         if (show is null)
-            return appDependencyService.LocalizeError.Error(ErrorCodes.ScheduleNotFound, HttpStatusCode.NotFound);
+            throw UserFriendlyException.Create(ErrorCodes.ScheduleNotFound, HttpStatusCode.NotFound);
 
         List<SeatPosition> requestedSeats = request.SeatPositions
             .Select(seat => new SeatPosition(seat.Row, seat.Number))

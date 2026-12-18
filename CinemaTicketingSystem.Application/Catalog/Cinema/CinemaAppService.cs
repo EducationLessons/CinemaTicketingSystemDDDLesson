@@ -8,6 +8,7 @@ using CinemaTicketingSystem.Application.Contracts.DependencyInjections;
 using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
 using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.Repositories;
 using CinemaTicketingSystem.SharedKernel;
+using CinemaTicketingSystem.SharedKernel.Exceptions;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
 using System.Net;
 
@@ -23,7 +24,8 @@ public class CinemaAppService(
     {
         bool existCinema = await cinemaRepository.AnyAsync(new CinemaByNameSpec(request.Name));
         if (existCinema)
-            return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaAlreadyExists, [request.Name]);
+            throw UserFriendlyException.Create(ErrorCodes.CinemaAlreadyExists, HttpStatusCode.Conflict)
+                .AddData(request.Name);
 
         AddressDto addressDto = request.Address;
 
@@ -117,7 +119,7 @@ public class CinemaAppService(
     {
         Domain.BoundedContexts.Catalog.Cinema? cinema = await cinemaRepository.GetByIdAsync(cinemaId);
         if (cinema is null)
-            return appDependencyService.LocalizeError.Error<CinemaDto>(ErrorCodes.CinemaNotFound);
+            throw UserFriendlyException.Create(ErrorCodes.CinemaNotFound, HttpStatusCode.NotFound);
 
         var cinemaDto = new CinemaDto(cinema.Id, cinema.Name,
             new AddressDto(cinema.Address.Country, cinema.Address.City, cinema.Address.District,
