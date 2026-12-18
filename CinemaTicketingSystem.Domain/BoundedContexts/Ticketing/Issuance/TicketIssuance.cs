@@ -2,6 +2,7 @@
 
 using Ardalis.GuardClauses;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.DomainEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.IntegrationEvents;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.ValueObjects;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
@@ -41,8 +42,22 @@ public class TicketIssuance : AggregateRoot<Guid>
         ScreeningDate = screeningDate;
         Status = TicketIssuanceStatus.Created;
         PaymentDueUtc = DomainClock.UtcNow.AddMinutes(PaymentWindowMinutes);
+    }
 
-        AddDomainEvent(new TicketIssuanceCreatedEvent(Id, scheduleId, customerId, screeningDate));
+    /// <summary>
+    ///     Issues tickets for the given seats and tells Purchases what is waiting to be paid. The amount is known only
+    ///     once every ticket is added, so the event is raised here and not in the constructor.
+    /// </summary>
+    public static TicketIssuance Issue(Guid scheduleId, CustomerId customerId, DateOnly screeningDate,
+        IEnumerable<SeatPosition> seats, Price ticketPrice, Guid? reservationId = null)
+    {
+        TicketIssuance issuance = new(scheduleId, customerId, screeningDate, reservationId);
+        foreach (SeatPosition seat in seats) issuance.AddTicket(seat, ticketPrice);
+
+        issuance.AddIntegrationEvent(new TicketIssuanceCreatedIntegrationEvent(issuance.Id, customerId,
+            issuance.TotalPrice.Amount, issuance.TotalPrice.Currency, issuance.PaymentDueUtc!.Value));
+
+        return issuance;
     }
 
 
@@ -105,6 +120,22 @@ public class TicketIssuance : AggregateRoot<Guid>
             TicketList.Select(t => t.SeatPosition).ToList(), ReservationId));
     }
 
+    /// <summary>
+    ///     Purchases reports that these tickets were paid. A payment that arrives after the issuance was cancelled
+    ///     cannot confirm it (its seats may be somebody else's by now), so Purchases is told to give the money back.
+    /// </summary>
+    public void ConfirmPayment(Guid purchaseId)
+    {
+        if (Status == TicketIssuanceStatus.Cancelled)
+        {
+            AddIntegrationEvent(new PurchaseRejectedIntegrationEvent(purchaseId, Id,
+                ErrorCodes.TicketIssuanceCancelled));
+            return;
+        }
+
+        Confirm();
+    }
+
     /// <summary>Frees the seats of an unpaid issuance. Idempotent; a paid issuance cannot be cancelled.</summary>
     public void Cancel()
     {
@@ -114,7 +145,8 @@ public class TicketIssuance : AggregateRoot<Guid>
             throw new BusinessException(ErrorCodes.TicketIssuanceAlreadyPaid);
 
         Status = TicketIssuanceStatus.Cancelled;
-        AddDomainEvent(new TicketIssuanceCancelledEvent(Id, CustomerId));
+        // Purchases stops accepting a payment for it.
+        AddIntegrationEvent(new TicketIssuanceCancelledIntegrationEvent(Id));
     }
 
     public void AddTicket(SeatPosition seatPosition, Price price)

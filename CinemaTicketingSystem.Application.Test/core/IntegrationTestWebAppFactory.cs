@@ -107,7 +107,8 @@ namespace CinemaTicketingSystem.Application.Test.core
             await dbContext.Movies.AddAsync(newMovie);
 
 
-            Schedule newSchedule = new Schedule(newMovie.Id, newCinemaHall.Id,
+            CinemaHallSnapshot hallSnapshot = new(newCinemaHall.Id, newCinemaHall.Capacity, ScreeningTechnology.Standard);
+            Schedule newSchedule = new Schedule(newMovie.Id, hallSnapshot,
                 ShowTime.Create(new TimeOnly(19, 0), new TimeOnly(21, 30)), new Price(100, "TRY"));
 
 

@@ -4,7 +4,7 @@ using CinemaTicketingSystem.SharedKernel;
 
 #endregion
 
-namespace CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
+namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.IntegrationEvents;
 
 /// <summary>Ticketing -> Purchases: tickets were issued and wait to be paid until <paramref name="PaymentDueUtc" />.</summary>
 public record TicketIssuanceCreatedIntegrationEvent(

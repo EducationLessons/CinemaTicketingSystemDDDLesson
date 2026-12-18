@@ -2,6 +2,7 @@
 
 using Ardalis.GuardClauses;
 using CinemaTicketingSystem.Domain.BoundedContexts.Purchases.DomainEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Purchases.IntegrationEvents;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
@@ -33,8 +34,8 @@ public class Purchase : AggregateRoot<Guid>
         Created = DomainClock.UtcNow;
         Status = PurchaseStatus.Completed;
 
-        AddDomainEvent(new PurchaseCreatedEvent(Id, payerId.Value, ticketIssuanceId, totalPrice.Amount,
-            totalPrice.Currency));
+        // Ticketing confirms the paid tickets.
+        AddIntegrationEvent(new PurchaseCreatedIntegrationEvent(Id, payerId.Value, ticketIssuanceId));
     }
 
     public PayerId PayerId { get; private set; } = null!;

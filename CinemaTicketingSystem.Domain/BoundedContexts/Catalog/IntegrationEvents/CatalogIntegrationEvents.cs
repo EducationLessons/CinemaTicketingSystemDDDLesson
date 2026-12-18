@@ -4,7 +4,7 @@ using CinemaTicketingSystem.SharedKernel;
 
 #endregion
 
-namespace CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
+namespace CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
 
 // Published contracts between bounded contexts. Primitive values only, so a change in the domain model
 // of the publisher cannot silently break a consumer.

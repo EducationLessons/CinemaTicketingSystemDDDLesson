@@ -75,7 +75,7 @@ public class ScheduleAppService(
                     ? HttpStatusCode.Conflict
                     : HttpStatusCode.BadRequest);
 
-        Schedule schedule = new(request.MovieId, hallId, showTime,
+        Schedule schedule = new(request.MovieId, hall, showTime,
             new Price(request.Price.Amount, request.Price.Currency), screeningPeriod);
 
         await scheduleRepository.AddAsync(schedule);

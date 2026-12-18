@@ -2,7 +2,7 @@
 
 using CinemaTicketingSystem.SharedKernel;
 using Ardalis.GuardClauses;
-using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.DomainEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.IntegrationEvents;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
@@ -16,21 +16,23 @@ public class Schedule : AggregateRoot<Guid>
     {
     }
 
-    public Schedule(Guid movieId, Guid hallId, ShowTime showTime, Price price,
+    public Schedule(Guid movieId, CinemaHallSnapshot hall, ShowTime showTime, Price price,
         ScreeningPeriod? screeningPeriod = null)
     {
         ScreeningPeriod = screeningPeriod ?? ScreeningPeriod.StartingToday();
         Guard.Against.Default(movieId, nameof(movieId));
-        Guard.Against.Default(hallId, nameof(hallId));
+        Guard.Against.Null(hall, nameof(hall));
         ShowTime = Guard.Against.Null(showTime, nameof(showTime));
 
         TicketPrice = Guard.Against.Null(price, nameof(price)).Copy();
         MovieId = movieId;
-        HallId = hallId;
+        HallId = hall.Id;
         Id = Guid.CreateVersion7();
 
-        AddDomainEvent(new MovieScheduledEvent(Id, movieId, hallId, showTime.StartTime, showTime.EndTime, price.Amount,
-            price.Currency, ScreeningPeriod.FirstScreeningDate, ScreeningPeriod.LastScreeningDate));
+        // Ticketing starts selling the seats of this show.
+        AddIntegrationEvent(new MovieScheduledIntegrationEvent(Id, movieId, hall.Id, showTime.StartTime,
+            showTime.EndTime, price.Amount, price.Currency, hall.Seats.Codes.ToArray(),
+            ScreeningPeriod.FirstScreeningDate, ScreeningPeriod.LastScreeningDate));
     }
 
     public Guid MovieId { get; private set; }

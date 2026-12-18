@@ -1,7 +1,7 @@
 ﻿#region
 
 using Ardalis.GuardClauses;
-using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.DomainEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 using CinemaTicketingSystem.SharedKernel.Exceptions;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
@@ -52,8 +52,9 @@ public class Cinema : AggregateRoot<Guid>
 
         cinemaHalls.Add(hall);
 
-        AddDomainEvent(new CinemaHallCreatedEvent(hall.Id, hall.SupportedTechnologies, hall.Capacity,
-            SeatLayout.From(hall.Seats.Select(seat => seat.SeatPosition))));
+        // Scheduling keeps a snapshot of every hall.
+        AddIntegrationEvent(new CinemaHallCreatedIntegrationEvent(hall.Id, (int)hall.SupportedTechnologies,
+            hall.Capacity, SeatLayout.From(hall.Seats.Select(seat => seat.SeatPosition)).Codes.ToArray()));
     }
 
     /// <summary>Hall names are unique within a cinema, whatever their letter case.</summary>

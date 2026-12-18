@@ -194,7 +194,7 @@ public class CinemaTests
     }
 
     [Fact]
-    public void AddHall_ShouldRaiseDomainEvent()
+    public void AddHall_ShouldRaiseIntegrationEvent()
     {
         // Arrange
         var cinema = CreateValidCinema();
@@ -204,8 +204,8 @@ public class CinemaTests
         cinema.AddHall(hall);
 
         // Assert
-        Assert.NotEmpty(cinema.DomainEvents);
-        Assert.Contains(cinema.DomainEvents, e => e.GetType().Name == "CinemaHallCreatedEvent");
+        Assert.NotEmpty(cinema.IntegrationEvents);
+        Assert.Contains(cinema.IntegrationEvents, e => e.GetType().Name == "CinemaHallCreatedIntegrationEvent");
     }
 
     #endregion

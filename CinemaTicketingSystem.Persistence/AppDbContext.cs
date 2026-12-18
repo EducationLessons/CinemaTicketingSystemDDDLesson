@@ -52,10 +52,14 @@ public class AppDbContext(
     public DbSet<PaymentRequest> PaymentRequests { get; set; }
     public DbSet<OutboxMessage> OutboxMessages { get; set; }
 
+
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
 
-        optionsBuilder.AddInterceptors(new DomainEventsInterceptor(domainEventMediator));
+        // Order matters: domain event handlers may change aggregates that raise integration events.
+        optionsBuilder.AddInterceptors(new DomainEventsInterceptor(domainEventMediator),
+            new IntegrationEventsToOutboxInterceptor());
         base.OnConfiguring(optionsBuilder);
     }
 

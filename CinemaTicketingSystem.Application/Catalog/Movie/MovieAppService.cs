@@ -27,13 +27,11 @@ public class MovieAppService(IMovieRepository movieRepository, AppDependencyServ
 
         Domain.BoundedContexts.Catalog.Movie newMovie = new Domain.BoundedContexts.Catalog.Movie(request.Title,
             new Duration(request.Duration.TotalMinutes),
-            request.PosterImageUrl);
+            request.PosterImageUrl, ScreeningTechnology.Standard, request.EarliestShowingDate);
 
 
         if (request.OriginalTitle is not null) newMovie.SetOriginalTitle(request.OriginalTitle);
         if (request.Description is not null) newMovie.SetDescription(request.Description);
-        if (request.EarliestShowingDate.HasValue)
-            newMovie.SetEarliestShowingDate(request.EarliestShowingDate.Value);
 
         await movieRepository.AddAsync(newMovie);
         await appDependencyService.UnitOfWork.SaveChangesAsync();

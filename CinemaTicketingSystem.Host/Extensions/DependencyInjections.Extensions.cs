@@ -7,7 +7,10 @@ using CinemaTicketingSystem.Application.Purchase.IntegrationEventHandlers;
 using CinemaTicketingSystem.Application.Schedules.IntegrationEventHandlers;
 using CinemaTicketingSystem.WebApi.Host.Payments;
 using CinemaTicketingSystem.Application.Ticketing.EventHandlers;
-using CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Purchases.IntegrationEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.IntegrationEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.IntegrationEvents;
 using CinemaTicketingSystem.Domain.Repositories;
 using CinemaTicketingSystem.Infrastructure.Caching;
 using CinemaTicketingSystem.Infrastructure.Messaging;
@@ -123,7 +126,6 @@ public static class ServiceCollectionExtensions
 
         services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
         services.AddScoped<IUnitOfWork, UnitOfWork>();
-        services.AddScoped<IIntegrationEventOutbox, IntegrationEventOutbox>();
         services.AddScoped<IOutboxStore, OutboxStore>();
 
         services.RegisterRepositories();

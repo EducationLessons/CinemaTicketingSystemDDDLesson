@@ -20,6 +20,20 @@ public abstract class AggregateRootBase : EntityBase
     {
         _domainEvents.Add(eventData);
     }
+
+    private readonly List<IIntegrationEvent> _integrationEvents = [];
+
+    public IReadOnlyCollection<IIntegrationEvent> IntegrationEvents => _integrationEvents.AsReadOnly();
+
+    public void ClearIntegrationEvents()
+    {
+        _integrationEvents.Clear();
+    }
+
+    public void AddIntegrationEvent(IIntegrationEvent eventData)
+    {
+        _integrationEvents.Add(eventData);
+    }
 }
 
 public abstract class AggregateRoot<T> : AggregateRootBase, IAggregateRoot where T : notnull

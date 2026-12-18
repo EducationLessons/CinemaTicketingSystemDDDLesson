@@ -62,8 +62,8 @@ public class TicketIssuanceAppService(
             return appDependencyService.LocalizeError.Error<CreateTicketIssuanceResponse>(seatsAreFree.Error!,
                 seatsAreFree.ErrorData, HttpStatusCode.Conflict);
 
-        TicketIssuance ticketIssuance = new(request.ScheduledMovieShowId, customerId, request.ScreeningDate);
-        foreach (SeatPosition seat in seats) ticketIssuance.AddTicket(seat, show.TicketPrice);
+        TicketIssuance ticketIssuance = TicketIssuance.Issue(request.ScheduledMovieShowId, customerId,
+            request.ScreeningDate, seats, show.TicketPrice);
 
         CancelOverdueIssuancesOn(seats, state.Issuances);
         await ticketIssuanceRepository.AddAsync(ticketIssuance);
@@ -108,9 +108,8 @@ public class TicketIssuanceAppService(
             return appDependencyService.LocalizeError.Error<CreateTicketIssuanceResponse>(seatsAreFree.Error!,
                 seatsAreFree.ErrorData, HttpStatusCode.Conflict);
 
-        TicketIssuance ticketIssuance = new(reservation.ScheduledMovieShowId, reservation.CustomerId,
-            reservation.ScreeningDate, reservation.Id);
-        foreach (SeatPosition seat in seats) ticketIssuance.AddTicket(seat, show.TicketPrice);
+        TicketIssuance ticketIssuance = TicketIssuance.Issue(reservation.ScheduledMovieShowId,
+            reservation.CustomerId, reservation.ScreeningDate, seats, show.TicketPrice, reservation.Id);
 
         CancelOverdueIssuancesOn(seats, state.Issuances);
         await ticketIssuanceRepository.AddAsync(ticketIssuance);

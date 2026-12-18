@@ -4,7 +4,7 @@ using CinemaTicketingSystem.SharedKernel;
 
 #endregion
 
-namespace CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
+namespace CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.IntegrationEvents;
 
 /// <summary>
 ///     Scheduling -> Ticketing: a movie was put on a hall's programme. Carries everything Ticketing needs to sell

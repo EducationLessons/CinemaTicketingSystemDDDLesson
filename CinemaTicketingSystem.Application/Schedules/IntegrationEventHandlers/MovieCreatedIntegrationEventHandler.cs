@@ -1,7 +1,7 @@
 #region
 
 using CinemaTicketingSystem.Application.Contracts.Contracts;
-using CinemaTicketingSystem.Application.Contracts.IntegrationEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
 using CinemaTicketingSystem.Domain.Repositories;
 using CinemaTicketingSystem.SharedKernel;

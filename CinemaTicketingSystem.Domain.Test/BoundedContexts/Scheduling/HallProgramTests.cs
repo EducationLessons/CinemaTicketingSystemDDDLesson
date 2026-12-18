@@ -24,7 +24,8 @@ public class HallProgramTests
 
     private static Schedule Scheduled(ShowTime showTime, ScreeningPeriod period)
     {
-        return new Schedule(Guid.NewGuid(), HallId, showTime, new Price(100, "TRY"), period);
+        return new Schedule(Guid.NewGuid(), new CinemaHallSnapshot(HallId, 100, ScreeningTechnology.Standard),
+            showTime, new Price(100, "TRY"), period);
     }
 
     [Fact]

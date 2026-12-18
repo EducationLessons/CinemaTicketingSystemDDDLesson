@@ -11,8 +11,9 @@ namespace CinemaTicketingSystem.Infrastructure.Persistence.Interceptors;
 
 /// <summary>
 ///     Dispatches the domain events of the tracked aggregates right before the changes are written. Handlers run
-///     in the same DbContext, so whatever they change (other aggregates, outbox rows for integration events) is
-///     committed in the same transaction as the aggregate that raised the event.
+///     in the same DbContext, so whatever they change (other aggregates) is committed in the same transaction as
+///     the aggregate that raised the event. Integration events are not handled here; see
+///     <see cref="IntegrationEventsToOutboxInterceptor" />.
 /// </summary>
 internal class DomainEventsInterceptor(IDomainEventMediator? domainEventMediator) : SaveChangesInterceptor
 {

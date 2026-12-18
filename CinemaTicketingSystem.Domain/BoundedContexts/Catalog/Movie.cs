@@ -2,6 +2,7 @@
 
 using Ardalis.GuardClauses;
 using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.DomainEvents;
+using CinemaTicketingSystem.Domain.BoundedContexts.Catalog.IntegrationEvents;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
@@ -17,7 +18,8 @@ public class Movie : AggregateRoot<Guid>
     {
     }
 
-    public Movie(string title, Duration duration, string posterImageUrl, ScreeningTechnology supportedTechnology)
+    public Movie(string title, Duration duration, string posterImageUrl, ScreeningTechnology supportedTechnology,
+        DateTime? earliestShowingDate = null)
     {
         Id = Guid.CreateVersion7();
         SetTitle(title);
@@ -27,7 +29,11 @@ public class Movie : AggregateRoot<Guid>
 
         SupportedTechnology = supportedTechnology;
 
-        AddDomainEvent(new MovieCreatedEvent(Id, duration, supportedTechnology));
+        if (earliestShowingDate.HasValue) SetEarliestShowingDate(earliestShowingDate.Value);
+
+        // Scheduling keeps a snapshot of every movie.
+        AddIntegrationEvent(new MovieCreatedIntegrationEvent(Id, duration.Minutes, (int)supportedTechnology,
+            EarliestShowingDate is { } date ? DateOnly.FromDateTime(date) : null));
     }
 
     public Movie()
