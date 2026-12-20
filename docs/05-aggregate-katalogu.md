@@ -127,7 +127,7 @@ stateDiagram-v2
 | Süresi dolan hold onaylanamaz | `ConfirmHold` → `SeatHoldExpired` |
 | Yalnızca onaylı ve süresi dolmamış hold rezervasyona ya da bilete dönüşür | `CanBeConvertedToReservationOrPurchase` |
 
-Event'ler: `SeatHoldStarted`, `SeatHoldConfirmed`.
+Event'ler: `SeatHoldStartedEvent`, `SeatHoldConfirmedEvent`.
 
 Bir hold silinerek biter; kalıcı bir "bitti" durumu yoktur. Süresi dolanları arka plan işi siler.
 
@@ -145,8 +145,8 @@ stateDiagram-v2
     Created --> Confirmed: Confirm()
     Confirmed --> Completed: biletleri ödendi
     Confirmed --> Expired: seanstan 4 saat önce
-    Confirmed --> Canceled: Cancel()
-    Created --> Canceled: Cancel()
+    Confirmed --> Cancelled: Cancel()
+    Created --> Cancelled: Cancel()
 ```
 
 | Değişmez | Nerede |
@@ -162,7 +162,7 @@ Aggregate dışındaki kural: rezervasyon seanstan en az 6 saat önce yapılır 
 `ReservationRules.BookingCutoffHours`).
 
 Event'ler: `ReservationCreatedEvent`, `SeatReservedEvent`, `SeatReservationReleasedEvent`,
-`ReservationConfirmedEvent`, `ReservationCompletedEvent`, `ReservationCanceledEvent`, `ReservationExpiredEvent`.
+`ReservationConfirmedEvent`, `ReservationCompletedEvent`, `ReservationCancelledEvent`, `ReservationExpiredEvent`.
 
 ### TicketIssuance
 
@@ -280,7 +280,7 @@ Bunlar hiçbir aggregate'in içinde değildir; domain servisinde durur.
 | Ticketing | `ScheduledMovieShow` | — | — | 0 |
 | Ticketing | `ShowMovie` | — | — | 0 |
 | Ticketing | `SeatHold` | — | Pending → Confirmed | 2 |
-| Ticketing | `Reservation` | `ReservationSeat` | Created → Confirmed → Completed / Expired / Canceled | 7 |
+| Ticketing | `Reservation` | `ReservationSeat` | Created → Confirmed → Completed / Expired / Cancelled | 7 |
 | Ticketing | `TicketIssuance` | `Ticket` | Created → Confirmed / Cancelled | 6 |
 | Purchases | `PaymentRequest` | — | Open → Paid / Cancelled | 0 |
 | Purchases | `Purchase` | — | Completed → Refunded | 2 |

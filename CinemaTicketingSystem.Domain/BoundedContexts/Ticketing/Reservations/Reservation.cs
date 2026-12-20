@@ -108,14 +108,14 @@ public class Reservation : AggregateRoot<Guid>
 
     public void Cancel()
     {
-        if (Status == ReservationStatus.Canceled)
+        if (Status == ReservationStatus.Cancelled)
             return;
 
         if (Status == ReservationStatus.Expired)
             throw new BusinessException(ErrorCodes.CannotCancelExpiredReservation);
 
-        Status = ReservationStatus.Canceled;
-        AddDomainEvent(new ReservationCanceledEvent(Id, CustomerId, ScheduledMovieShowId));
+        Status = ReservationStatus.Cancelled;
+        AddDomainEvent(new ReservationCancelledEvent(Id, CustomerId, ScheduledMovieShowId));
     }
 
     public void Expire()

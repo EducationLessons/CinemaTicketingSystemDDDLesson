@@ -7,7 +7,7 @@ using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Holds.DomainEvents;
 
-public record SeatHoldConfirmed(
+public record SeatHoldConfirmedEvent(
     Guid ScheduledMovieShowId,
     Guid CustomerId,
     DateOnly ScreeningDate,

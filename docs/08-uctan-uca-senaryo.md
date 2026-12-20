@@ -112,7 +112,7 @@ yazılır: seans günü 19:00 − 4 saat = 15:00.
 
 ```
 [DomainEvent] TicketIssuanceConfirmedEvent raised, 1 handler(s): {..., "ReservationId":"..."}
-[DomainEvent] TicketIssuanceConfirmedEvent handled by TicketIssuanceConfirmedEventDomainEventHandler
+[DomainEvent] TicketIssuanceConfirmedEvent handled by TicketIssuanceConfirmedEventHandler
 [DomainEvent] ReservationCompletedEvent raised, 0 handler(s): {...}
 ```
 

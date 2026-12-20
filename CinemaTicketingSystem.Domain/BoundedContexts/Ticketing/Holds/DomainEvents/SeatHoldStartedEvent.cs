@@ -7,7 +7,7 @@ using CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Holds.DomainEvents;
 
-internal record SeatHoldStarted(
+public record SeatHoldStartedEvent(
     Guid ScheduledMovieShowId,
     Guid CustomerId,
     DateOnly ScreeningDate,

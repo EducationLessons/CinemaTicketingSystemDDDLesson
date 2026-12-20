@@ -34,7 +34,7 @@ public class SeatHold : AggregateRoot<Guid>
         ScreeningDate = screeningDate;
         ExpiresAt = DomainClock.UtcNow.AddMinutes(PendingHoldMinutes);
 
-        AddDomainEvent(new SeatHoldStarted(ScheduledMovieShowId, CustomerId, screeningDate, SeatPosition));
+        AddDomainEvent(new SeatHoldStartedEvent(ScheduledMovieShowId, CustomerId, screeningDate, SeatPosition));
     }
 
     public Guid ScheduledMovieShowId { get; }
@@ -54,7 +54,7 @@ public class SeatHold : AggregateRoot<Guid>
 
         Status = HoldStatus.Confirmed;
         ExpiresAt = DomainClock.UtcNow.AddMinutes(ConfirmedHoldMinutes);
-        AddDomainEvent(new SeatHoldConfirmed(ScheduledMovieShowId, CustomerId, ScreeningDate, SeatPosition));
+        AddDomainEvent(new SeatHoldConfirmedEvent(ScheduledMovieShowId, CustomerId, ScreeningDate, SeatPosition));
     }
 
     public void ExtendHold(TimeSpan additionalTime)

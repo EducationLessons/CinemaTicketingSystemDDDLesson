@@ -197,7 +197,7 @@ public class ReservationTests
     }
 
     [Fact]
-    public void Cancel_ShouldSetStatusToCanceled_WhenReservationIsNotExpired()
+    public void Cancel_ShouldSetStatusToCancelled_WhenReservationIsNotExpired()
     {
         // Arrange
         Reservation reservation = new(_validScheduleId, _validCustomerId, _validScreeningDate);
@@ -209,11 +209,11 @@ public class ReservationTests
         reservation.Cancel();
 
         // Assert
-        Assert.Equal(ReservationStatus.Canceled, reservation.Status);
+        Assert.Equal(ReservationStatus.Cancelled, reservation.Status);
     }
 
     [Fact]
-    public void Cancel_ShouldDoNothing_WhenReservationIsAlreadyCanceled()
+    public void Cancel_ShouldDoNothing_WhenReservationIsAlreadyCancelled()
     {
         // Arrange
         Reservation reservation = new(_validScheduleId, _validCustomerId, _validScreeningDate);
@@ -226,7 +226,7 @@ public class ReservationTests
         reservation.Cancel(); // Cancel second time
 
         // Assert
-        Assert.Equal(ReservationStatus.Canceled, reservation.Status);
+        Assert.Equal(ReservationStatus.Cancelled, reservation.Status);
     }
 
     [Fact]

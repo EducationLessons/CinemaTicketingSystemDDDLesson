@@ -12,7 +12,7 @@ namespace CinemaTicketingSystem.Application.Ticketing.EventHandlers;
 ///     When the tickets of a reservation are paid, the reservation has done its job: it is completed in the same
 ///     transaction as the confirmation. (Seat holds were already released when the tickets were issued.)
 /// </summary>
-public class TicketIssuanceConfirmedEventDomainEventHandler(IReservationRepository reservationRepository)
+public class TicketIssuanceConfirmedEventHandler(IReservationRepository reservationRepository)
     : IDomainEventHandler<TicketIssuanceConfirmedEvent>
 {
     public async Task HandleAsync(TicketIssuanceConfirmedEvent message, CancellationToken cancellationToken = default)

@@ -92,14 +92,14 @@ kez aldığında ikinciyi etkisiz geçer.
 
 | Event | Aggregate ve metot | Tetikleyen |
 |---|---|---|
-| `SeatHoldStarted` | `new SeatHold(...)` | Koltuk tutma |
-| `SeatHoldConfirmed` | `SeatHold.ConfirmHold()` | Hold onayı |
+| `SeatHoldStartedEvent` | `new SeatHold(...)` | Koltuk tutma |
+| `SeatHoldConfirmedEvent` | `SeatHold.ConfirmHold()` | Hold onayı |
 | `ReservationCreatedEvent` | `new Reservation(...)` | Rezervasyon oluşturma |
 | `SeatReservedEvent` | `Reservation.AddSeat()` | Rezervasyon oluşturma (koltuk başına bir kez) |
 | `ReservationCompletedEvent` | `Reservation.Complete()` | Rezervasyonun biletleri ödendiğinde |
 | `ReservationExpiredEvent` | `Reservation.Expire()` | `TicketingMaintenanceHostedService`, süresi dolan rezervasyon için |
 | `PurchaseRefundedEvent` | `Purchase.Refund()` | `PurchaseRejectedIntegrationEvent` tüketildiğinde |
-| `ReservationCanceledEvent` | `Reservation.Cancel()` | Çağıran yok |
+| `ReservationCancelledEvent` | `Reservation.Cancel()` | Çağıran yok |
 | `SeatReservationReleasedEvent` | `Reservation.RemoveSeat()` | Çağıran yok |
 | `TicketReleasedEvent` | `TicketIssuance.RemoveTicket()` | Çağıran yok |
 | `TicketUsedEvent` | `TicketIssuance.MarkTicketsAsUsed()` | Çağıran yok |
@@ -142,7 +142,7 @@ Bilet kesme (`POST /ticketing/issuance`):
 [IntegrationEvent] PurchaseCreatedIntegrationEvent received from RabbitMQ (<id>)
 [IntegrationEvent] PurchaseCreatedIntegrationEvent confirmed by RabbitMQ, outbox row closed (<id>)
 [DomainEvent] TicketIssuanceConfirmedEvent raised, 1 handler(s): {...}
-[DomainEvent] TicketIssuanceConfirmedEvent handled by TicketIssuanceConfirmedEventDomainEventHandler
+[DomainEvent] TicketIssuanceConfirmedEvent handled by TicketIssuanceConfirmedEventHandler
 [DomainEvent] ReservationCompletedEvent raised, 0 handler(s): {...}
 [IntegrationEvent] PurchaseCreatedIntegrationEvent handled by PurchaseCreatedIntegrationEventHandler (<id>)
 ```
