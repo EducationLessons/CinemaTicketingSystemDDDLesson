@@ -21,4 +21,16 @@ public class MovieTests
         Assert.Equal((int)ScreeningTechnology.IMAX, published.SupportedTechnology);
         Assert.Null(published.EarliestScreeningDate);
     }
+
+    [Fact]
+    public void RepublishCreated_PublishesTheSameContractAgain()
+    {
+        Movie movie = new("Inception", new Duration(148), "https://example.com/p.png", ScreeningTechnology.IMAX);
+        MovieCreatedIntegrationEvent first = Assert.IsType<MovieCreatedIntegrationEvent>(Assert.Single(movie.IntegrationEvents));
+        movie.ClearIntegrationEvents();
+
+        movie.RepublishCreated();
+
+        Assert.Equal(first, Assert.IsType<MovieCreatedIntegrationEvent>(Assert.Single(movie.IntegrationEvents)));
+    }
 }

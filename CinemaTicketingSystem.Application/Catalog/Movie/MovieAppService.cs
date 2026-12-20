@@ -38,6 +38,17 @@ public class MovieAppService(IMovieRepository movieRepository, AppDependencyServ
         return AppResult<CreateMovieResponse>.SuccessAsCreated(new CreateMovieResponse(newMovie.Id), "");
     }
 
+    public async Task<AppResult<RepublishMoviesResponse>> RepublishCreatedEventsAsync()
+    {
+        List<Domain.BoundedContexts.Catalog.Movie> movies = [.. await movieRepository.GetAllAsync()];
+        foreach (Domain.BoundedContexts.Catalog.Movie movie in movies) movie.RepublishCreated();
+
+        // Nothing about the movies changes; saving only writes the events to the outbox.
+        await appDependencyService.UnitOfWork.SaveChangesAsync();
+
+        return AppResult<RepublishMoviesResponse>.SuccessAsOk(new RepublishMoviesResponse(movies.Count));
+    }
+
     public async Task<AppResult<GetAllMovieResponse>> GetAllAsync()
     {
         IEnumerable<Domain.BoundedContexts.Catalog.Movie> movies = await movieRepository.GetAllAsync();

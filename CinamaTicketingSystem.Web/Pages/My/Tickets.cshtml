@@ -42,7 +42,8 @@
             <div class="list-side">
                 <span class="status @css" data-testid="issuance-status" data-status="@issuance.Status">@text</span>
                 <strong>@issuance.TotalPrice</strong>
-                @if (issuance.Status == IssuanceStatus.AwaitingPayment)
+                @* Right after paying, the tickets wait only for Ticketing's confirmation: no second payment. *@
+                @if (issuance.Status == IssuanceStatus.AwaitingPayment && issuance.TicketIssuanceId != Model.Paid)
                 {
                     <a class="btn btn-accent btn-sm" asp-page="/Checkout" asp-route-id="@issuance.TicketIssuanceId" data-testid="go-pay">Ödemeye git</a>
                 }

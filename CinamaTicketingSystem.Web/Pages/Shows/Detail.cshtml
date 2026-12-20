@@ -15,7 +15,7 @@
 
 <section class="page-head show-head">
     <div>
-        <h1 data-testid="show-title">@(Model.Map.MovieTitle ?? "Film bilgisi yükleniyor")</h1>
+        <h1 data-testid="show-title">@(Model.Map.MovieTitle ?? "Film adı henüz alınmadı")</h1>
         <p class="lede">
             @Model.Map.ScreeningDate.ToString("d MMMM yyyy, dddd") · @Model.Map.StartTime.ToString("HH:mm")–@Model.Map.EndTime.ToString("HH:mm")
             · Bilet @Model.Map.TicketPrice

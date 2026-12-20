@@ -32,7 +32,21 @@ public class Movie : AggregateRoot<Guid>
         if (earliestShowingDate.HasValue) SetEarliestShowingDate(earliestShowingDate.Value);
 
         // Published for every subscriber: Scheduling and Ticketing each keep their own copy of the movie.
-        AddIntegrationEvent(new MovieCreatedIntegrationEvent(Id, Title, duration.Minutes, (int)supportedTechnology,
+        PublishCreated();
+    }
+
+    /// <summary>
+    ///     Publishes the movie's public contract once more. A subscriber that joined after the movie was created
+    ///     never received it; every subscriber ignores a movie it already has, so the others are not affected.
+    /// </summary>
+    public void RepublishCreated()
+    {
+        PublishCreated();
+    }
+
+    private void PublishCreated()
+    {
+        AddIntegrationEvent(new MovieCreatedIntegrationEvent(Id, Title, Duration.Minutes, (int)SupportedTechnology,
             EarliestShowingDate is { } date ? DateOnly.FromDateTime(date) : null));
     }
 

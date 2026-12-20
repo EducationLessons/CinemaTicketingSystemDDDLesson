@@ -30,7 +30,7 @@ else
                     <span class="time">@show.StartTime.ToString("HH:mm")</span>
                     <span class="until">– @show.EndTime.ToString("HH:mm")</span>
                 </div>
-                <h2 class="show-title">@(show.MovieTitle ?? "Film bilgisi yükleniyor")</h2>
+                <h2 class="show-title">@(show.MovieTitle ?? "Film adı henüz alınmadı")</h2>
                 <dl class="show-facts">
                     <div><dt>Gösterim</dt><dd>@show.FirstBookableDate.ToString("d MMM") – @show.LastScreeningDate.ToString("d MMM yyyy")</dd></div>
                     <div><dt>Bilet</dt><dd>@show.TicketPrice</dd></div>

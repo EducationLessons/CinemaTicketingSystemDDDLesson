@@ -12,6 +12,8 @@ using Microsoft.AspNetCore.Http;
 
 #endregion
 
+using CinemaTicketingSystem.Presentation.API.Catalog.Movie.Republish;
+
 namespace CinemaTicketingSystem.Presentation.API.Catalog;
 
 public static class CatalogEndpointExt
@@ -24,6 +26,7 @@ public static class CatalogEndpointExt
             .CreateCinemaGroupItemEndpoint()
             .GetAllCinemaGroupItemEndpoint()
             .GetAllMovieGroupItemEndpoint()
+            .RepublishMoviesGroupItemEndpoint()
             .GetAllCinemaHallGroupItemEndpoint()
             .AddCinemaHallGroupItemEndpoint();
     }

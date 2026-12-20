@@ -77,6 +77,16 @@ Exchange `cinema-ticketing.integration-events` (direct), routing key event tipin
 RabbitMQ kapalıysa satır outbox'ta bekler; mesaj en az bir kez teslim edilir, bu yüzden tüketiciler aynı mesajı iki
 kez aldığında ikinciyi etkisiz geçer.
 
+### Sonradan abone olan bir context
+
+Bir context bir event'e, o event'ler zaten yayınlandıktan sonra abone olursa geçmişteki mesajları almaz. Projede
+bu oldu: Ticketing `MovieCreatedIntegrationEvent`'e abone olmadan önce eklenen filmlerin `ShowMovie` kopyası
+yoktu ve web arayüzü film adını gösteremedi.
+
+Çözüm, yayıncının sözleşmeyi yeniden yayınlamasıdır: `POST /catalogs/movies/republish` her film için
+`Movie.RepublishCreated()` çağırır ve event'ler outbox'a yazılır. Aboneler idempotent olduğu için (kopyası olanı
+atlar) Scheduling etkilenmez, yalnızca eksik olan Ticketing kopyalarını oluşturur.
+
 ## Domain event'ler
 
 15 tane var. İkisinin handler'ı var; kalan 13'ü yalnızca loglanır. Hepsi tek context'in içinde kalır.

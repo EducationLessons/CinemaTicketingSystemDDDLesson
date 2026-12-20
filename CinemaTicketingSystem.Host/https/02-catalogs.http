@@ -105,3 +105,11 @@ Accept: application/json
     const movie = response.body.movies.find(item => item.id === client.global.get("movieId"));
     client.test("Created movie is listed", () => client.assert(response.status === 200 && !!movie, "Movie not found in the list"));
 %}
+
+### 7. Publish MovieCreatedIntegrationEvent again for every movie (for a subscriber that joined late, e.g. Ticketing's ShowMovie)
+POST {{HostAddress}}/api/v1/catalogs/movies/republish
+Accept: application/json
+
+> {%
+    client.test("Movies are republished", () => client.assert(response.status === 200, "Expected 200, got " + response.status));
+%}

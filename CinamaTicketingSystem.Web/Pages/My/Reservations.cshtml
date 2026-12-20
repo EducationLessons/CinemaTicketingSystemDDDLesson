@@ -26,9 +26,10 @@
                 <h2>@(reservation.MovieTitle ?? "Film")</h2>
                 <p>@reservation.ScreeningDate.ToString("d MMMM yyyy, dddd")@(reservation.StartTime is { } start ? $" · {start:HH\\:mm}" : "")</p>
                 <p class="seat-chips">@foreach (Seat seat in reservation.Seats) { <span class="chip">@seat.Label</span> }</p>
+                @* Show times are kept as they are printed on the programme, so the deadline is shown the same way. *@
                 @if (reservation.Status == "Confirmed" && reservation.ExpirationTime is { } expires)
                 {
-                    <p class="hint">Son satın alma: @expires.ToLocalTime().ToString("d MMMM HH:mm")</p>
+                    <p class="hint">Son satın alma: @expires.ToString("d MMMM HH:mm")</p>
                 }
             </div>
             <div class="list-side">
