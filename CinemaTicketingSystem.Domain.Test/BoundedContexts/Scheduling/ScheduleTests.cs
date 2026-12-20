@@ -266,4 +266,32 @@ public class ScheduleTests
         Assert.Contains($"Hall {hallId2}", result2);
         Assert.NotEqual(result1, result2);
     }
+
+    [Fact]
+    public void UpdateShowTime_TellsTicketingTheNewTime()
+    {
+        Schedule schedule = new(Guid.NewGuid(), Hall(Guid.NewGuid()),
+            ShowTime.Create(new TimeOnly(10, 0), new TimeOnly(12, 0)), new Price(15.50m, "USD"));
+
+        schedule.UpdateShowTime(ShowTime.Create(new TimeOnly(14, 0), new TimeOnly(16, 0)));
+
+        var changed = Assert.IsType<IntegrationEvents.MovieShowTimeChangedIntegrationEvent>(
+            schedule.IntegrationEvents.Last());
+        Assert.Equal(schedule.Id, changed.ScheduleId);
+        Assert.Equal(new TimeOnly(14, 0), changed.StartTime);
+        Assert.Equal(new TimeOnly(16, 0), changed.EndTime);
+        Assert.Equal(new TimeOnly(14, 0), schedule.ShowTime.StartTime);
+    }
+
+    [Fact]
+    public void UpdateShowTime_WithTheSameTime_PublishesNothing()
+    {
+        Schedule schedule = new(Guid.NewGuid(), Hall(Guid.NewGuid()),
+            ShowTime.Create(new TimeOnly(10, 0), new TimeOnly(12, 0)), new Price(15.50m, "USD"));
+
+        schedule.UpdateShowTime(ShowTime.Create(new TimeOnly(10, 0), new TimeOnly(12, 0)));
+
+        Assert.DoesNotContain(schedule.IntegrationEvents,
+            integrationEvent => integrationEvent is IntegrationEvents.MovieShowTimeChangedIntegrationEvent);
+    }
 }

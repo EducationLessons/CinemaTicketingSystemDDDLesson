@@ -29,6 +29,7 @@ Context'ler arasında senkron çağrı yoktur.
 | `CinemaHallCreatedIntegrationEvent` | Sinemaya salon ekleme (`POST /catalogs/cinemas/{id}/hall`) | Catalog → Scheduling | Salonun kopyası oluşur: koltuk sayısı, teknoloji, koltuk düzeni |
 | `MovieCreatedIntegrationEvent` | Film ekleme (`POST /catalogs/movies`) | Catalog → Scheduling, Ticketing | İki abone, iki kopya. Scheduling: süre, teknoloji, en erken gösterim tarihi (`MovieSnapshot`). Ticketing: başlık (`ShowMovie`) |
 | `MovieScheduledIntegrationEvent` | Filmi salona programlama (`POST /schedules/halls/{id}/movies`) | Scheduling → Ticketing | Gösterimin kopyası oluşur: saat, gösterim günleri, bilet fiyatı, salonun koltukları |
+| `MovieShowTimeChangedIntegrationEvent` | Seans saatini değiştirme (`PUT /schedules/{id}/show-time`) | Scheduling → Ticketing | Gösterim kopyasının saati güncellenir |
 | `TicketIssuanceCreatedIntegrationEvent` | Bilet kesme (`POST /ticketing/issuance`, `.../reservation/{id}/issuance`) | Ticketing → Purchases | Ödeme talebi oluşur: kim, ne kadar, ne zamana kadar |
 | `TicketIssuanceCancelledIntegrationEvent` | Ödenmeyen kesimin iptali (arka plan işi ya da yeni kesim sırasında) | Ticketing → Purchases | Ödeme talebi iptal edilir; artık ödenemez |
 | `PurchaseCreatedIntegrationEvent` | Ödeme (`POST /purchases`) | Purchases → Ticketing | Bilet onaylanır; bilet rezervasyondan geldiyse rezervasyon `Completed` olur |
@@ -64,6 +65,7 @@ Hangi aggregate hangi integration event'i üretir:
 | `CinemaHallCreatedIntegrationEvent` | `Cinema.AddHall()` |
 | `MovieCreatedIntegrationEvent` | `new Movie(...)` |
 | `MovieScheduledIntegrationEvent` | `new Schedule(...)` |
+| `MovieShowTimeChangedIntegrationEvent` | `Schedule.UpdateShowTime()`, saat gerçekten değiştiyse |
 | `TicketIssuanceCreatedIntegrationEvent` | `TicketIssuance.Issue()` |
 | `TicketIssuanceCancelledIntegrationEvent` | `TicketIssuance.Cancel()` |
 | `PurchaseRejectedIntegrationEvent` | `TicketIssuance.ConfirmPayment()`, ödemesi gelen kesim iptal edilmişse |

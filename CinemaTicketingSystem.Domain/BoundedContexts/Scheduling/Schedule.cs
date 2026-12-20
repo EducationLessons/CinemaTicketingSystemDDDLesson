@@ -45,11 +45,16 @@ public class Schedule : AggregateRoot<Guid>
     public ScreeningPeriod ScreeningPeriod { get; private set; } = null!;
 
     /// <summary>
-    ///     Updates the showtime for this schedule
+    ///     Updates the showtime for this schedule and tells Ticketing, which sells seats against its own copy.
     /// </summary>
     public void UpdateShowTime(ShowTime newShowTime)
     {
-        ShowTime = Guard.Against.Null(newShowTime);
+        Guard.Against.Null(newShowTime);
+        if (newShowTime.Equals(ShowTime)) return;
+
+        ShowTime = newShowTime;
+        AddIntegrationEvent(new MovieShowTimeChangedIntegrationEvent(Id, newShowTime.StartTime,
+            newShowTime.EndTime));
     }
 
     /// <summary>

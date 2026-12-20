@@ -59,6 +59,10 @@ public static class ServiceCollectionExtensions
             .AddIntegrationEventHandler<PurchaseCreatedIntegrationEvent, PurchaseCreatedIntegrationEventHandler>();
         services
             .AddIntegrationEventHandler<MovieScheduledIntegrationEvent, MovieScheduledIntegrationEventHandler>();
+        // Customer-Supplier: Scheduling publishes this one because Ticketing needs it.
+        services
+            .AddIntegrationEventHandler<MovieShowTimeChangedIntegrationEvent,
+                MovieShowTimeChangedIntegrationEventHandler>();
         services
             .AddIntegrationEventHandler<TicketIssuanceCreatedIntegrationEvent,
                 TicketIssuanceCreatedIntegrationEventHandler>();

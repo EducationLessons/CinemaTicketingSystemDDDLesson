@@ -69,7 +69,7 @@ Aggregate'in dışında, ama Scheduling'in kuralları:
 | Film, en erken gösterim tarihinden önce programlanamaz | `HallProgramPolicy`, `MovieSnapshot.CanBeScreenedFrom` |
 | Aynı salonun programını aynı anda iki istek değiştiremez | `CinemaHallSnapshot.ProgramVersion` (eşzamanlılık belirteci) |
 
-Event: `MovieScheduledIntegrationEvent` (kurucu).
+Event: `MovieScheduledIntegrationEvent` (kurucu), `MovieShowTimeChangedIntegrationEvent` (`UpdateShowTime`).
 
 ### MovieSnapshot, CinemaHallSnapshot
 

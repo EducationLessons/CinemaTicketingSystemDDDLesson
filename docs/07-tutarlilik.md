@@ -94,6 +94,7 @@ mesaj yeniden gönderilir. Bu yüzden her tüketici aynı mesajı ikinci kez ald
 | `MovieCreatedIntegrationEventHandler` | Snapshot varsa çıkar |
 | `ShowMovieCreatedIntegrationEventHandler` | Film kopyası varsa çıkar |
 | `MovieScheduledIntegrationEventHandler` | Gösterim kopyası varsa çıkar |
+| `MovieShowTimeChangedIntegrationEventHandler` | Aynı saati ikinci kez yazmak hiçbir şeyi değiştirmez |
 | `TicketIssuanceCreatedIntegrationEventHandler` | Ödeme talebi varsa çıkar |
 | `PurchaseCreatedIntegrationEventHandler` | `TicketIssuance.Confirm()` zaten onaylıysa hiçbir şey yapmaz, event üretmez |
 | `PurchaseRejectedIntegrationEventHandler` | Satın alma zaten iade edilmişse çıkar |

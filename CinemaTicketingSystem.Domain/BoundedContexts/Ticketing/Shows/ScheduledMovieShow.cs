@@ -49,6 +49,13 @@ public class ScheduledMovieShow : AggregateRoot<Guid>
 
     public int HallSeatCount => HallSeats.Count;
 
+    /// <summary>Scheduling moved the show to another time of day; the copy follows.</summary>
+    public void ChangeShowTime(TimeOnly startTime, TimeOnly endTime)
+    {
+        StartTime = startTime;
+        EndTime = endTime;
+    }
+
     /// <summary>
     ///     A seat can be taken only for a screening that exists and has not started: the day must be one of the
     ///     show's screening days and its start must still be ahead.

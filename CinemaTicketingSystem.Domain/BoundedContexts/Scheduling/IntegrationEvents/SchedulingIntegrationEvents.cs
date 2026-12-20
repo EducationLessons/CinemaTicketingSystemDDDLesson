@@ -21,3 +21,12 @@ public record MovieScheduledIntegrationEvent(
     string[] HallSeats,
     DateOnly FirstScreeningDate,
     DateOnly LastScreeningDate) : IIntegrationEvent;
+
+/// <summary>
+///     Scheduling -> Ticketing (Customer-Supplier): the daily time of a show changed. Ticketing asked for this
+///     event: it sells seats against its own copy of the show, and that copy must follow the programme.
+/// </summary>
+public record MovieShowTimeChangedIntegrationEvent(
+    Guid ScheduleId,
+    TimeOnly StartTime,
+    TimeOnly EndTime) : IIntegrationEvent;

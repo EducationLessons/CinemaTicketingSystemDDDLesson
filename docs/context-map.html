@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinema bilet sistemi context map</title>
+<meta name="claude:search" content="Sinema bilet sistemi için etkileşimli DDD context map. Beş bounded context (Catalog, Scheduling, Ticketing, Purchases, Accounts) ve Shared Kernel kutu ve oklarla çizilir; bir kutuya ya da oka tıklayınca akan integration event'ler, desenler (Open Host Service, Published Language, Anti-Corruption Layer, Conformist) ve yerel kopyalar görünür. Bounded context ilişki haritası, upstream/downstream diyagramı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: geniş bir harita üstte, seçilen kutunun/okun ayrıntısı hemen altında, sonra tablo ve desenler. */
+:root{
+  --bg:#eceeed; --surface:#fafbfa; --ink:#16201e; --muted:#5a6864; --line:#9aa7a2;
+  --accent:#b45309; --accent-soft:#fbe9d3; --teal:#0f6b63;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101615; --surface:#182120; --ink:#e5ebe8; --muted:#93a29d; --line:#55635f;
+    --accent:#f2a93b; --accent-soft:#3a2c14; --teal:#5fc7bb; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101615; --surface:#182120; --ink:#e5ebe8; --muted:#93a29d; --line:#55635f;
+  --accent:#f2a93b; --accent-soft:#3a2c14; --teal:#5fc7bb; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.55 var(--body)}
+.wrap{max-width:1140px;margin:0 auto;padding:28px 20px 56px;display:flex;flex-direction:column;gap:28px}
+h1{font:800 30px/1.1 var(--display);margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 20px/1.2 var(--display);margin:0;text-wrap:balance}
+h3{font:600 12px/1.2 var(--body);margin:0 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch}
+code,.mono{font-family:var(--mono);font-size:.88em}
+
+.map{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow-x:auto}
+.map svg{display:block;width:100%;min-width:860px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;padding:10px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend svg{width:34px;min-width:0;height:10px}
+.legend b{color:var(--ink);font-weight:600}
+
+/* SVG */
+.node,.edge,.sk{cursor:pointer;transition:opacity .15s}
+.node rect.box,.sk rect{fill:var(--bg);stroke:var(--line);stroke-width:1.4}
+.sk rect,.node.external rect.box{stroke-dasharray:5 4}
+.node.core rect.box{fill:var(--accent-soft);stroke:var(--accent)}
+.n-title{font:700 18px var(--display);fill:var(--ink)}
+.n-agg{font:400 11px var(--mono);fill:var(--muted)}
+.chip rect{fill:none;stroke:var(--muted);stroke-width:1}
+.chip text{font:600 10px var(--body);fill:var(--muted);letter-spacing:.04em}
+.chip.supporting rect{stroke:var(--teal)} .chip.supporting text{fill:var(--teal)}
+.chip.core rect{fill:var(--accent);stroke:var(--accent)} .chip.core text{fill:var(--surface)}
+.edge line.vis{stroke:var(--ink);stroke-width:1.6;marker-end:url(#arr)}
+.edge.dashed line.vis{stroke-dasharray:6 5}
+.edge line.hit{stroke:transparent;stroke-width:20}
+.e-ev{font:500 11.5px var(--mono);fill:var(--ink)}
+.e-pat{font:500 10.5px var(--body);fill:var(--muted)}
+.ud circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+.ud text{font:700 9px var(--body);fill:var(--ink)}
+#arr path{fill:var(--ink)} #arr-on path{fill:var(--accent)}
+svg.has-sel .node:not(.rel),svg.has-sel .edge:not(.rel),svg.has-sel .sk:not(.rel){opacity:.38}
+.node.sel rect.box,.sk.sel rect{stroke:var(--accent);stroke-width:2.6}
+.edge.sel line.vis,.edge.rel line.vis{stroke:var(--accent);marker-end:url(#arr-on)}
+.edge.sel line.vis{stroke-width:2.6}
+.edge.sel .e-ev,.edge.sel .e-pat{fill:var(--accent)}
+.edge.sel .ud circle,.edge.rel .ud circle{stroke:var(--accent)} .edge.sel .ud text,.edge.rel .ud text{fill:var(--accent)}
+.node:focus-visible rect.box,.sk:focus-visible rect,.edge:focus-visible line.vis{stroke:var(--accent);stroke-width:3}
+.node:focus,.edge:focus,.sk:focus{outline:none}
+
+/* Ayrıntı paneli */
+.detail{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;gap:16px}
+.detail header{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pill{font:600 11px var(--body);letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:99px;border:1px solid var(--muted);color:var(--muted)}
+.pill.core{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.pill.supporting{border-color:var(--teal);color:var(--teal)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px 28px}
+.cols>div{min-width:0}
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tags{flex-direction:row;flex-wrap:wrap}
+.tags li{font:500 12.5px var(--mono);padding:6px 12px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+.copy{font-size:14px} .copy small{color:var(--muted);font-size:13px}
+button.link{font:500 13.5px var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 12px;text-align:left;cursor:pointer;width:100%}
+button.link:hover{border-color:var(--accent)}
+button.link:focus-visible,tr:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.link .mono{color:var(--muted);overflow-wrap:anywhere}
+.flow{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
+.flow .ev{font:500 14px var(--mono);overflow-wrap:anywhere}
+.flow dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13.5px}
+.flow dt{color:var(--muted)} .flow dd{margin:0;overflow-wrap:anywhere}
+.empty{color:var(--muted);font-size:14px}
+
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th,td{text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px var(--body);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+tbody tr{cursor:pointer} tbody tr:hover,tbody tr.sel{background:var(--accent-soft)}
+tbody tr:last-child td{border-bottom:0}
+td.rel-name{font-weight:600;white-space:nowrap}
+
+.patterns{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.pat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.pat b{font:700 15px var(--display)} .pat .abbr{font:500 12px var(--mono);color:var(--accent)}
+.pat .where{color:var(--muted);font-size:13.5px}
+section{display:flex;flex-direction:column;gap:12px}
+@media (prefers-reduced-motion: reduce){.node,.edge,.sk{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Context map</h1>
+    <p class="lede">Bounded context'ler arasında kim kime bağımlı, bilgi hangi yönde akıyor ve hangi desenle bağlanıyorlar. Bir kutuya ya da oka tıklayın; ayrıntısı haritanın altında açılır. Context'ler arasında senkron çağrı yoktur; tek senkron çağrı sistem dışına, ödeme sağlayıcısına gider.</p>
+  </header>
+
+  <figure class="map" style="margin:0">
+    <svg id="map" viewBox="0 0 1100 772" role="img" aria-label="Catalog, Scheduling ve Ticketing'i besler; Scheduling Ticketing'i besler; Ticketing ile Purchases iki yönde event alışverişi yapar; Accounts kimliği JWT ile Ticketing ve Purchases'a verir; Purchases sistem dışındaki ödeme sağlayıcısını senkron çağırır.">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="arr-on" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+    </svg>
+    <figcaption class="legend">
+      <span><svg viewBox="0 0 34 10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="1.6"/></svg>asenkron integration event</span>
+      <span><svg viewBox="0 0 34 10" aria-hidden="true"><line x1="0" y1="5" x2="34" y2="5" stroke="currentColor" stroke-width="1.6" stroke-dasharray="6 5"/></svg>event olmayan bağımlılık</span>
+      <span><b>U</b> upstream (kaynak)</span><span><b>D</b> downstream (kullanan)</span>
+      <span><b>OHS</b> Open Host Service</span><span><b>PL</b> Published Language</span><span><b>ACL</b> Anti-Corruption Layer</span><span><b>C/S</b> Customer-Supplier</span>
+    </figcaption>
+  </figure>
+
+  <article class="detail" id="detail" aria-live="polite"></article>
+
+  <section>
+    <h2>İlişkiler</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Upstream → Downstream</th><th>Ne akıyor</th><th>Nasıl</th><th>Desen</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Desenler ve projedeki karşılıkları</h2>
+    <div class="patterns">
+      <div class="pat"><span class="abbr">PL</span><b>Published Language</b><span>Context'ler arasında dolaşan mesajların ortak, belgelenmiş biçimi.</span><span class="where">Integration event'ler. Yalnızca ilkel tip taşırlar; hiçbir domain sınıfı içermezler.</span></div>
+      <div class="pat"><span class="abbr">ACL</span><b>Anti-Corruption Layer</b><span>Downstream, upstream'in modelini kendi modeline çevirir.</span><span class="where">Integration event handler'ları: gelen event'ten <code>MovieSnapshot</code>, <code>ShowMovie</code>, <code>PaymentRequest</code> gibi yerel kopyalar üretir.</span></div>
+      <div class="pat"><span class="abbr">OHS</span><b>Open Host Service</b><span>Upstream herkese açık tek bir protokol sunar; yeni tüketici gelince upstream değişmez.</span><span class="where">Catalog'un <code>MovieCreatedIntegrationEvent</code>'i (iki abone, iki kuyruk) ve Accounts'un JWT'si.</span></div>
+      <div class="pat"><span class="abbr">C/S</span><b>Customer-Supplier</b><span>Downstream ihtiyacını söyler; upstream bunu planına alır ve sözleşmeyi ona göre genişletir.</span><span class="where">Scheduling, Ticketing istediği için <code>MovieShowTimeChangedIntegrationEvent</code> yayınlar; Ticketing <code>ScheduledMovieShow</code> kopyasının saatini günceller.</span></div>
+      <div class="pat"><span class="abbr">CF</span><b>Conformist</b><span>Downstream, upstream'in modelini olduğu gibi kabul eder.</span><span class="where">Ticketing ve Purchases kullanıcı kimliğini çevirmeden, yalnızca <code>CustomerId</code> / <code>PayerId</code> tipine sararak kullanır.</span></div>
+      <div class="pat"><span class="abbr">SK</span><b>Shared Kernel</b><span>Birden fazla context'in ortak sahip olduğu küçük model.</span><span class="where">Temel sınıflar ve birkaç ortak value object. İş kuralı içermez; buradaki değişiklik herkesi etkiler.</span></div>
+      <div class="pat"><span class="abbr">↺</span><b>Telafi (compensation)</b><span>Geri alınamayan adım, onu tersine çeviren ikinci bir adımla dengelenir.</span><span class="where">Ödeme geldi ama kesim iptal olmuşsa Ticketing <code>PurchaseRejectedIntegrationEvent</code> yayınlar, Purchases iade eder.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const NODES = {
+  cat:{name:'Catalog',x:40,y:230,sub:'Supporting',aggs:['Cinema','Movie'],lines:['Cinema · Movie'],
+    why:'Çoğunlukla veri tanımı; az kural. Kimseyi tanımaz: en bağımsız context.',copies:[]},
+  sch:{name:'Scheduling',x:380,y:50,sub:'Supporting',aggs:['Schedule'],lines:['Schedule','MovieSnapshot','CinemaHallSnapshot'],
+    why:'İşe özgü ama ayırt edici değil. Çakışma ve uyumluluk kuralları burada.',
+    copies:[['MovieSnapshot','MovieCreatedIntegrationEvent','Catalog'],['CinemaHallSnapshot','CinemaHallCreatedIntegrationEvent','Catalog']]},
+  tic:{name:'Ticketing',x:380,y:400,sub:'Core',aggs:['SeatHold','Reservation','TicketIssuance'],lines:['SeatHold · Reservation','TicketIssuance','ScheduledMovieShow','ShowMovie'],
+    why:'İşin rekabet ettiği yer: bir koltuk tek kişide olmalı, süreler, kapasite. En çok bilgiyi tüketen context; diğerleri ona hizmet eder.',
+    copies:[['ScheduledMovieShow','MovieScheduledIntegrationEvent','Scheduling'],['ShowMovie','MovieCreatedIntegrationEvent','Catalog']]},
+  pur:{name:'Purchases',x:840,y:400,sub:'Generic',aggs:['Purchase'],lines:['Purchase','PaymentRequest'],
+    why:'Her işte benzer; gerçek hayatta bir ödeme sağlayıcısına devredilir. Ödeme öncesi yalnızca kendi kopyasına bakar.',
+    copies:[['PaymentRequest','TicketIssuanceCreatedIntegrationEvent','Ticketing']]},
+  acc:{name:'Accounts',x:840,y:50,sub:'Generic',aggs:['User','RefreshToken'],lines:['User · RefreshToken'],
+    why:'Hazır çözümle karşılanır: ASP.NET Identity ve JWT. Token\'ı kimin okuyacağını bilmez.',copies:[]},
+  pay:{name:'Ödeme sağlayıcısı',x:840,y:596,h:76,sub:'External',aggs:[],lines:['dış sistem · Charge, Refund'],
+    why:'Sistemin dışında; bir bounded context değil. Projede FakePaymentGateway ile taklit edilir, gerçek sağlayıcı aynı arayüzün arkasına takılır.',copies:[]}
+};
+const W=220,H=120;
+const JWT={what:'Kullanıcının kimliği',via:'JWT\'deki kullanıcı kimliği (IUserContext)',pattern:'Open Host Service → Conformist'};
+const EDGES = [
+  {id:'cat-sch',from:'cat',to:'sch',p:[260,250,377,133],label:{x:300,y:150,a:'end',ev:['CinemaHallCreated','MovieCreated'],pat:'OHS · PL → ACL'},
+   sum:'Catalog salonu ve filmi duyurur; Scheduling ikisinden de kendi snapshot\'ını tutar ve Movie / Cinema sınıflarını hiç görmez.',
+   flows:[
+    {what:'Salon: koltuk sayısı, teknoloji, koltuk düzeni',via:'CinemaHallCreatedIntegrationEvent',pattern:'Published Language + Anti-Corruption Layer',acl:'CinemaHallCreatedIntegrationEventHandler → CinemaHallSnapshot'},
+    {what:'Film: süre, teknoloji, en erken gösterim tarihi',via:'MovieCreatedIntegrationEvent',pattern:'Open Host Service + Published Language → Anti-Corruption Layer',acl:'MovieCreatedIntegrationEventHandler → MovieSnapshot',queue:'cinema-ticketing.MovieCreatedIntegrationEvent'}]},
+  {id:'cat-tic',from:'cat',to:'tic',p:[260,330,377,447],label:{x:300,y:410,a:'end',ev:['MovieCreated'],pat:'OHS · PL → ACL'},
+   sum:'İki context arasındaki tek ilişki film başlığıdır. Ticketing aynı herkese açık event\'e kendi kuyruğuyla abone olur.',
+   flows:[{what:'Film: başlık',via:'MovieCreatedIntegrationEvent',pattern:'Open Host Service + Published Language → Anti-Corruption Layer',acl:'ShowMovieCreatedIntegrationEventHandler → ShowMovie',queue:'cinema-ticketing.MovieCreatedIntegrationEvent.Ticketing'}]},
+  {id:'sch-tic',from:'sch',to:'tic',p:[490,170,490,397],label:{x:504,y:276,a:'start',ev:['MovieScheduled','MovieShowTimeChanged'],pat:'PL → ACL · Customer-Supplier'},
+   sum:'Bir film salonun programına girince Ticketing o seansın koltuklarını satmak için gereken her şeyi alır. Salonun koltukları da bu yoldan gelir. Seans saati değişirse Ticketing\'in istediği ikinci event kopyayı günceller.',
+   flows:[{what:'Seans: saat, bilet fiyatı, salonun koltukları',via:'MovieScheduledIntegrationEvent',pattern:'Published Language + Anti-Corruption Layer',acl:'MovieScheduledIntegrationEventHandler → ScheduledMovieShow'},
+    {what:'Seansın yeni saati. Ticketing (customer) istedi, Scheduling (supplier) yayınlıyor',via:'MovieShowTimeChangedIntegrationEvent',pattern:'Customer-Supplier + Published Language + Anti-Corruption Layer',acl:'MovieShowTimeChangedIntegrationEventHandler → ScheduledMovieShow (saat güncellenir)'}]},
+  {id:'tic-pur',from:'tic',to:'pur',p:[600,435,837,435],label:{x:719,y:376,a:'middle',ev:['TicketIssuanceCreated','TicketIssuanceCancelled','PurchaseRejected'],pat:'PL → ACL · telafi'},
+   sum:'Ticketing ödenecek şeyi bildirir, iptali bildirir ve onaylayamadığı ödeme için iade ister.',
+   flows:[
+    {what:'Ödenecek şey: kim, ne kadar, ne zamana kadar',via:'TicketIssuanceCreatedIntegrationEvent',pattern:'Published Language + Anti-Corruption Layer',acl:'TicketIssuanceCreatedIntegrationEventHandler → PaymentRequest'},
+    {what:'"Bu kesim iptal oldu, artık ödenemez"',via:'TicketIssuanceCancelledIntegrationEvent',pattern:'Published Language'},
+    {what:'"Bu ödemeyi onaylayamadım, iade et"',via:'PurchaseRejectedIntegrationEvent',pattern:'Published Language (telafi)',acl:'Purchases parayı iade eder, satın alma Refunded olur'}]},
+  {id:'pur-tic',from:'pur',to:'tic',p:[840,490,603,490],label:{x:721,y:512,a:'middle',ev:['PurchaseCreated'],pat:'PL'},
+   sum:'Müşteri ödeyince Purchases haber verir, Ticketing bileti onaylar. İki yön de event olduğu için biri çalışmıyorken diğeri işine devam eder.',
+   flows:[{what:'"Bu biletler ödendi"',via:'PurchaseCreatedIntegrationEvent',pattern:'Published Language',acl:'PurchaseCreatedIntegrationEventHandler: bileti onaylar'}]},
+  {id:'acc-tic',from:'acc',to:'tic',dashed:true,p:[860,170,562,397],label:{x:732,y:286,a:'start',ev:['UserId · JWT'],pat:'OHS → Conformist'},
+   sum:'Ticketing Accounts\'u hiç sorgulamaz; kimlik JWT\'den gelir ve çevrilmeden CustomerId tipine sarılır.',flows:[JWT]},
+  {id:'acc-pur',from:'acc',to:'pur',dashed:true,p:[950,170,950,397],label:{x:962,y:276,a:'start',ev:['UserId · JWT'],pat:'OHS → Conformist'},
+   sum:'Purchases Accounts\'u hiç sorgulamaz; kimlik JWT\'den gelir ve çevrilmeden PayerId tipine sarılır.',flows:[JWT]},
+  {id:'pay-pur',from:'pay',to:'pur',dashed:true,p:[950,596,950,523],label:{x:934,y:554,a:'end',ev:['IPaymentGateway'],pat:'senkron çağrı · ACL'},
+   sum:'Haritadaki tek senkron bağımlılık ve sistemin dışına gider. Purchases kartı sağlayıcıya verir, saklamaz; yalnızca dönen referansı tutar. Sağlayıcının modeli IPaymentGateway arkasında kalır.',
+   flows:[{what:'Tahsilat sonucu ve ödeme referansı; iade',via:'IPaymentGateway.ChargeAsync / RefundAsync',pattern:'Anti-Corruption Layer (port + adapter)',acl:'PaymentResult → Purchase.PaymentReference'}]}
+];
+const SK={name:'Shared Kernel',items:['Entity','AggregateRoot','ValueObject','Price','Duration','SeatPosition','SeatLayout','IDomainEvent','IIntegrationEvent','DomainClock'],
+  why:'Tüm context\'lerin paylaştığı küçük çekirdek. Bedeli: buradaki bir değişiklik herkesi etkiler. Bu yüzden küçük tutulur; iş kuralı içermez, yalnızca yapı taşları ve herkesin aynı anladığı birkaç value object vardır.'};
+
+const svg=document.getElementById('map'),detail=document.getElementById('detail'),rows=document.getElementById('rows');
+const title=e=>`${NODES[e.from].name} → ${NODES[e.to].name}`;
+
+function draw(){
+  let s='';
+  for(const e of EDGES){
+    const [x1,y1,x2,y2]=e.p,len=Math.hypot(x2-x1,y2-y1),ux=(x2-x1)/len,uy=(y2-y1)/len,l=e.label;
+    const ud=(d,ch)=>`<g class="ud"><circle cx="${x1+ux*d}" cy="${y1+uy*d}" r="8"/><text x="${x1+ux*d}" y="${y1+uy*d+3.2}" text-anchor="middle">${ch}</text></g>`;
+    s+=`<g class="edge${e.dashed?' dashed':''}" data-k="edge" data-id="${e.id}" tabindex="0" role="button" aria-label="${title(e)}: ${l.ev.join(', ')}">
+      <line class="hit" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="vis" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>
+      ${ud(20,'U')}${ud(len-32,'D')}
+      ${l.ev.map((t,i)=>`<text class="e-ev" x="${l.x}" y="${l.y+i*15}" text-anchor="${l.a}">${t}</text>`).join('')}
+      <text class="e-pat" x="${l.x}" y="${l.y+l.ev.length*15+3}" text-anchor="${l.a}">${l.pat}</text></g>`;
+  }
+  for(const [id,n] of Object.entries(NODES)){
+    const c=n.sub.toLowerCase(),cw=n.sub.length*6.4+16,ext=c==='external';
+    s+=`<g class="node ${c}" data-k="node" data-id="${id}" tabindex="0" role="button" aria-label="${n.name}, ${ext?'dış sistem':n.sub+' alt alan'}">
+      <rect class="box" x="${n.x}" y="${n.y}" width="${W}" height="${n.h||H}" rx="8"/>
+      <text class="n-title" x="${n.x+14}" y="${n.y+30}">${n.name}</text>
+      ${ext?'':`<g class="chip ${c}"><rect x="${n.x+W-12-cw}" y="${n.y+14}" width="${cw}" height="20" rx="10"/><text x="${n.x+W-12-cw/2}" y="${n.y+27.5}" text-anchor="middle">${n.sub.toUpperCase()}</text></g>`}
+      ${n.lines.map((t,i)=>`<text class="n-agg" x="${n.x+14}" y="${n.y+56+i*15}">${t}</text>`).join('')}</g>`;
+  }
+  s+=`<g class="sk" data-k="sk" data-id="sk" tabindex="0" role="button" aria-label="Shared Kernel">
+    <rect x="40" y="700" width="1020" height="54" rx="8"/><text class="n-title" x="56" y="733">Shared Kernel</text>
+    <text class="n-agg" x="206" y="724">${SK.items.join(' · ')}</text>
+    <text class="e-pat" x="206" y="741">Beş context'in hepsi proje referansıyla kullanır</text></g>`;
+  svg.insertAdjacentHTML('beforeend',s);
+
+  rows.innerHTML=EDGES.flatMap(e=>e.flows.map(f=>`<tr data-k="edge" data-id="${e.id}" tabindex="0"><td class="rel-name">${title(e)}</td><td>${f.what}</td><td><code>${f.via}</code></td><td>${f.pattern}</td></tr>`)).join('')
+    +`<tr data-k="sk" data-id="sk" tabindex="0"><td class="rel-name">Shared Kernel → Hepsi</td><td>Temel sınıflar ve ortak value object'ler</td><td>Proje referansı</td><td>Shared Kernel</td></tr>`;
+}
+
+const flowCard=f=>`<div class="flow"><span class="ev">${f.via}</span><dl>
+  <dt>Ne akıyor</dt><dd>${f.what}</dd><dt>Desen</dt><dd>${f.pattern}</dd>
+  ${f.acl?`<dt>Çeviri</dt><dd class="mono">${f.acl}</dd>`:''}${f.queue?`<dt>Kuyruk</dt><dd class="mono">${f.queue}</dd>`:''}</dl></div>`;
+const edgeBtn=(e,other)=>`<li><button class="link" data-k="edge" data-id="${e.id}">${NODES[other].name} <span class="mono">· ${e.label.ev.join(', ')}</span></button></li>`;
+
+function render(k,id){
+  if(k==='edge'){
+    const e=EDGES.find(x=>x.id===id);
+    detail.innerHTML=`<header><h2>${title(e)}</h2><span class="pill">${e.dashed?'Event olmayan bağımlılık':'Asenkron integration event'}</span></header>
+      <p>${e.sum}</p><div class="cols">${e.flows.map(flowCard).join('')}</div>
+      <div class="cols"><div><h3>Upstream</h3><ul><li><button class="link" data-k="node" data-id="${e.from}">${NODES[e.from].name}</button></li></ul></div>
+      <div><h3>Downstream</h3><ul><li><button class="link" data-k="node" data-id="${e.to}">${NODES[e.to].name}</button></li></ul></div></div>`;
+  }else if(k==='sk'){
+    detail.innerHTML=`<header><h2>${SK.name}</h2><span class="pill">Ortak model</span></header><p>${SK.why}</p>
+      <div><h3>İçindekiler</h3><ul class="tags">${SK.items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+  }else{
+    const n=NODES[id],inn=EDGES.filter(e=>e.to===id),out=EDGES.filter(e=>e.from===id);
+    detail.innerHTML=`<header><h2>${n.name}</h2><span class="pill ${n.sub.toLowerCase()}">${n.sub==='External'?'Dış sistem':n.sub+' alt alan'}</span></header><p>${n.why}</p>
+      <div class="cols"><div><h3>Aggregate'ler</h3>${n.aggs.length?`<ul class="tags">${n.aggs.map(a=>`<li>${a}</li>`).join('')}</ul>`:'<p class="empty">Yok. Bu sistemin modeli değil.</p>'}</div>
+      <div><h3>Başka context'ten gelen yerel kopyalar</h3>${n.copies.length?`<ul>${n.copies.map(c=>`<li class="copy"><code>${c[0]}</code> <small>← ${c[1]} (${c[2]})</small></li>`).join('')}</ul>`:'<p class="empty">Yok. Başka context\'ten veri kopyalamaz.</p>'}</div></div>
+      <div class="cols"><div><h3>Upstream'leri (bilgi aldığı)</h3>${inn.length?`<ul>${inn.map(e=>edgeBtn(e,e.from)).join('')}</ul>`:'<p class="empty">Yok. Kimseye bağımlı değil.</p>'}</div>
+      <div><h3>Downstream'leri (bilgi verdiği)</h3>${out.length?`<ul>${out.map(e=>edgeBtn(e,e.to)).join('')}</ul>`:'<p class="empty">Yok.</p>'}</div></div>`;
+  }
+}
+
+function select(k,id){
+  svg.classList.add('has-sel');
+  svg.querySelectorAll('.sel,.rel').forEach(el=>el.classList.remove('sel','rel'));
+  const mark=(sel,...c)=>svg.querySelector(sel)?.classList.add(...c);
+  if(k==='edge'){
+    const e=EDGES.find(x=>x.id===id);
+    mark(`.edge[data-id="${id}"]`,'sel','rel');mark(`.node[data-id="${e.from}"]`,'rel');mark(`.node[data-id="${e.to}"]`,'rel');
+  }else if(k==='sk'){
+    mark('.sk','sel','rel');svg.querySelectorAll('.node:not(.external)').forEach(n=>n.classList.add('rel'));
+  }else{
+    mark(`.node[data-id="${id}"]`,'sel','rel');
+    EDGES.filter(e=>e.from===id||e.to===id).forEach(e=>{mark(`.edge[data-id="${e.id}"]`,'rel');mark(`.node[data-id="${e.from}"]`,'rel');mark(`.node[data-id="${e.to}"]`,'rel')});
+  }
+  rows.querySelectorAll('tr').forEach(r=>r.classList.toggle('sel',r.dataset.k===k&&r.dataset.id===id));
+  render(k,id);
+}
+
+draw();
+select('node','tic');
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-k]');if(t)select(t.dataset.k,t.dataset.id)});
+document.addEventListener('keydown',ev=>{
+  if(ev.key!=='Enter'&&ev.key!==' ')return;
+  const t=ev.target.closest('[data-k]');
+  if(t&&t.tagName!=='BUTTON'){ev.preventDefault();select(t.dataset.k,t.dataset.id)}
+});
+</script>
+</body>
+</html>

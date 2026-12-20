@@ -36,18 +36,8 @@ public class ScheduleAppService(
         if (!compatible.IsSuccess)
             return appDependencyService.LocalizeError.Error(compatible.Error!, compatible.ErrorData);
 
-        ShowTime showTime;
-        if (request.EndTime.HasValue)
-        {
-            if (!movie.IsValidDuration(request.StartTime, request.EndTime.Value))
-                return appDependencyService.LocalizeError.Error(ErrorCodes.MovieDurationMismatch);
-
-            showTime = ShowTime.Create(request.StartTime, request.EndTime.Value);
-        }
-        else
-        {
-            showTime = ShowTime.Create(request.StartTime, movie.Duration);
-        }
+        ShowTime? showTime = ResolveShowTime(movie, request.StartTime, request.EndTime);
+        if (showTime is null) return appDependencyService.LocalizeError.Error(ErrorCodes.MovieDurationMismatch);
 
         // Without dates in the request the show starts today (or on the movie's release date, when that is
         // later) and runs for the default number of days.
@@ -94,6 +84,62 @@ public class ScheduleAppService(
         }
 
         return AppResult.SuccessAsNoContent();
+    }
+
+    public async Task<AppResult> UpdateShowTime(Guid scheduleId, UpdateShowTimeRequest request)
+    {
+        Schedule? schedule = await scheduleRepository.GetByIdAsync(scheduleId);
+        if (schedule is null)
+            return appDependencyService.LocalizeError.Error(ErrorCodes.ScheduleNotFound, HttpStatusCode.NotFound);
+
+        MovieSnapshot movie = await movieShotRepository.GetByIdAsync(schedule.MovieId) ??
+                              throw UserFriendlyException.Create(ErrorCodes.MovieNotFound, HttpStatusCode.NotFound);
+        CinemaHallSnapshot? hall = await cinemaHallSnapshotRepository.GetByIdAsync(schedule.HallId);
+        if (hall is null) return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaHallNotFound);
+
+        ShowTime? showTime = ResolveShowTime(movie, request.StartTime, request.EndTime);
+        if (showTime is null) return appDependencyService.LocalizeError.Error(ErrorCodes.MovieDurationMismatch);
+
+        // The new time must fit between the other shows of the hall; the show itself is not its own conflict.
+        List<Schedule> otherSchedulesOfHall =
+        [
+            .. (await scheduleRepository.ListAsync(new SchedulesByHallIdSpec(schedule.HallId)))
+            .Where(other => other.Id != schedule.Id)
+        ];
+
+        DomainResult canBeScheduled =
+            hallProgramPolicy.EnsureCanBeScheduled(movie, otherSchedulesOfHall, showTime, schedule.ScreeningPeriod);
+        if (!canBeScheduled.IsSuccess)
+            return appDependencyService.LocalizeError.Error(canBeScheduled.Error!, canBeScheduled.ErrorData,
+                canBeScheduled.Error == ErrorCodes.ShowTimeConflict
+                    ? HttpStatusCode.Conflict
+                    : HttpStatusCode.BadRequest);
+
+        // Publishes MovieShowTimeChangedIntegrationEvent: Ticketing moves its own copy of the show.
+        schedule.UpdateShowTime(showTime);
+        await scheduleRepository.UpdateAsync(schedule);
+
+        hall.RegisterProgramChange();
+        await cinemaHallSnapshotRepository.UpdateAsync(hall);
+
+        try
+        {
+            await appDependencyService.UnitOfWork.SaveChangesAsync();
+        }
+        catch (ConcurrencyConflictException)
+        {
+            return appDependencyService.LocalizeError.Error(ErrorCodes.HallProgramChanged, HttpStatusCode.Conflict);
+        }
+
+        return AppResult.SuccessAsNoContent();
+    }
+
+    /// <summary>Null when the given end time does not match the movie's duration.</summary>
+    private static ShowTime? ResolveShowTime(MovieSnapshot movie, TimeOnly startTime, TimeOnly? endTime)
+    {
+        if (!endTime.HasValue) return ShowTime.Create(startTime, movie.Duration);
+
+        return movie.IsValidDuration(startTime, endTime.Value) ? ShowTime.Create(startTime, endTime.Value) : null;
     }
 
     public async Task<AppResult<List<GetMoviesByHallIdResponse>>> GetMoviesByHallId(Guid hallId)

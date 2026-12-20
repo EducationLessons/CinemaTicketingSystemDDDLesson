@@ -5,6 +5,8 @@ desenle bağlanıyorlar. Kod değil, ilişki haritasıdır.
 
 ## Harita
 
+Etkileşimli sürüm: [context-map.html](context-map.html) (tarayıcıda açın; kutuya ya da oka tıklayınca ayrıntı açılır).
+
 ```mermaid
 flowchart TB
     SK["<b>Shared Kernel</b><br/>Entity, AggregateRoot, ValueObject<br/>Price, Duration, SeatPosition, SeatLayout<br/>IDomainEvent, IIntegrationEvent, DomainClock"]
@@ -14,12 +16,14 @@ flowchart TB
     SCH["<b>Scheduling</b><br/>Schedule<br/>MovieSnapshot, CinemaHallSnapshot"]
     TIC["<b>Ticketing</b><br/>SeatHold, Reservation, TicketIssuance<br/>ScheduledMovieShow, ShowMovie"]
     PUR["<b>Purchases</b><br/>Purchase, PaymentRequest"]
+    PAY["<b>Ödeme sağlayıcısı</b><br/>(dış sistem)"]
 
     CAT -- "CinemaHallCreatedIntegrationEvent<br/>(U → D, Published Language + ACL)<br/>MovieCreatedIntegrationEvent<br/>(U → D, Open Host Service + Published Language → ACL)" --> SCH
     CAT -- "MovieCreatedIntegrationEvent<br/>(U → D, Open Host Service + Published Language → ACL)" --> TIC
-    SCH -- "MovieScheduledIntegrationEvent<br/>(U → D, Published Language + ACL)" --> TIC
+    SCH -- "MovieScheduledIntegrationEvent<br/>(U → D, Published Language + ACL)<br/>MovieShowTimeChangedIntegrationEvent<br/>(Supplier → Customer, Published Language + ACL)" --> TIC
     TIC -- "TicketIssuanceCreatedIntegrationEvent<br/>TicketIssuanceCancelledIntegrationEvent<br/>PurchaseRejectedIntegrationEvent<br/>(Published Language + ACL)" --> PUR
     PUR -- "PurchaseCreatedIntegrationEvent<br/>(Published Language)" --> TIC
+    PAY -. "IPaymentGateway, senkron çağrı<br/>(U → D, ACL)" .-> PUR
     ACC -. "UserId, JWT içinde<br/>(Open Host Service → Conformist)" .-> TIC
     ACC -. "UserId, JWT içinde<br/>(Open Host Service → Conformist)" .-> PUR
 
@@ -30,7 +34,7 @@ flowchart TB
     SK -.- ACC
 ```
 
-Düz ok: asenkron integration event. Kesikli ok: event olmayan bağımlılık. Context'ler arasında senkron çağrı yoktur. **U** upstream (bilginin kaynağı),
+Düz ok: asenkron integration event. Kesikli ok: event olmayan bağımlılık. Context'ler arasında senkron çağrı yoktur; tek senkron çağrı sistemin dışına, ödeme sağlayıcısına gider. **U** upstream (bilginin kaynağı),
 **D** downstream (bilgiyi kullanan). `A → B` yazımında A upstream'in, B downstream'in uyguladığı desendir.
 
 ## İlişkiler
@@ -41,10 +45,12 @@ Düz ok: asenkron integration event. Kesikli ok: event olmayan bağımlılık. C
 | Catalog | Scheduling | Film: süre, teknoloji, en erken gösterim tarihi | `MovieCreatedIntegrationEvent` | Open Host Service + Published Language → Anti-Corruption Layer |
 | Catalog | Ticketing | Film: başlık | `MovieCreatedIntegrationEvent` (aynı event) | Open Host Service + Published Language → Anti-Corruption Layer |
 | Scheduling | Ticketing | Seans: saat, bilet fiyatı, salonun koltukları | `MovieScheduledIntegrationEvent` | Published Language + Anti-Corruption Layer |
+| Scheduling | Ticketing | Seansın yeni saati | `MovieShowTimeChangedIntegrationEvent` | Customer-Supplier + Published Language + Anti-Corruption Layer |
 | Ticketing | Purchases | Ödenecek şey: kim, ne kadar, ne zamana kadar | `TicketIssuanceCreatedIntegrationEvent` | Published Language + Anti-Corruption Layer |
 | Ticketing | Purchases | "Bu kesim iptal oldu, artık ödenemez" | `TicketIssuanceCancelledIntegrationEvent` | Published Language |
 | Purchases | Ticketing | "Bu biletler ödendi" | `PurchaseCreatedIntegrationEvent` | Published Language |
 | Ticketing | Purchases | "Bu ödemeyi onaylayamadım, iade et" | `PurchaseRejectedIntegrationEvent` | Published Language (telafi) |
+| Ödeme sağlayıcısı (dış sistem) | Purchases | Tahsilat sonucu ve ödeme referansı; iade | `IPaymentGateway` (senkron çağrı) | Anti-Corruption Layer |
 | Accounts | Ticketing, Purchases | Kullanıcının kimliği | JWT'deki kullanıcı kimliği (`IUserContext`) | Open Host Service → Conformist |
 | Shared Kernel | Hepsi | Temel sınıflar ve ortak value object'ler | Proje referansı | Shared Kernel |
 
@@ -77,6 +83,7 @@ handler'ları bu işi yapar:
 | `MovieCreatedIntegrationEvent` | `MovieCreatedIntegrationEventHandler` (Scheduling) | `MovieSnapshot` |
 | `MovieCreatedIntegrationEvent` | `ShowMovieCreatedIntegrationEventHandler` (Ticketing) | `ShowMovie` |
 | `MovieScheduledIntegrationEvent` | `MovieScheduledIntegrationEventHandler` | `ScheduledMovieShow` |
+| `MovieShowTimeChangedIntegrationEvent` | `MovieShowTimeChangedIntegrationEventHandler` | `ScheduledMovieShow` (saat güncellenir) |
 | `TicketIssuanceCreatedIntegrationEvent` | `TicketIssuanceCreatedIntegrationEventHandler` | `PaymentRequest` |
 
 ```csharp
@@ -129,6 +136,36 @@ mesajın *herkese açık sunulmasını* anlatır; bu yüzden birlikte anılırla
 kullanıcı kimliği (`TokenService`). Token'ı kimin okuyacağını bilmez; yeni bir context aynı token'ı okuyarak
 katılır.
 
+### Customer-Supplier
+Upstream (supplier) ile downstream (customer) arasında açık bir tedarik ilişkisi vardır: downstream ihtiyacını
+söyler, upstream bunu kendi planına alır ve sözleşmeyi ona göre genişletir. Upstream yine bağımsızdır, ama
+downstream'in ihtiyacı onun önceliklerine girer.
+
+Projedeki örnek **Scheduling → Ticketing**, seans saati değişikliği. Ticketing koltukları kendi `ScheduledMovieShow`
+kopyasına bakarak satar. Scheduling bir seansın saatini değiştirdiğinde (`Schedule.UpdateShowTime`) bu kopya eski
+saatle kalıyordu. Ticketing'in ihtiyacı: "saat değişince haberim olsun". Scheduling bunun için
+`MovieShowTimeChangedIntegrationEvent`'i yayınlar; Ticketing kopyasını günceller.
+
+```csharp
+// Supplier: Scheduling, müşterisinin istediği event'i üretir
+public void UpdateShowTime(ShowTime newShowTime)
+{
+    Guard.Against.Null(newShowTime);
+    if (newShowTime.Equals(ShowTime)) return;
+
+    ShowTime = newShowTime;
+    AddIntegrationEvent(new MovieShowTimeChangedIntegrationEvent(Id, newShowTime.StartTime,
+        newShowTime.EndTime));
+}
+```
+
+Open Host Service ile farkı: `MovieCreatedIntegrationEvent` belirli bir tüketiciye göre biçimlenmez, Catalog
+dinleyenini tanımaz. Buradaki event ise Ticketing istediği için vardır. Conformist ile farkı: Conformist'te
+downstream'in söz hakkı yoktur, upstream ne verirse onu alır.
+
+İki event ayrı kuyruklardan geldiği için saat değişikliği, seansın kendisinden önce ulaşabilir. O durumda handler
+hata verir; bus mesajı yeniden teslim eder.
+
 ### Conformist
 Downstream, upstream'in modelini olduğu gibi kabul eder. Ticketing ve Purchases, Accounts'un ürettiği kullanıcı
 kimliğini çevirmeden kullanır; yalnızca kendi tipine sarar (`CustomerId`, `PayerId`). Accounts'u hiç sorgulamazlar:
@@ -148,6 +185,7 @@ Catalog ──► Scheduling ──► Ticketing ◄──► Purchases
                                         (iki yönde de yalnızca event)
 Catalog ──► Ticketing              (yalnızca film başlığı)
 Accounts ──► Ticketing, Purchases  (yalnızca kimlik)
+Ödeme sağlayıcısı ──► Purchases    (dış sistem; tek senkron çağrı, IPaymentGateway arkasında)
 ```
 
 - **Catalog** kimseyi tanımaz. En bağımsız context.

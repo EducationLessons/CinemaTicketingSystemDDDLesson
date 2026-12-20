@@ -42,3 +42,15 @@ Accept: application/json
     client.test("Schedule is listed", () => client.assert(response.status === 200 && !!schedule, "Schedule not found in the list"));
     client.global.set("scheduleId", schedule.scheduleId);
 %}
+
+### 3. Move the show to another time of day -> Ticketing's copy follows (MovieShowTimeChangedIntegrationEvent)
+PUT {{HostAddress}}/api/v1/schedules/{{scheduleId}}/show-time
+Content-Type: application/json
+
+{
+  "startTime": "21:00:00"
+}
+
+> {%
+    client.test("Show time is updated", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
+%}
