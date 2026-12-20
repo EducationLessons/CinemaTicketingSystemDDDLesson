@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace CinemaTicketingSystem.SharedKernel.ValueObjects;
 
 /// <summary>
@@ -24,6 +25,14 @@ public sealed class SeatLayout : ValueObject
     public bool IsKnown => _codes.Count > 0;
 
     public IReadOnlyCollection<string> Codes => _codes.Order(StringComparer.Ordinal).ToArray();
+
+    /// <summary>The seats of the layout, row by row.</summary>
+    public IReadOnlyList<SeatPosition> Seats =>
+    [
+        .. _codes.Select(code => code.Split(CodeSeparator))
+            .Select(parts => new SeatPosition(parts[0], int.Parse(parts[1], CultureInfo.InvariantCulture)))
+            .OrderBy(seat => seat.Row, StringComparer.Ordinal).ThenBy(seat => seat.Number)
+    ];
 
     public static SeatLayout From(IEnumerable<SeatPosition> seats)
     {

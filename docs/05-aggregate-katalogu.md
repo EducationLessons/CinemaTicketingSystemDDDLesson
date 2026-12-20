@@ -102,6 +102,10 @@ oynadığı bir gün ve henüz başlamamış bir seans için koltuk alınabilir.
 Catalog'daki bir filmin Ticketing'deki kopyası: yalnızca başlık. Kimliği filmin kimliğidir. Catalog'un
 `MovieCreatedIntegrationEvent`'inden oluşur; aynı event'ten Scheduling kendi `MovieSnapshot`'ını üretir.
 
+Okunduğu yer: koltuk haritası sorgusu (`GET /ticketing/shows/{id}/seats`, `ShowSeatsAppService`). Müşteri koltuk
+seçmeden önce film adını, seans saatini, fiyatı ve her koltuğun boş olup olmadığını buradan görür; sorgu yalnızca
+Ticketing'in kendi verisini kullanır, başka context'e sormaz.
+
 ### SeatHold
 
 | | |

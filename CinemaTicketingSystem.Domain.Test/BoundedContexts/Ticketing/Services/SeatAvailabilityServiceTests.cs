@@ -110,4 +110,29 @@ public class SeatAvailabilityServiceTests : IDisposable
 
         Assert.Equal(7, available);
     }
+
+    [Fact]
+    public void FindTakenSeats_ListsHeldSoldAndReservedSeats_AndLeavesTheRestFree()
+    {
+        SeatPosition a3 = new("A", 3);
+        SeatPosition a4 = new("A", 4);
+
+        IReadOnlySet<SeatPosition> taken = _service.FindTakenSeats(
+            [new SeatHold(ShowId, _other, A1, Date)], [Sold(_other, A2)], [Reserved(_other, a3)]);
+
+        Assert.Equal(3, taken.Count);
+        Assert.Contains(A1, taken);
+        Assert.Contains(A2, taken);
+        Assert.Contains(a3, taken);
+        Assert.DoesNotContain(a4, taken);
+    }
+
+    [Fact]
+    public void FindTakenSeats_IgnoresAnExpiredHold()
+    {
+        SeatHold hold = new(ShowId, _other, A1, Date);
+        _clock.Advance(TimeSpan.FromMinutes(SeatHold.PendingHoldMinutes + 1));
+
+        Assert.Empty(_service.FindTakenSeats([hold], [], []));
+    }
 }

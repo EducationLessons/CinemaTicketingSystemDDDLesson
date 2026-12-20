@@ -32,6 +32,16 @@ Authorization: Bearer {{accessToken}}
     client.test("Seats are held", () => client.assert(response.status === 204, "Expected 204, got " + response.status));
 %}
 
+### 1b. Seat map of the screening (Ticketing's read model): A1 and B1 are taken now
+GET {{HostAddress}}/api/v1/ticketing/shows/{{scheduleId}}/seats?screeningDate={{screeningDate}}
+Accept: application/json
+Authorization: Bearer {{accessToken}}
+
+> {%
+    const taken = response.body.seats.filter(seat => !seat.isAvailable).map(seat => seat.row + seat.number);
+    client.test("Held seats are shown as taken", () => client.assert(response.status === 200 && taken.includes("A1") && taken.includes("B1"), "Taken seats: " + taken));
+%}
+
 ### 2. Confirm the seat holds (starts the hold timer)
 POST {{HostAddress}}/api/v1/ticketing/seatholds/confirm
 Accept: application/json

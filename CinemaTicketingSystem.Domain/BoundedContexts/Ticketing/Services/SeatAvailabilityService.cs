@@ -54,6 +54,24 @@ public class SeatAvailabilityService : IDomainService
         return DomainResult.Success();
     }
 
+    /// <summary>
+    ///     The seats nobody else can take right now, as a customer sees them before choosing: sold, being bought,
+    ///     reserved or held. The same rule as <see cref="EnsureSeatsAreFree" />, without a customer of its own.
+    /// </summary>
+    public IReadOnlySet<SeatPosition> FindTakenSeats(
+        IReadOnlyCollection<SeatHold> seatHoldsOfScreening,
+        IReadOnlyCollection<TicketIssuance> issuancesOfScreening,
+        IReadOnlyCollection<Reservation> confirmedReservationsOfScreening)
+    {
+        return issuancesOfScreening
+            .Where(issuance => issuance.IsConfirmed() || issuance.IsAwaitingPayment())
+            .SelectMany(issuance => issuance.TicketList.Select(ticket => ticket.SeatPosition))
+            .Concat(confirmedReservationsOfScreening.SelectMany(reservation =>
+                reservation.ReservationSeatList.Select(seat => seat.SeatPosition)))
+            .Concat(seatHoldsOfScreening.Where(hold => !hold.IsExpired()).Select(hold => hold.SeatPosition))
+            .ToHashSet();
+    }
+
     /// <summary>Seats of the hall that are neither sold, nor being bought, nor reserved.</summary>
     public int CountAvailableSeats(
         int hallSeatCount,
