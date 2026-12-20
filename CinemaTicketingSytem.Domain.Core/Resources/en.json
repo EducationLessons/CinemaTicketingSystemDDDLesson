@@ -52,5 +52,6 @@
   "Schedule:InvalidScreeningPeriod": "The last screening date must not be before the first.",
   "Purchase:PaymentWindowExpired": "The payment time for these tickets has expired.",
   "Purchase:PaymentDeclined": "The payment was declined.",
+  "Purchase:InsufficientFunds": "The card has insufficient funds. Try again with another card.",
   "Common:ConcurrentChange": "The data was changed by another request at the same moment. Please try again."
 }

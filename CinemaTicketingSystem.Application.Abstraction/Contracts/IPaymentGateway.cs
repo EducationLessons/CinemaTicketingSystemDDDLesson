@@ -4,6 +4,11 @@ public record PaymentCard(string Number, string HolderName, string ExpirationDat
 
 public record PaymentResult(bool IsApproved, string? PaymentReference, string? DeclineReason)
 {
+    /// <summary>The decline reason a provider gives when the card has not enough money.</summary>
+    public const string InsufficientFundsReason = "insufficient_funds";
+
+    public bool IsInsufficientFunds => !IsApproved && DeclineReason == InsufficientFundsReason;
+
     public static PaymentResult Approved(string paymentReference)
     {
         return new PaymentResult(true, paymentReference, null);

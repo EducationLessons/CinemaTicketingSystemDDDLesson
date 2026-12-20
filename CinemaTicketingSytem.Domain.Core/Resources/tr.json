@@ -52,5 +52,6 @@
   "Schedule:InvalidScreeningPeriod": "Son gösterim tarihi ilkinden önce olamaz.",
   "Purchase:PaymentWindowExpired": "Bu biletler için ödeme süresi doldu.",
   "Purchase:PaymentDeclined": "Ödeme reddedildi.",
+  "Purchase:InsufficientFunds": "Kartın bakiyesi yetersiz. Başka bir kartla tekrar deneyin.",
   "Common:ConcurrentChange": "Veri aynı anda başka bir istek tarafından değiştirildi. Lütfen tekrar deneyin."
 }

@@ -1,0 +1,49 @@
+@page
+@model CinemaTicketingSystem.Web.Pages.My.ReservationsModel
+@{
+    ViewData["Title"] = "Rezervasyonlarım";
+}
+
+<section class="page-head">
+    <h1>Rezervasyonlarım</h1>
+    <p class="lede">Rezerve ettiğiniz koltuklar seanstan 4 saat öncesine kadar sizin; o zamana kadar satın alabilirsiniz.</p>
+</section>
+
+@if (Model.Reservations.Count == 0)
+{
+    <div class="empty" data-testid="no-reservations">
+        <h2>Rezervasyonunuz yok</h2>
+        <p><a asp-page="/Index">Bir seans seçip koltuk rezerve edin.</a></p>
+    </div>
+}
+
+<div class="list">
+    @foreach (MyReservation reservation in Model.Reservations)
+    {
+        (string text, string css) = ReservationsModel.Describe(reservation.Status);
+        <article class="list-item" data-testid="reservation" data-id="@reservation.ReservationId">
+            <div class="list-main">
+                <h2>@(reservation.MovieTitle ?? "Film")</h2>
+                <p>@reservation.ScreeningDate.ToString("d MMMM yyyy, dddd")@(reservation.StartTime is { } start ? $" · {start:HH\\:mm}" : "")</p>
+                <p class="seat-chips">@foreach (Seat seat in reservation.Seats) { <span class="chip">@seat.Label</span> }</p>
+                @if (reservation.Status == "Confirmed" && reservation.ExpirationTime is { } expires)
+                {
+                    <p class="hint">Son satın alma: @expires.ToLocalTime().ToString("d MMMM HH:mm")</p>
+                }
+            </div>
+            <div class="list-side">
+                <span class="status @css" data-testid="reservation-status" data-status="@reservation.Status">@text</span>
+                @if (reservation.TicketPrice is { } price)
+                {
+                    <strong>@(new Money(price.Amount * reservation.Seats.Count, price.Currency))</strong>
+                }
+                @if (reservation.Status == "Confirmed")
+                {
+                    <form method="post" asp-page-handler="Buy" asp-route-reservationId="@reservation.ReservationId">
+                        <button type="submit" class="btn btn-accent btn-sm" data-testid="buy-reservation">Satın al</button>
+                    </form>
+                }
+            </div>
+        </article>
+    }
+</div>

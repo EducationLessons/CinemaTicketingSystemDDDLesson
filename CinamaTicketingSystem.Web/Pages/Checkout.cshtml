@@ -1,0 +1,59 @@
+@page "/checkout/{id:guid}"
+@model CheckoutModel
+@{
+    ViewData["Title"] = "Ödeme";
+    MyIssuance issuance = Model.Issuance!;
+}
+
+<section class="page-head">
+    <h1>Ödeme</h1>
+    <p class="lede">Biletleriniz siz ödeyene kadar sizin için ayrıldı@(issuance.PaymentDueUtc is { } due ? $"; son ödeme {due.ToLocalTime():HH:mm}" : "").</p>
+</section>
+
+<div class="checkout">
+    <section class="order" data-testid="order-summary">
+        <h2>@(issuance.MovieTitle ?? "Film")</h2>
+        <p>@issuance.ScreeningDate.ToString("d MMMM yyyy, dddd")@(issuance.StartTime is { } start ? $" · {start:HH\\:mm}" : "")</p>
+        <p class="seat-chips">@foreach (Seat seat in issuance.Seats) { <span class="chip">@seat.Label</span> }</p>
+        <p class="order-total"><span>Ödenecek tutar</span><strong data-testid="order-total">@issuance.TotalPrice</strong></p>
+    </section>
+
+    <form method="post" class="card-form" novalidate>
+        @if (Model.PaymentError is not null)
+        {
+            <div class="alert alert-danger" role="alert" data-testid="payment-error">@Model.PaymentError</div>
+        }
+        <div class="field">
+            <label asp-for="Card.HolderName"></label>
+            <input asp-for="Card.HolderName" autocomplete="cc-name" data-testid="card-holder"/>
+            <span asp-validation-for="Card.HolderName" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Card.Number"></label>
+            <input asp-for="Card.Number" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" data-testid="card-number"/>
+            <span asp-validation-for="Card.Number" class="field-error"></span>
+        </div>
+        <div class="field-pair">
+            <div class="field">
+                <label asp-for="Card.Expiration"></label>
+                <input asp-for="Card.Expiration" autocomplete="cc-exp" placeholder="12/29" data-testid="card-expiration"/>
+                <span asp-validation-for="Card.Expiration" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Card.SecurityCode"></label>
+                <input asp-for="Card.SecurityCode" inputmode="numeric" autocomplete="cc-csc" data-testid="card-cvc"/>
+                <span asp-validation-for="Card.SecurityCode" class="field-error"></span>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-accent w-100" data-testid="pay-button">@issuance.TotalPrice öde</button>
+
+        <details class="test-cards">
+            <summary>Test kartları</summary>
+            <dl>
+                <div><dt>4111 1111 1111 1111</dt><dd>Ödeme onaylanır</dd></div>
+                <div><dt>4000 0000 0000 9995</dt><dd>Yetersiz bakiye</dd></div>
+                <div><dt>4000 0000 0000 0002</dt><dd>Kart reddedilir</dd></div>
+            </dl>
+        </details>
+    </form>
+</div>

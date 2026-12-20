@@ -6,6 +6,8 @@ using CinemaTicketingSystem.Presentation.API.Ticketing.Reservation.Reserve;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Cancel;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Confirm;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Create;
+using CinemaTicketingSystem.Presentation.API.Ticketing.My;
+using CinemaTicketingSystem.Presentation.API.Ticketing.Show.GetAll;
 using CinemaTicketingSystem.Presentation.API.Ticketing.Show.GetSeats;
 using CinemaTicketingSystem.Presentation.API.Ticketing.TicketIssuance.Create;
 using CinemaTicketingSystem.Presentation.API.Ticketing.TicketIssuance.CreateFromReservation;
@@ -22,7 +24,9 @@ public static class TicketingEndpointExt
     {
         app.MapGroup("api/v{version:apiVersion}/ticketing").WithTags("ticketing")
             .WithApiVersionSet(apiVersionSet)
+            .GetBookableShowsGroupItemEndpoint()
             .GetShowSeatsGroupItemEndpoint()
+            .MyTicketsGroupItemEndpoints()
             .ReserveSeatsGroupItemEndpoint()
             .ConfirmReservationGroupItemEndpoint()
             .PurchaseTicketsGroupItemEndpoint()

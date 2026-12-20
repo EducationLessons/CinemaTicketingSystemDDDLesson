@@ -1,0 +1,42 @@
+@page
+@model CinemaTicketingSystem.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Kayıt ol";
+}
+
+<section class="auth">
+    <h1>Kayıt ol</h1>
+    <p class="lede">Bir dakikada hesap açın, biletinizi alın.</p>
+    <form method="post" novalidate>
+        @if (Model.RegisterError is not null)
+        {
+            <div class="alert alert-danger" role="alert" data-testid="register-error">@Model.RegisterError</div>
+        }
+        <input type="hidden" asp-for="ReturnUrl"/>
+        <div class="field-pair">
+            <div class="field">
+                <label asp-for="Input.FirstName"></label>
+                <input asp-for="Input.FirstName" autocomplete="given-name" data-testid="register-first-name"/>
+                <span asp-validation-for="Input.FirstName" class="field-error"></span>
+            </div>
+            <div class="field">
+                <label asp-for="Input.LastName"></label>
+                <input asp-for="Input.LastName" autocomplete="family-name" data-testid="register-last-name"/>
+                <span asp-validation-for="Input.LastName" class="field-error"></span>
+            </div>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Email"></label>
+            <input asp-for="Input.Email" autocomplete="email" data-testid="register-email"/>
+            <span asp-validation-for="Input.Email" class="field-error"></span>
+        </div>
+        <div class="field">
+            <label asp-for="Input.Password"></label>
+            <input asp-for="Input.Password" autocomplete="new-password" data-testid="register-password"/>
+            <span asp-validation-for="Input.Password" class="field-error"></span>
+            <small class="hint">8–12 karakter; büyük harf, küçük harf, rakam ve sembol içersin.</small>
+        </div>
+        <button type="submit" class="btn btn-accent w-100" data-testid="register-submit">Hesap oluştur</button>
+    </form>
+    <p class="auth-switch">Zaten hesabınız var mı? <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Giriş yapın</a></p>
+</section>

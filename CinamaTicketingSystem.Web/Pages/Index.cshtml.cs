@@ -1,12 +1,16 @@
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
+using CinemaTicketingSystem.Web.Services;
 
-namespace CinamaTicketingSystem.Web.Pages;
+namespace CinemaTicketingSystem.Web.Pages;
 
-public class IndexModel:PageModel
+public class IndexModel(CinemaApiClient api) : AppPageModel
 {
-    public void OnGet()
-    {
+    public List<ShowSummary> Shows { get; private set; } = [];
+    public string? LoadError { get; private set; }
 
+    public async Task OnGetAsync()
+    {
+        ApiResult<List<ShowSummary>> result = await api.GetShowsAsync();
+        if (result.IsSuccess) Shows = result.Data ?? [];
+        else LoadError = result.Error;
     }
 }

@@ -47,8 +47,11 @@ public class PurchaseAppService(
                 request.CardSecurityNumber),
             paymentRequest.AmountDue.Amount, paymentRequest.AmountDue.Currency);
 
+        // Nothing is recorded for a refused card: the tickets keep waiting for payment and can be paid with
+        // another card until the payment window closes.
         if (!payment.IsApproved)
-            return appDependencyService.LocalizeError.Error(ErrorCodes.PaymentDeclined,
+            return appDependencyService.LocalizeError.Error(
+                payment.IsInsufficientFunds ? ErrorCodes.PaymentInsufficientFunds : ErrorCodes.PaymentDeclined,
                 HttpStatusCode.PaymentRequired);
 
         Domain.BoundedContexts.Purchases.Purchase purchase = new(payerId, paymentRequest.AmountDue,

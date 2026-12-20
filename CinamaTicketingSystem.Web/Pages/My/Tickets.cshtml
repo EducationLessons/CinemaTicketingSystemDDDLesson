@@ -1,0 +1,52 @@
+@page
+@model CinemaTicketingSystem.Web.Pages.My.TicketsModel
+@{
+    ViewData["Title"] = "Biletlerim";
+}
+@section Head {
+    @if (Model.WaitingForConfirmation)
+    {
+        <meta http-equiv="refresh" content="2"/>
+    }
+}
+
+<section class="page-head">
+    <h1>Biletlerim</h1>
+    <p class="lede">Satın aldığınız ve ödemesini beklediğiniz biletler.</p>
+</section>
+
+@if (Model.WaitingForConfirmation)
+{
+    <div class="alert alert-info" data-testid="confirming">Ödemeniz alındı, biletleriniz onaylanıyor. Sayfa kendiliğinden yenilenecek.</div>
+}
+
+@if (Model.Issuances.Count == 0)
+{
+    <div class="empty" data-testid="no-tickets">
+        <h2>Henüz biletiniz yok</h2>
+        <p><a asp-page="/Index">Vizyondaki filmlere göz atın.</a></p>
+    </div>
+}
+
+<div class="list">
+    @foreach (MyIssuance issuance in Model.Issuances)
+    {
+        (string text, string css) = TicketsModel.Describe(issuance.Status);
+        <article class="list-item" data-testid="issuance" data-id="@issuance.TicketIssuanceId">
+            <div class="list-main">
+                <h2>@(issuance.MovieTitle ?? "Film")</h2>
+                <p>@issuance.ScreeningDate.ToString("d MMMM yyyy, dddd")@(issuance.StartTime is { } start ? $" · {start:HH\\:mm}" : "")
+                    @if (issuance.ReservationId is not null) { <span class="tag">Rezervasyondan</span> }</p>
+                <p class="seat-chips" data-testid="issuance-seats">@foreach (Seat seat in issuance.Seats) { <span class="chip">@seat.Label</span> }</p>
+            </div>
+            <div class="list-side">
+                <span class="status @css" data-testid="issuance-status" data-status="@issuance.Status">@text</span>
+                <strong>@issuance.TotalPrice</strong>
+                @if (issuance.Status == IssuanceStatus.AwaitingPayment)
+                {
+                    <a class="btn btn-accent btn-sm" asp-page="/Checkout" asp-route-id="@issuance.TicketIssuanceId" data-testid="go-pay">Ödemeye git</a>
+                }
+            </div>
+        </article>
+    }
+</div>

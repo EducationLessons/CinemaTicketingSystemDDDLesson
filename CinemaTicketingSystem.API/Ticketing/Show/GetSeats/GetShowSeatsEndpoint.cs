@@ -20,7 +20,9 @@ public static class GetShowSeatsEndpoint
                         [FromServices] IShowSeatsAppService showSeatsAppService) =>
                     (await showSeatsAppService.GetSeats(scheduledMovieShowId, screeningDate)).ToGenericResult())
             .WithName("GetShowSeats")
-            .MapToApiVersion(1, 0);
+            .MapToApiVersion(1, 0)
+            // The seat map is shown before the customer signs in; taking a seat needs an account.
+            .AllowAnonymous();
 
         return group;
     }

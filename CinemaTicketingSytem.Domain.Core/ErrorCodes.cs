@@ -54,6 +54,7 @@ public static class ErrorCodes
 
     public const string PaymentWindowExpired = "Purchase:PaymentWindowExpired";
     public const string PaymentDeclined = "Purchase:PaymentDeclined";
+    public const string PaymentInsufficientFunds = "Purchase:InsufficientFunds";
     public const string TicketIssuanceAlreadyPaid = "Purchase:TicketIssuanceAlreadyPaid";
     public const string PurchasePriceMismatch = "Purchase:PriceMismatch";
 

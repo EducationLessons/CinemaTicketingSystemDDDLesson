@@ -1,10 +1,44 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Vizyondakiler";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="page-head">
+    <h1>Vizyondakiler</h1>
+    <p class="lede">Bir seans seçin, koltuğunuzu haritadan işaretleyin; hemen satın alın ya da rezerve edip sonra ödeyin.</p>
+</section>
+
+@if (Model.LoadError is not null)
+{
+    <div class="alert alert-danger" data-testid="alert-error">@Model.LoadError</div>
+}
+else if (Model.Shows.Count == 0)
+{
+    <div class="empty" data-testid="no-shows">
+        <h2>Şu anda bilet satılan seans yok</h2>
+        <p>Programa yeni filmler eklendiğinde burada görünecek.</p>
+    </div>
+}
+else
+{
+    <div class="show-grid">
+        @foreach (ShowSummary show in Model.Shows)
+        {
+            <article class="show-card" data-testid="show-card" data-title="@show.MovieTitle">
+                <div class="show-time">
+                    <span class="time">@show.StartTime.ToString("HH:mm")</span>
+                    <span class="until">– @show.EndTime.ToString("HH:mm")</span>
+                </div>
+                <h2 class="show-title">@(show.MovieTitle ?? "Film bilgisi yükleniyor")</h2>
+                <dl class="show-facts">
+                    <div><dt>Gösterim</dt><dd>@show.FirstBookableDate.ToString("d MMM") – @show.LastScreeningDate.ToString("d MMM yyyy")</dd></div>
+                    <div><dt>Bilet</dt><dd>@show.TicketPrice</dd></div>
+                    <div><dt>Salon</dt><dd>@show.HallSeatCount koltuk</dd></div>
+                </dl>
+                <a class="btn btn-accent" data-testid="choose-seats"
+                   asp-page="/Shows/Detail" asp-route-id="@show.ScheduledMovieShowId">Koltuk seç</a>
+            </article>
+        }
+    </div>
+}
