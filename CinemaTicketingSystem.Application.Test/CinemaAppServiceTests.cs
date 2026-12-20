@@ -1,5 +1,8 @@
-﻿using CinemaTicketingSystem.Application.Contracts.Catalog.Cinema;
+﻿using System.Net;
+using CinemaTicketingSystem.Application.Contracts.Catalog.Cinema;
 using CinemaTicketingSystem.Application.Test.core;
+using CinemaTicketingSystem.SharedKernel;
+using CinemaTicketingSystem.SharedKernel.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace CinemaTicketingSystem.Application.Test;
@@ -27,16 +30,18 @@ public class CinemaAppServiceTests : BaseIntegrationTest
     }
 
     [Fact]
-    public async Task GetAsync_WithNonExistentCinema_ShouldReturnError()
+    public async Task GetAsync_WithNonExistentCinema_ShouldThrowCinemaNotFound()
     {
         // Arrange
         var nonExistentCinemaId = Guid.NewGuid();
 
         // Act
-        var result = await _cinemaAppService.GetAsync(nonExistentCinemaId);
+        var exception = await Assert.ThrowsAsync<UserFriendlyException>(() =>
+            _cinemaAppService.GetAsync(nonExistentCinemaId));
 
         // Assert
-        Assert.True(result.IsFail);
+        Assert.Equal(ErrorCodes.CinemaNotFound, exception.ErrorCode);
+        Assert.Equal(HttpStatusCode.NotFound, exception.StatusCode);
     }
 
     [Fact]

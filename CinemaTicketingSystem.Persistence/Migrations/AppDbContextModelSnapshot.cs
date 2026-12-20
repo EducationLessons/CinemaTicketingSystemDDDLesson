@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261217223721_AddScreeningPeriodPaymentWindowAndPaymentRequests";
+    public override string LastMigrationId => "20261220124249_AddTicketingShowMovies";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -425,6 +425,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("ScheduledMovieShows", "Ticketing");
+            });
+
+        modelBuilder.Entity("CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Shows.ShowMovie", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("nvarchar(200)");
+
+                b.HasKey("Id");
+
+                b.ToTable("ShowMovies", "Ticketing");
             });
 
         modelBuilder.Entity("CinemaTicketingSystem.Infrastructure.Persistence.Accounts.AppRole", b =>

@@ -32,7 +32,7 @@ Bounded context, bir modelin ve o modelin dilinin geçerli olduğu sınırdır. 
 |---|---|---|---|
 | **Catalog** | Sinema, salon, koltuk ve film tanımları | `Cinema`, `Movie` | Katalog |
 | **Scheduling** | Filmi salonun programına koymak | `Schedule`, `MovieSnapshot`, `CinemaHallSnapshot` | Program |
-| **Ticketing** | Koltuk tutma, rezervasyon, bilet | `SeatHold`, `Reservation`, `TicketIssuance`, `ScheduledMovieShow` | Bilet satışı |
+| **Ticketing** | Koltuk tutma, rezervasyon, bilet | `SeatHold`, `Reservation`, `TicketIssuance`, `ScheduledMovieShow`, `ShowMovie` | Bilet satışı |
 | **Purchases** | Ödeme almak | `Purchase`, `PaymentRequest` | Ödeme |
 | **Accounts** | Kullanıcı ve oturum | `User`, `RefreshToken` | Kimlik |
 
@@ -57,7 +57,7 @@ Sınırın doğru yerde olduğunun işareti, aynı kelimenin iki tarafta farklı
 
 | Kelime | Catalog'da | Scheduling'de | Ticketing'de |
 |---|---|---|---|
-| Film | Başlık, poster, açıklama, süre, gösterim tarihleri (`Movie`) | Yalnızca süre ve teknoloji (`MovieSnapshot`) | Yalnızca bir kimlik (`MovieId`) |
+| Film | Başlık, poster, açıklama, süre, gösterim tarihleri (`Movie`) | Yalnızca süre ve teknoloji (`MovieSnapshot`) | Yalnızca kimlik ve başlık (`ShowMovie`) |
 | Salon | Ad, koltuklar, koltuk tipleri (`CinemaHall`) | Koltuk sayısı, teknoloji, koltuk düzeni (`CinemaHallSnapshot`) | Gösterimin koltuk listesi (`ScheduledMovieShow.HallSeats`) |
 | Koltuk | Tipi olan bir nesne: Regular, VIP, Accessible (`Seat`) | — | Bir konum: sıra ve numara (`SeatPosition`) |
 

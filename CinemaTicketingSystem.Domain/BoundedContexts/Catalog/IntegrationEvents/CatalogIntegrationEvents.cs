@@ -16,9 +16,13 @@ public record CinemaHallCreatedIntegrationEvent(
     short SeatCount,
     string[] Seats) : IIntegrationEvent;
 
-/// <summary>Catalog -> Scheduling: a movie was added to the catalogue.</summary>
+/// <summary>
+///     Catalog -> every subscriber (Open Host Service): a movie was added to the catalogue. Catalog publishes one
+///     general contract and does not know who consumes it; Scheduling and Ticketing each keep their own copy.
+/// </summary>
 public record MovieCreatedIntegrationEvent(
     Guid MovieId,
+    string Title,
     double DurationMinutes,
     int SupportedTechnology,
     DateOnly? EarliestScreeningDate) : IIntegrationEvent;

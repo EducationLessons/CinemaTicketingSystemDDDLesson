@@ -12,10 +12,12 @@ Görsel özet: [events-infographic.svg](events-infographic.svg) · Context iliş
 | Handler arayüzü | `IDomainEventHandler<T>` | `IIntegrationEventHandler<T>` |
 | Handler hata verirse | İşlemin tamamı geri alınır | 3 deneme, sonra `cinema-ticketing.dead-letter` kuyruğu |
 | İçerik | Domain tipleri (`SeatPosition`, `Duration` ...) | Yalnızca ilkel tipler |
-| Nerede tanımlı | `CinemaTicketingSystem.Domain/BoundedContexts/**/DomainEvents` | `CinemaTicketingSystem.Application.Abstraction/IntegrationEvents` |
+| Nerede tanımlı | `CinemaTicketingSystem.Domain/BoundedContexts/**/DomainEvents` | `CinemaTicketingSystem.Domain/BoundedContexts/{Context}/IntegrationEvents` |
+| Aggregate nasıl üretir | `AddDomainEvent(...)` | `AddIntegrationEvent(...)` |
 
-Aggregate'ler yalnızca domain event üretir. Başka bir context'in bilmesi gereken bir şey olduğunda, application
-katmanındaki bir domain event handler'ı onu integration event'e çevirip outbox'a yazar.
+Aggregate'ler iki tür event'i de kendileri üretir. Başka bir context'in bilmesi gereken bir şey olduğunda aggregate
+`AddIntegrationEvent` çağırır; arada çeviri yapan bir handler yoktur. Kayıt sırasında
+`IntegrationEventsToOutboxInterceptor` bu event'leri outbox tablosuna yazar.
 
 ## Integration event'ler
 
@@ -25,7 +27,7 @@ Context'ler arasında senkron çağrı yoktur.
 | Event | Tetikleyen | Kimden → kime | Alıcıda ne olur |
 |---|---|---|---|
 | `CinemaHallCreatedIntegrationEvent` | Sinemaya salon ekleme (`POST /catalogs/cinemas/{id}/hall`) | Catalog → Scheduling | Salonun kopyası oluşur: koltuk sayısı, teknoloji, koltuk düzeni |
-| `MovieCreatedIntegrationEvent` | Film ekleme (`POST /catalogs/movies`) | Catalog → Scheduling | Filmin kopyası oluşur: süre, teknoloji, en erken gösterim tarihi |
+| `MovieCreatedIntegrationEvent` | Film ekleme (`POST /catalogs/movies`) | Catalog → Scheduling, Ticketing | İki abone, iki kopya. Scheduling: süre, teknoloji, en erken gösterim tarihi (`MovieSnapshot`). Ticketing: başlık (`ShowMovie`) |
 | `MovieScheduledIntegrationEvent` | Filmi salona programlama (`POST /schedules/halls/{id}/movies`) | Scheduling → Ticketing | Gösterimin kopyası oluşur: saat, gösterim günleri, bilet fiyatı, salonun koltukları |
 | `TicketIssuanceCreatedIntegrationEvent` | Bilet kesme (`POST /ticketing/issuance`, `.../reservation/{id}/issuance`) | Ticketing → Purchases | Ödeme talebi oluşur: kim, ne kadar, ne zamana kadar |
 | `TicketIssuanceCancelledIntegrationEvent` | Ödenmeyen kesimin iptali (arka plan işi ya da yeni kesim sırasında) | Ticketing → Purchases | Ödeme talebi iptal edilir; artık ödenemez |
@@ -48,32 +50,41 @@ senaryolarındaki 1,5 saniyelik dört bekleme bu yüzden var.
 
 | Adım | Nerede | Log satırı |
 |---|---|---|
-| 1. Domain event handler'ı event'i outbox'a yazar (iş değişikliğiyle aynı transaction) | `IntegrationEventOutbox` | `stored in outbox` |
-| 2. Yayıncı satırı RabbitMQ'ya gönderir | `OutboxPublisherHostedService` | `publishing to RabbitMQ` |
-| 3. Tüketici mesajı alır | `RabbitMqConsumerHostedService` | `received from RabbitMQ` |
-| 4. Broker teslimi onaylar, outbox satırı kapanır | `OutboxPublisherHostedService` | `confirmed by RabbitMQ, outbox row closed` |
-| 5. Handler çalışır | `IIntegrationEventHandler<T>` | `handled by ...` |
+| 1. Aggregate event'i kendi listesine ekler | `AggregateRoot.AddIntegrationEvent()` | — |
+| 2. Kayıttan hemen önce event outbox'a yazılır (iş değişikliğiyle aynı transaction) | `IntegrationEventsToOutboxInterceptor` | `stored in outbox` |
+| 3. Yayıncı satırı RabbitMQ'ya gönderir | `OutboxPublisherHostedService` | `publishing to RabbitMQ` |
+| 4. Tüketici mesajı alır | `RabbitMqConsumerHostedService` | `received from RabbitMQ` |
+| 5. Broker teslimi onaylar, outbox satırı kapanır | `OutboxPublisherHostedService` | `confirmed by RabbitMQ, outbox row closed` |
+| 6. Handler çalışır | `IIntegrationEventHandler<T>` | `handled by ...` |
+
+Hangi aggregate hangi integration event'i üretir:
+
+| Event | Aggregate ve metot |
+|---|---|
+| `CinemaHallCreatedIntegrationEvent` | `Cinema.AddHall()` |
+| `MovieCreatedIntegrationEvent` | `new Movie(...)` |
+| `MovieScheduledIntegrationEvent` | `new Schedule(...)` |
+| `TicketIssuanceCreatedIntegrationEvent` | `TicketIssuance.Issue()` |
+| `TicketIssuanceCancelledIntegrationEvent` | `TicketIssuance.Cancel()` |
+| `PurchaseRejectedIntegrationEvent` | `TicketIssuance.ConfirmPayment()`, ödemesi gelen kesim iptal edilmişse |
+| `PurchaseCreatedIntegrationEvent` | `new Purchase(...)` |
 
 Exchange `cinema-ticketing.integration-events` (direct), routing key event tipinin adı, kuyruk
-`cinema-ticketing.{EventAdı}`. RabbitMQ kapalıysa satır outbox'ta bekler; mesaj en az bir kez teslim edilir, bu
-yüzden tüketiciler aynı mesajı iki kez aldığında ikinciyi etkisiz geçer.
+`cinema-ticketing.{EventAdı}`. Bir event'in ikinci abonesi kendi kuyruğunu alır:
+`cinema-ticketing.{EventAdı}.{Abone}` (örnek: `cinema-ticketing.MovieCreatedIntegrationEvent.Ticketing`).
+RabbitMQ kapalıysa satır outbox'ta bekler; mesaj en az bir kez teslim edilir, bu yüzden tüketiciler aynı mesajı iki
+kez aldığında ikinciyi etkisiz geçer.
 
 ## Domain event'ler
 
-21 tane var. Sekizinin handler'ı var; kalan 13'ü yalnızca loglanır.
+15 tane var. İkisinin handler'ı var; kalan 13'ü yalnızca loglanır. Hepsi tek context'in içinde kalır.
 
 ### Handler'ı olanlar
 
 | Event | Aggregate ve metot | Tetikleyen | Handler ne yapar |
 |---|---|---|---|
-| `CinemaHallCreatedEvent` | `Cinema.AddHall()` | Salon ekleme | `CinemaHallCreatedIntegrationEvent`'i outbox'a yazar |
-| `MovieCreatedEvent` | `new Movie(...)` | Film ekleme | `MovieCreatedIntegrationEvent`'i outbox'a yazar |
-| `MovieScheduledEvent` | `new Schedule(...)` | Filmi salona programlama | Salon kopyasından koltukları alıp `MovieScheduledIntegrationEvent`'i outbox'a yazar |
-| `TicketIssuanceCreatedEvent` | `new TicketIssuance(...)` | Bilet kesme | Tutarı ve ödeme süresini alıp `TicketIssuanceCreatedIntegrationEvent`'i outbox'a yazar |
-| `TicketIssuanceCancelledEvent` | `TicketIssuance.Cancel()` | Ödeme süresi dolan kesimin iptali | `TicketIssuanceCancelledIntegrationEvent`'i outbox'a yazar |
 | `TicketIssuanceConfirmedEvent` | `TicketIssuance.Confirm()` | `PurchaseCreatedIntegrationEvent` tüketildiğinde | Bilet rezervasyondan geldiyse rezervasyonu `Completed` yapar |
 | `ReservationConfirmedEvent` | `Reservation.Confirm()` | Rezervasyon onayı | Rezerve edilen koltukların hold'larını siler |
-| `PurchaseCreatedEvent` | `new Purchase(...)` | Ödeme | `PurchaseCreatedIntegrationEvent`'i outbox'a yazar |
 
 ### Yalnızca loglananlar
 
@@ -113,9 +124,7 @@ Handler başka bir aggregate'i değiştirip yeni event üretebilir; dağıtım, 
 Bilet kesme (`POST /ticketing/issuance`):
 
 ```
-[DomainEvent] TicketIssuanceCreatedEvent raised, 1 handler(s): {...}
 [IntegrationEvent] TicketIssuanceCreatedIntegrationEvent stored in outbox (<id>): {"ticketIssuanceId":"...","amount":200.00,"currency":"TRY","paymentDueUtc":"..."}
-[DomainEvent] TicketIssuanceCreatedEvent handled by TicketIssuanceCreatedEventHandler
 [IntegrationEvent] TicketIssuanceCreatedIntegrationEvent publishing to RabbitMQ (<id>)
 [IntegrationEvent] TicketIssuanceCreatedIntegrationEvent received from RabbitMQ (<id>)
 [IntegrationEvent] TicketIssuanceCreatedIntegrationEvent confirmed by RabbitMQ, outbox row closed (<id>)
@@ -126,9 +135,7 @@ Bilet kesme (`POST /ticketing/issuance`):
 
 ```
 [Payment] charged 200.00 TRY on card ending 1111 (pay_...)
-[DomainEvent] PurchaseCreatedEvent raised, 1 handler(s): {...}
 [IntegrationEvent] PurchaseCreatedIntegrationEvent stored in outbox (<id>): {...}
-[DomainEvent] PurchaseCreatedEvent handled by PurchaseCreatedEventHandler
 [IntegrationEvent] PurchaseCreatedIntegrationEvent publishing to RabbitMQ (<id>)
 [IntegrationEvent] PurchaseCreatedIntegrationEvent received from RabbitMQ (<id>)
 [IntegrationEvent] PurchaseCreatedIntegrationEvent confirmed by RabbitMQ, outbox row closed (<id>)

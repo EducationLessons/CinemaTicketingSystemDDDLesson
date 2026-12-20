@@ -13,7 +13,7 @@ public sealed class RabbitMqOptions
     /// <summary>Direct exchange every integration event is published to; the routing key is the event type name.</summary>
     public string ExchangeName { get; set; } = "cinema-ticketing.integration-events";
 
-    /// <summary>Queue names are built as "{QueuePrefix}.{EventTypeName}".</summary>
+    /// <summary>Queue names are built as "{QueuePrefix}.{EventTypeName}" (plus ".{Subscriber}" when named).</summary>
     public string QueuePrefix { get; set; } = "cinema-ticketing";
 
     /// <summary>Fanout exchange a queue sends a message to when its handler failed on every attempt.</summary>

@@ -29,8 +29,7 @@ sequenceDiagram
     participant SCH as Scheduling
 
     C->>CAT: POST /catalogs/cinemas/{id}/hall
-    CAT->>CAT: cinema.AddHall(hall)<br/>→ CinemaHallCreatedEvent (domain event)
-    CAT->>CAT: handler: integration event'e çevir
+    CAT->>CAT: cinema.AddHall(hall)<br/>→ CinemaHallCreatedIntegrationEvent
     CAT->>DB: tek transaction:<br/>salon + outbox satırı
     CAT-->>C: 204
     OB->>DB: bekleyen outbox satırlarını oku
@@ -43,41 +42,30 @@ sequenceDiagram
 
 ### Adım adım, kodla
 
-**1. Aggregate bir domain event üretir.** Catalog'un domain kodu başka context'lerin varlığından habersizdir.
+**1. Aggregate integration event'i kendisi üretir.** Arada çeviri yapan bir handler yoktur. Catalog kimin
+dinlediğini bilmez; yalnızca "bir salon eklendi" der.
 
 ```csharp
 // Cinema.cs
 public void AddHall(CinemaHall hall)
 {
     // ... kurallar
-    cinemaHalls.Add(hall);
-    AddDomainEvent(new CinemaHallCreatedEvent(hall.Id, hall.SupportedTechnologies, hall.Capacity,
-        SeatLayout.From(hall.Seats.Select(seat => seat.SeatPosition))));
-}
-```
-
-**2. Application katmanındaki handler onu integration event'e çevirir.** "Bunu dışarıya duyurmalı mıyım, hangi
-biçimde?" kararı domain'in değil application katmanının işidir.
-
-```csharp
-// CinemaHallCreatedEventHandler.cs
-public Task HandleAsync(CinemaHallCreatedEvent message, CancellationToken cancellationToken = default)
-{
-    outbox.Enqueue(new CinemaHallCreatedIntegrationEvent(message.HallId, (int)message.hallTechnology,
-        message.SeatCount, message.Seats.Codes.ToArray()));
-    return Task.CompletedTask;
+    _cinemaHalls.Add(hall);
+    AddIntegrationEvent(new CinemaHallCreatedIntegrationEvent(hall.Id, (int)hall.SupportedTechnologies,
+        hall.Capacity, [.. SeatLayout.From(hall.Seats.Select(seat => seat.SeatPosition)).Codes]));
 }
 ```
 
 Domain tipleri (`ScreeningTechnology`, `SeatLayout`) burada ilkel tiplere dönüşür (`int`, `string[]`).
 
-**3. Event outbox tablosuna, iş değişikliğiyle aynı transaction'da yazılır.** Salon kaydedildiyse event de
-kaydedilmiştir; salon kaydedilemediyse event de yoktur.
+**2. Event outbox tablosuna, iş değişikliğiyle aynı transaction'da yazılır.** Kayıttan hemen önce
+`IntegrationEventsToOutboxInterceptor` aggregate'lerin integration event'lerini toplar ve outbox satırına çevirir.
+Salon kaydedildiyse event de kaydedilmiştir; salon kaydedilemediyse event de yoktur.
 
-**4. Yayıncı satırı RabbitMQ'ya gönderir.** `OutboxPublisherHostedService` bekleyen satırları okur, gönderir,
+**3. Yayıncı satırı RabbitMQ'ya gönderir.** `OutboxPublisherHostedService` bekleyen satırları okur, gönderir,
 broker onaylayınca satırı kapatır.
 
-**5. Tüketici mesajı alır ve kendi modeline çevirir (ACL).**
+**4. Tüketici mesajı alır ve kendi modeline çevirir (ACL).**
 
 ```csharp
 // CinemaHallCreatedIntegrationEventHandler.cs (Scheduling)
@@ -98,6 +86,7 @@ await unitOfWork.SaveChangesAsync(cancellationToken);
 flowchart LR
     A["Salon eklendi<br/>(Catalog)"] -- CinemaHallCreated… --> S1["CinemaHallSnapshot<br/>(Scheduling)"]
     B["Film eklendi<br/>(Catalog)"] -- MovieCreated… --> S2["MovieSnapshot<br/>(Scheduling)"]
+    B -- MovieCreated… --> M["ShowMovie<br/>(Ticketing)"]
     S1 --> P["Film programlandı<br/>(Scheduling)"]
     S2 --> P
     P -- MovieScheduled… --> T["ScheduledMovieShow<br/>(Ticketing)"]
@@ -108,7 +97,9 @@ flowchart LR
 ```
 
 Koltuk düzeni bu zincirde iki kez el değiştirir: Catalog → Scheduling (`CinemaHallCreatedIntegrationEvent`),
-sonra Scheduling → Ticketing (`MovieScheduledIntegrationEvent`). Ticketing, Catalog'u hiç tanımaz.
+sonra Scheduling → Ticketing (`MovieScheduledIntegrationEvent`). Ticketing'in Catalog'dan aldığı tek şey film
+başlığıdır: `MovieCreatedIntegrationEvent`'in iki abonesi vardır (Scheduling ve Ticketing), her biri kendi kopyasını
+tutar. Bu ilişki [context map'te](context-map.md) Open Host Service olarak geçer.
 
 ## 2. Kopya model (snapshot)
 
@@ -119,6 +110,7 @@ Bir context başka bir context'in verisine ihtiyaç duyduğunda ona sormaz; ihti
 | `MovieSnapshot` | Scheduling | Catalog `Movie` | Süre, teknoloji | Seans süresi filme uyuyor mu; salon filmi gösterebilir mi |
 | `CinemaHallSnapshot` | Scheduling | Catalog `CinemaHall` | Koltuk sayısı, teknoloji, koltuk düzeni | IMAX için yeterli koltuk var mı; koltukları Ticketing'e iletmek |
 | `ScheduledMovieShow` | Ticketing | Scheduling `Schedule` | Saat, gösterim günleri, bilet fiyatı, salonun koltukları | Koltuk bu salonda var mı; o gün seans var mı; bilet kaç lira |
+| `ShowMovie` | Ticketing | Catalog `Movie` | Başlık | Bilette film adını göstermek |
 | `PaymentRequest` | Purchases | Ticketing `TicketIssuance` | Kim, ne kadar, ne zamana kadar | Ödeme kabul edilebilir mi |
 
 Kopyanın **kazancı**: Scheduling film programlarken Catalog çalışmıyor olsa da çalışır. Ticketing bilet satarken
@@ -217,20 +209,23 @@ Outbox ve RabbitMQ bir mesajın kaybolmamasını sağlar, ama iki kez gelmesini 
 
 | Parça | Yer |
 |---|---|
-| Integration event tanımları | `CinemaTicketingSystem.Application.Abstraction/IntegrationEvents` |
-| Domain event → integration event çeviren handler'lar | `CinemaTicketingSystem.Application/**/EventHandlers` |
-| Outbox tablosu ve yazıcısı | `CinemaTicketingSystem.Persistence/Outbox` |
+| Integration event tanımları | `CinemaTicketingSystem.Domain/BoundedContexts/{Context}/IntegrationEvents` |
+| Event'i üreten kod | Aggregate'in içinde `AddIntegrationEvent(...)` |
+| Event'i outbox'a yazan interceptor | `CinemaTicketingSystem.Persistence/Interceptors/IntegrationEventsToOutboxInterceptor.cs` |
+| Outbox tablosu | `CinemaTicketingSystem.Persistence/Outbox` |
 | RabbitMQ yayıncısı ve tüketicisi | `CinemaTicketingSystem.ServiceBus` |
 | Tüketici handler'ları (ACL) | `CinemaTicketingSystem.Application/**/IntegrationEventHandlers`, `Ticketing/EventHandlers` |
 | Kayıt (hangi event, hangi handler) | `CinemaTicketingSystem.Host/Extensions/DependencyInjections.Extensions.cs` → `RegisterServiceBus` |
 
-RabbitMQ: exchange `cinema-ticketing.integration-events` (direct), routing key event tipinin adı, her event için
-bir kuyruk: `cinema-ticketing.{EventAdı}`.
+RabbitMQ: exchange `cinema-ticketing.integration-events` (direct), routing key event tipinin adı, her abonelik için
+bir kuyruk: `cinema-ticketing.{EventAdı}`. Aynı event'in ikinci abonesi adıyla ayrılır:
+`cinema-ticketing.{EventAdı}.{Abone}`. Böylece her abone mesajın kendi kopyasını alır.
 
 ## Derste sorulacak sorular
 
 1. Scheduling, film süresini öğrenmek için Catalog'un veritabanı tablosunu okusaydı ne kaybederdik?
 2. Integration event içinde `Duration` sınıfını göndermek neden kötü fikir?
-3. Aggregate neden integration event'i kendisi üretmiyor?
+3. Aggregate integration event'i kendisi üretiyor. Arada application katmanında bir çeviri handler'ı olsaydı ne
+   kazanır, ne kaybederdik?
 4. Bir mesaj iki kez gelirse hangi handler bozulurdu, neden bozulmuyor?
 5. Ödeme ile bilet onayı neden tek transaction'da yapılamıyor? Telafi olmasa hangi durumda müşteri zarar görürdü?

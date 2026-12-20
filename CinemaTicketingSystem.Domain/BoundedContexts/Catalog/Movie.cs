@@ -31,8 +31,8 @@ public class Movie : AggregateRoot<Guid>
 
         if (earliestShowingDate.HasValue) SetEarliestShowingDate(earliestShowingDate.Value);
 
-        // Scheduling keeps a snapshot of every movie.
-        AddIntegrationEvent(new MovieCreatedIntegrationEvent(Id, duration.Minutes, (int)supportedTechnology,
+        // Published for every subscriber: Scheduling and Ticketing each keep their own copy of the movie.
+        AddIntegrationEvent(new MovieCreatedIntegrationEvent(Id, Title, duration.Minutes, (int)supportedTechnology,
             EarliestShowingDate is { } date ? DateOnly.FromDateTime(date) : null));
     }
 

@@ -44,16 +44,14 @@ bu kimlikle tanır (`CustomerId`, `PayerId`). Accounts bir daha sorgulanmaz.
 5. istekte log:
 
 ```
-[DomainEvent] CinemaHallCreatedEvent raised, 1 handler(s): {...}
 [IntegrationEvent] CinemaHallCreatedIntegrationEvent stored in outbox (<id>): {"hallId":"...","supportedTechnologies":3,"seatCount":7,"seats":["A:1",...]}
-[DomainEvent] CinemaHallCreatedEvent handled by CinemaHallCreatedEventHandler
 [IntegrationEvent] CinemaHallCreatedIntegrationEvent publishing to RabbitMQ (<id>)
 [IntegrationEvent] CinemaHallCreatedIntegrationEvent received from RabbitMQ (<id>)
 [IntegrationEvent] CinemaHallCreatedIntegrationEvent confirmed by RabbitMQ, outbox row closed (<id>)
 [IntegrationEvent] CinemaHallCreatedIntegrationEvent handled by CinemaHallCreatedIntegrationEventHandler (<id>)
 ```
 
-İlk üç satır isteğin içinde, aynı transaction'da olur. Son dört satır istek `204` döndükten sonra, arka planda.
+İlk satır isteğin içinde, salonla aynı transaction'da olur. Son dört satır istek `204` döndükten sonra, arka planda.
 Sonuç: Scheduling şemasında bir `CinemaHallSnapshot` satırı.
 
 Bakılacak yer: `supportedTechnologies: 3`. Catalog'da bir enum olan değer (`Standard | IMAX`), context sınırını
@@ -74,8 +72,8 @@ bir tamsayı olarak geçer.
 3. Bitiş saati verilmediği için film süresinden hesaplanır: 19:00 + 90 dk = 20:30.
 4. `HallProgramPolicy`: film çıkış tarihinden önce programlanıyor mu; aynı salonda ortak günü olan başka bir
    seansla çakışıyor mu?
-5. `new Schedule(...)` → `MovieScheduledEvent` → handler salon kopyasından koltukları alır →
-   `MovieScheduledIntegrationEvent` outbox'a.
+5. `new Schedule(...)` salon kopyasındaki koltuklarla `MovieScheduledIntegrationEvent`'i üretir; event aynı
+   transaction'da outbox'a yazılır.
 
 Sonuç: Ticketing şemasında bir `ScheduledMovieShow` satırı (19:00–20:30, gösterim günleri, 100 TRY, 7 koltuk). Bundan sonra
 Ticketing hiçbir context'e soru sormaz.
@@ -154,7 +152,7 @@ sequenceDiagram
     P->>P: PaymentRequest.EnsurePayable (kendi kopyası:<br/>sahibi, tutar, son ödeme anı)
     P->>G: kartı çek
     G-->>P: onay + referans
-    P->>P: new Purchase(...) → PurchaseCreatedEvent → outbox
+    P->>P: new Purchase(...) → PurchaseCreatedIntegrationEvent → outbox
     P-->>C: 204
     P->>MQ: PurchaseCreatedIntegrationEvent
     MQ->>T: mesaj
@@ -212,7 +210,7 @@ Reddedilen durumlar (denenebilir):
 |---|---|
 | Value object kuralı | 1 (e-posta, şifre) |
 | Aggregate root üzerinden değişiklik | 5 (`cinema.AddHall`) |
-| Domain event → integration event | 5, 7, 9, 16, 17, 20, 21 |
+| Aggregate'in ürettiği integration event | 5, 7, 9, 16, 17, 20, 21 |
 | Anti-corruption layer / kopya model | 5, 7, 9, 16, 20 (tüketici tarafı) |
 | Domain servisi | 9 (uyumluluk), 11, 13, 14, 16, 20 (koltuk uygunluğu) |
 | Durum makinesi | 11–14 |

@@ -46,6 +46,7 @@ public class AppDbContext(
     public DbSet<Reservation> Reservations { get; set; }
     public DbSet<SeatHold> SeatHolds { get; set; }
     public DbSet<ScheduledMovieShow> ScheduledMovieShows { get; set; }
+    public DbSet<ShowMovie> ShowMovies { get; set; }
 
 
     public DbSet<Purchase> Purchases { get; set; }

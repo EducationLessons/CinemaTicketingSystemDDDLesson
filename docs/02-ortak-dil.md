@@ -76,7 +76,7 @@ gibi bir şeyi düşünemez bile, çünkü elinde yalnızca bir `CustomerId` var
 
 | Gerçek dünyada | Catalog | Scheduling | Ticketing |
 |---|---|---|---|
-| Bir film | `Movie` (zengin) | `MovieSnapshot` (süre, teknoloji) | `MovieId` |
+| Bir film | `Movie` (zengin) | `MovieSnapshot` (süre, teknoloji) | `ShowMovie` (başlık) |
 | Bir salon | `CinemaHall` + `Seat` listesi | `CinemaHallSnapshot` | `ScheduledMovieShow.HallSeats` |
 | Bir seans | — | `Schedule` (sahibi) | `ScheduledMovieShow` (kopya) |
 

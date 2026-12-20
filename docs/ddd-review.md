@@ -7,6 +7,11 @@ Tarih: 2026-12-17 · Kapsam: `main` dalı, .NET 11 + RabbitMQ.Client sürümü.
 Aşağıdaki 15 bulgunun hepsi için düzeltme yapıldı. Doğrulama: 226 birim/entegrasyon testi, `.http` senaryoları
 (21 istek) ve çalışan API'ye karşı 38 kural kontrolü; hepsi geçti.
 
+> **Sonradan değişen:** Bu rapor o günkü durumu anlatır. 10. bulgunun düzeltmesi daha sonra sadeleştirildi:
+> aggregate'ler artık integration event'i `AddIntegrationEvent` ile kendileri üretir, arada domain event → integration
+> event çeviren handler yoktur ve event tanımları `Domain/BoundedContexts/{Context}/IntegrationEvents` altındadır.
+> Güncel hali: [events.md](events.md).
+
 | # | Bulgu | Önem | Düzeltme | Nasıl doğrulandı |
 |---|---|---|---|---|
 | 1 | Aynı koltuk iki kullanıcıya tutulabiliyordu | Kritik | `SeatAvailabilityService` (domain servisi) + hold oluşturulduğu anda süreli + `UX_SeatHolds_Screening_Seat` unique index | API: ikinci kullanıcı `409` alıyor; birim testi |

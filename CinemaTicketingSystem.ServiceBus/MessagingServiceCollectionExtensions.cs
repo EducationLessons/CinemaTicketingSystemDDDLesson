@@ -27,23 +27,27 @@ public static class MessagingServiceCollectionExtensions
         return services;
     }
 
-    public static IServiceCollection AddIntegrationEventHandler<TEvent, THandler>(this IServiceCollection services)
+    /// <summary>
+    ///     Subscribes a handler to an integration event. A second handler of the same event needs a
+    ///     <paramref name="subscriber" /> name: it gets its own queue, so both handlers receive every message.
+    /// </summary>
+    public static IServiceCollection AddIntegrationEventHandler<TEvent, THandler>(this IServiceCollection services,
+        string? subscriber = null)
         where TEvent : class, IIntegrationEvent
         where THandler : class, IIntegrationEventHandler<TEvent>
     {
-        services.AddScoped<IIntegrationEventHandler<TEvent>, THandler>();
+        services.AddScoped<THandler>();
         services.AddSingleton(new IntegrationEventSubscription(typeof(TEvent),
             async (serviceProvider, body, cancellationToken) =>
             {
                 TEvent message = JsonSerializer.Deserialize<TEvent>(body.Span, IntegrationEventSerializer.Options) ??
                                  throw new JsonException($"Message body of {typeof(TEvent).Name} is empty.");
 
-                IIntegrationEventHandler<TEvent> handler =
-                    serviceProvider.GetRequiredService<IIntegrationEventHandler<TEvent>>();
+                THandler handler = serviceProvider.GetRequiredService<THandler>();
                 await handler.HandleAsync(message, cancellationToken);
 
-                return handler.GetType().Name;
-            }));
+                return typeof(THandler).Name;
+            }, subscriber));
 
         return services;
     }

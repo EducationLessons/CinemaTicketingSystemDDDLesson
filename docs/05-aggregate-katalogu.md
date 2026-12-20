@@ -21,7 +21,7 @@ Her aggregate için: içinde ne var, hangi kuralı koruyor, hangi event'leri ür
 | Salonun kapasitesi koltuk sayısıdır | `CinemaHall.Capacity` (hesaplanır, saklanmaz) |
 | Adres alanları boş olamaz | `Address` kurucusu |
 
-Event: `CinemaHallCreatedEvent` (`AddHall`). Salonun koltuk düzenini de taşır.
+Event: `CinemaHallCreatedIntegrationEvent` (`AddHall`). Salonun koltuk düzenini de taşır.
 
 Neden salon ayrı bir aggregate değil? "Aynı adlı iki salon olamaz" kuralı sinemanın tüm salonlarına bakmayı
 gerektirir; bu yüzden salonlar sinemanın içindedir.
@@ -40,7 +40,7 @@ gerektirir; bu yüzden salonlar sinemanın içindedir.
 | Süre 0 ile 600 dakika arası | `Duration` kurucusu |
 | Film, en erken gösterim tarihinden önce vizyona giremez | `StartShowing` |
 
-Event'ler: `MovieCreatedEvent` (kurucu), `MovieShowingStartedEvent`, `MovieShowingEndedEvent`.
+Event'ler: `MovieCreatedIntegrationEvent` (kurucu), `MovieShowingStartedEvent`, `MovieShowingEndedEvent`.
 
 ## Scheduling
 
@@ -69,7 +69,7 @@ Aggregate'in dışında, ama Scheduling'in kuralları:
 | Film, en erken gösterim tarihinden önce programlanamaz | `HallProgramPolicy`, `MovieSnapshot.CanBeScreenedFrom` |
 | Aynı salonun programını aynı anda iki istek değiştiremez | `CinemaHallSnapshot.ProgramVersion` (eşzamanlılık belirteci) |
 
-Event: `MovieScheduledEvent` (kurucu).
+Event: `MovieScheduledIntegrationEvent` (kurucu).
 
 ### MovieSnapshot, CinemaHallSnapshot
 
@@ -96,6 +96,11 @@ Scheduling'deki bir seansın Ticketing'deki kopyası. Kimliği programın kimli�
 
 Kurallar: `EnsureSeatsExist` — salonda olmayan koltuk tutulamaz. `EnsureCanBeBooked` — yalnızca gösterimin
 oynadığı bir gün ve henüz başlamamış bir seans için koltuk alınabilir.
+
+### ShowMovie
+
+Catalog'daki bir filmin Ticketing'deki kopyası: yalnızca başlık. Kimliği filmin kimliğidir. Catalog'un
+`MovieCreatedIntegrationEvent`'inden oluşur; aynı event'ten Scheduling kendi `MovieSnapshot`'ını üretir.
 
 ### SeatHold
 
@@ -185,8 +190,9 @@ stateDiagram-v2
 | İptal edilmiş kesim onaylanamaz; ödenmiş kesim iptal edilemez | `Confirm`, `Cancel` |
 | Bilet bir kez kullanılır | `Ticket.MarkAsUsed` |
 
-Event'ler: `TicketIssuanceCreatedEvent`, `TicketIssuanceConfirmedEvent`, `TicketIssuanceCancelledEvent`,
-`TicketReleasedEvent`, `TicketUsedEvent`.
+Domain event'ler: `TicketIssuanceConfirmedEvent`, `TicketReleasedEvent`, `TicketUsedEvent`. Integration event'ler:
+`TicketIssuanceCreatedIntegrationEvent`, `TicketIssuanceCancelledIntegrationEvent`,
+`PurchaseRejectedIntegrationEvent`.
 
 Koltuğun sahipliği el değiştirir: hold → bilet kesimi. Kesim oluşturulurken hold'lar aynı transaction'da silinir;
 o andan sonra koltuğu kesim korur. Ödeme süresi (10 dakika) dolarsa koltuk yeniden serbesttir ve kesim iptal
@@ -232,7 +238,7 @@ stateDiagram-v2
 Kart bilgileri saklanmaz; ödeme sağlayıcısına (`IPaymentGateway`) verilir ve yalnızca dönen referans tutulur.
 Bir bilet kesimi için tek satın alma olabilir (`Purchases.TicketIssuanceId` üzerinde unique index).
 
-Event'ler: `PurchaseCreatedEvent`, `PurchaseRefundedEvent`.
+Event'ler: `PurchaseCreatedIntegrationEvent` (kurucu), `PurchaseRefundedEvent`.
 
 ## Accounts
 
@@ -272,9 +278,12 @@ Bunlar hiçbir aggregate'in içinde değildir; domain servisinde durur.
 | Scheduling | `Schedule` | — | — | 1 |
 | Scheduling | `MovieSnapshot`, `CinemaHallSnapshot` | — | — | 0 |
 | Ticketing | `ScheduledMovieShow` | — | — | 0 |
+| Ticketing | `ShowMovie` | — | — | 0 |
 | Ticketing | `SeatHold` | — | Pending → Confirmed | 2 |
 | Ticketing | `Reservation` | `ReservationSeat` | Created → Confirmed → Completed / Expired / Canceled | 7 |
-| Ticketing | `TicketIssuance` | `Ticket` | Created → Confirmed / Cancelled | 5 |
+| Ticketing | `TicketIssuance` | `Ticket` | Created → Confirmed / Cancelled | 6 |
 | Purchases | `PaymentRequest` | — | Open → Paid / Cancelled | 0 |
 | Purchases | `Purchase` | — | Completed → Refunded | 2 |
 | Accounts | `User`, `RefreshToken` | — | — | 0 |
+
+Event sayısı, aggregate'in ürettiği domain ve integration event'lerin toplamıdır.

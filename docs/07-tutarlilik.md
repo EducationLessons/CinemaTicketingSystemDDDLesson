@@ -31,9 +31,10 @@ sequenceDiagram
     loop event kalmayana kadar (en çok 10 tur)
         I->>D: aggregate'lerin domain event'leri
         D->>H: HandleAsync(event)
-        H-->>D: başka aggregate değişir /<br/>outbox satırı eklenir
+        H-->>D: başka aggregate değişir
     end
-    I->>DB: TEK transaction:<br/>tüm aggregate değişiklikleri + outbox satırları
+    U->>U: IntegrationEventsToOutboxInterceptor:<br/>integration event'ler outbox satırı olur
+    U->>DB: TEK transaction:<br/>tüm aggregate değişiklikleri + outbox satırları
     DB-->>U: tamam
     U->>P: uyandır (outbox'ta yeni satır var)
 ```
@@ -44,6 +45,8 @@ Dikkat edilecek üç şey:
 2. **Handler yeni event üretebilir.** Örnek: ödeme onayı → `TicketIssuanceConfirmedEvent` → handler rezervasyonu
    tamamlar → `ReservationCompletedEvent`. Dağıtım, event kalmayana kadar sürer.
 3. **Bir handler hata verirse hiçbir şey kaydedilmez.** Ne aggregate, ne hold silmeleri, ne outbox satırı.
+4. **Integration event'ler domain event'lerden sonra toplanır.** Bir handler'ın değiştirdiği aggregate de
+   integration event üretebilir; o da aynı transaction'daki outbox'a girer.
 
 ## "Bir transaction'da bir aggregate" kuralı ve istisnaları
 
@@ -89,6 +92,7 @@ mesaj yeniden gönderilir. Bu yüzden her tüketici aynı mesajı ikinci kez ald
 |---|---|
 | `CinemaHallCreatedIntegrationEventHandler` | Snapshot varsa çıkar |
 | `MovieCreatedIntegrationEventHandler` | Snapshot varsa çıkar |
+| `ShowMovieCreatedIntegrationEventHandler` | Film kopyası varsa çıkar |
 | `MovieScheduledIntegrationEventHandler` | Gösterim kopyası varsa çıkar |
 | `TicketIssuanceCreatedIntegrationEventHandler` | Ödeme talebi varsa çıkar |
 | `PurchaseCreatedIntegrationEventHandler` | `TicketIssuance.Confirm()` zaten onaylıysa hiçbir şey yapmaz, event üretmez |

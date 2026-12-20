@@ -52,6 +52,9 @@ public static class ServiceCollectionExtensions
         services
             .AddIntegrationEventHandler<CinemaHallCreatedIntegrationEvent, CinemaHallCreatedIntegrationEventHandler>();
         services.AddIntegrationEventHandler<MovieCreatedIntegrationEvent, MovieCreatedIntegrationEventHandler>();
+        // Open Host Service: Catalog's event has a second subscriber, with its own queue.
+        services.AddIntegrationEventHandler<MovieCreatedIntegrationEvent, ShowMovieCreatedIntegrationEventHandler>(
+            "Ticketing");
         services
             .AddIntegrationEventHandler<PurchaseCreatedIntegrationEvent, PurchaseCreatedIntegrationEventHandler>();
         services

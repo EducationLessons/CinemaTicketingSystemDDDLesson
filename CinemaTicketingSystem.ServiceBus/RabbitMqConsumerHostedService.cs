@@ -11,7 +11,8 @@ using RabbitMQ.Client.Events;
 namespace CinemaTicketingSystem.Infrastructure.Messaging;
 
 /// <summary>
-///     Declares one durable queue per subscribed integration event and dispatches incoming messages to the handlers.
+///     Declares one durable queue per subscription and dispatches incoming messages to the handlers. An event with
+///     two subscribers has two queues bound to the same routing key, so each subscriber gets its own copy.
 ///     The topology is declared in <see cref="StartAsync" />, so the queues exist before the first request is served.
 ///     A message whose handler keeps failing is moved to the dead-letter queue instead of being dropped.
 /// </summary>
@@ -46,9 +47,16 @@ public sealed class RabbitMqConsumerHostedService(
             ["x-dead-letter-exchange"] = options.DeadLetterExchangeName
         };
 
+        HashSet<string> declaredQueues = [];
+
         foreach (IntegrationEventSubscription subscription in subscriptions)
         {
-            string queueName = $"{options.QueuePrefix}.{subscription.RoutingKey}";
+            string queueName = subscription.QueueName(options.QueuePrefix);
+
+            // Two handlers on one queue would compete for the messages: each would see only some of them.
+            if (!declaredQueues.Add(queueName))
+                throw new InvalidOperationException(
+                    $"Queue '{queueName}' has more than one handler. Give the second subscription a subscriber name.");
 
             await _channel.QueueDeclareAsync(queueName, true, false, false, queueArguments,
                 cancellationToken: cancellationToken);
