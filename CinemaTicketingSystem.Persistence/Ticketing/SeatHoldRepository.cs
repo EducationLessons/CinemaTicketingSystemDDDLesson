@@ -17,12 +17,12 @@ public class SeatHoldRepository(AppDbContext context) : GenericRepository<SeatHo
     {
         CustomerId customerIdValue = new(customerId);
 
-        List<SeatHold> holdsOfScreening = await _context.SeatHolds
+        List<SeatHold> holdsOfScreening = await Context.SeatHolds
             .Where(x => x.CustomerId == customerIdValue &&
                         x.ScheduledMovieShowId == scheduledMovieShowId &&
                         x.ScreeningDate == screeningDate)
             .ToListAsync(cancellationToken);
 
-        _context.SeatHolds.RemoveRange(holdsOfScreening.Where(hold => seatPositions.Contains(hold.SeatPosition)));
+        Context.SeatHolds.RemoveRange(holdsOfScreening.Where(hold => seatPositions.Contains(hold.SeatPosition)));
     }
 }

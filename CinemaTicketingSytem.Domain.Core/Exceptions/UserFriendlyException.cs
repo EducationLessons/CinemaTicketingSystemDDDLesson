@@ -8,10 +8,10 @@ namespace CinemaTicketingSystem.SharedKernel.Exceptions;
 
 public class UserFriendlyException(string errorCode, HttpStatusCode statusCode = HttpStatusCode.BadRequest) : Exception
 {
-    private readonly List<string> PlaceHolderData = [];
+    private readonly List<string> _placeHolderData = [];
     public string ErrorCode { get; private set; } = errorCode;
 
-    public IReadOnlyList<string> PlaceholderData => PlaceHolderData;
+    public IReadOnlyList<string> PlaceholderData => _placeHolderData;
 
     public HttpStatusCode StatusCode { get; set; } = statusCode;
 
@@ -25,7 +25,7 @@ public class UserFriendlyException(string errorCode, HttpStatusCode statusCode =
 
     public UserFriendlyException AddData(string data)
     {
-        PlaceHolderData.Add(data);
+        _placeHolderData.Add(data);
         return this;
     }
 }

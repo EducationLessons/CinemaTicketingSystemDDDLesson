@@ -27,10 +27,10 @@ public class Purchase : AggregateRoot<Guid>
     public Purchase(PayerId payerId, Price totalPrice, Guid ticketIssuanceId, string paymentReference)
     {
         Id = Guid.CreateVersion7();
-        PayerId = Guard.Against.Null(payerId, nameof(payerId));
-        TotalPrice = Guard.Against.Null(totalPrice, nameof(totalPrice)).Copy();
-        TicketIssuanceId = Guard.Against.Default(ticketIssuanceId, nameof(ticketIssuanceId));
-        PaymentReference = Guard.Against.NullOrWhiteSpace(paymentReference, nameof(paymentReference));
+        PayerId = Guard.Against.Null(payerId);
+        TotalPrice = Guard.Against.Null(totalPrice).Copy();
+        TicketIssuanceId = Guard.Against.Default(ticketIssuanceId);
+        PaymentReference = Guard.Against.NullOrWhiteSpace(paymentReference);
         Created = DomainClock.UtcNow;
         Status = PurchaseStatus.Completed;
 

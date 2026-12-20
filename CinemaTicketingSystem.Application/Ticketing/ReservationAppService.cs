@@ -47,9 +47,8 @@ public class ReservationAppService(
         ScreeningSeatState state =
             await screeningSeatStateReader.LoadAsync(request.ScheduledMovieShowId, request.ScreeningDate);
 
-        List<SeatHold> ownHolds = state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId)).ToList();
-        List<SeatPosition> seats = ownHolds.Where(hold => !hold.IsExpired())
-            .Select(hold => hold.SeatPosition).ToList();
+        List<SeatHold> ownHolds = [.. state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId))];
+        List<SeatPosition> seats = [.. ownHolds.Where(hold => !hold.IsExpired()).Select(hold => hold.SeatPosition)];
 
         if (seats.Count == 0)
             return appDependencyService.LocalizeError.Error<CreateReservationResponse>(ownHolds.Count == 0
@@ -94,7 +93,7 @@ public class ReservationAppService(
         ScreeningSeatState state = await screeningSeatStateReader.LoadAsync(reservation.ScheduledMovieShowId,
             reservation.ScreeningDate);
 
-        List<SeatPosition> seats = reservation.ReservationSeatList.Select(seat => seat.SeatPosition).ToList();
+        List<SeatPosition> seats = [.. reservation.ReservationSeatList.Select(seat => seat.SeatPosition)];
 
         int availableSeatCount = seatAvailabilityService.CountAvailableSeats(show.HallSeatCount,
             state.Issuances, state.ConfirmedReservations);
@@ -119,7 +118,7 @@ public class ReservationAppService(
             return appDependencyService.LocalizeError.Error(seatsAreFree.Error!, seatsAreFree.ErrorData,
                 HttpStatusCode.Conflict);
 
-        List<SeatHold> ownHolds = state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId)).ToList();
+        List<SeatHold> ownHolds = [.. state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId))];
         DomainResult holdsAreValid = reservationEligibilityPolicy.ValidateOwnershipAndValidity(ownHolds, seats);
         if (!holdsAreValid.IsSuccess)
             return appDependencyService.LocalizeError.Error(holdsAreValid.Error!, holdsAreValid.ErrorData);

@@ -10,14 +10,14 @@ namespace CinemaTicketingSystem.Presentation.API.Localization;
 public class JsonStringLocalizer(IDictionary<string, string> localizedStrings) : IStringLocalizer
 {
     public LocalizedString this[string name]
-        => new(name, localizedStrings.ContainsKey(name) ? localizedStrings[name] : name,
+        => new(name, localizedStrings.TryGetValue(name, out string? value) ? value : name,
             !localizedStrings.ContainsKey(name));
 
     public LocalizedString this[string name, params object[] arguments]
     {
         get
         {
-            string format = localizedStrings.ContainsKey(name) ? localizedStrings[name] : name;
+            string format = localizedStrings.TryGetValue(name, out string? value1) ? value1 : name;
             string value = string.Format(format, arguments);
             return new LocalizedString(name, value, !localizedStrings.ContainsKey(name));
         }

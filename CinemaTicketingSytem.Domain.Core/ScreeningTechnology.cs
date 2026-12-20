@@ -1,6 +1,7 @@
 namespace CinemaTicketingSystem.SharedKernel;
 
 [Flags]
+// ReSharper disable InconsistentNaming
 public enum ScreeningTechnology
 {
     Standard = 1,

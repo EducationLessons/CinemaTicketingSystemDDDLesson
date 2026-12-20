@@ -10,7 +10,7 @@ public class Duration : ValueObject
 {
     public Duration(double minutes)
     {
-        Guard.Against.NegativeOrZero(minutes, nameof(minutes), "Duration must be positive.");
+        Guard.Against.NegativeOrZero(minutes, "Duration must be positive.");
         Guard.Against.InvalidInput(minutes, nameof(minutes),
             m => m < 600,
             "Duration cannot exceed 600 minutes.");

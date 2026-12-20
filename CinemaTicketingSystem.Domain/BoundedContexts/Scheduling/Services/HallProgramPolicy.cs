@@ -1,3 +1,4 @@
+using System.Globalization;
 #region
 
 using CinemaTicketingSystem.SharedKernel;
@@ -20,13 +21,12 @@ public class HallProgramPolicy : IDomainService
     {
         if (!movie.CanBeScreenedFrom(screeningPeriod.FirstScreeningDate))
             return DomainResult.Failure(ErrorCodes.MovieNotReleasedYet,
-                movie.EarliestScreeningDate!.Value.ToString("yyyy-MM-dd"));
+                movie.EarliestScreeningDate!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         // Two shows collide only when they play on a common day and their times (cleaning included) overlap.
-        List<Schedule> conflicts = schedulesOfHall
+        List<Schedule> conflicts = [.. schedulesOfHall
             .Where(schedule => schedule.ScreeningPeriod.Overlaps(screeningPeriod) &&
-                               schedule.ShowTime.ConflictsWith(showTime))
-            .ToList();
+                               schedule.ShowTime.ConflictsWith(showTime))];
 
         return conflicts.Count == 0
             ? DomainResult.Success()

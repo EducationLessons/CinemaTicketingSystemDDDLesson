@@ -25,7 +25,7 @@ public class MovieAppService(IMovieRepository movieRepository, AppDependencyServ
                 [request.Title]);
 
 
-        Domain.BoundedContexts.Catalog.Movie newMovie = new Domain.BoundedContexts.Catalog.Movie(request.Title,
+        Domain.BoundedContexts.Catalog.Movie newMovie = new(request.Title,
             new Duration(request.Duration.TotalMinutes),
             request.PosterImageUrl, ScreeningTechnology.Standard, request.EarliestShowingDate);
 
@@ -41,10 +41,9 @@ public class MovieAppService(IMovieRepository movieRepository, AppDependencyServ
     public async Task<AppResult<GetAllMovieResponse>> GetAllAsync()
     {
         IEnumerable<Domain.BoundedContexts.Catalog.Movie> movies = await movieRepository.GetAllAsync();
-        return AppResult<GetAllMovieResponse>.SuccessAsOk(new GetAllMovieResponse(movies.Select(movie => new MovieDto(
+        return AppResult<GetAllMovieResponse>.SuccessAsOk(new GetAllMovieResponse([.. movies.Select(movie => new MovieDto(
                 movie.Id, movie.Title, movie.OriginalTitle, movie.PosterImageUrl, movie.Description,
                 movie.Duration.Minutes,
-                movie.Duration.GetFormattedDuration(), movie.SupportedTechnology))
-            .ToList()));
+                movie.Duration.GetFormattedDuration(), movie.SupportedTechnology))]));
     }
 }

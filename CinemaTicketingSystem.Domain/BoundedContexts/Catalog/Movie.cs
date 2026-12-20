@@ -25,7 +25,7 @@ public class Movie : AggregateRoot<Guid>
         SetTitle(title);
         SetPosterImageUrl(posterImageUrl);
 
-        Duration = Guard.Against.Null(duration, nameof(duration));
+        Duration = Guard.Against.Null(duration);
 
         SupportedTechnology = supportedTechnology;
 
@@ -56,7 +56,7 @@ public class Movie : AggregateRoot<Guid>
     public void SetEarliestShowingDate(DateTime earliestDate)
     {
         Guard.Against.InvalidInput(earliestDate,
-            nameof(ShowingStartDate), x => CheckEarliestShowingDate(earliestDate),
+            nameof(ShowingStartDate), _ => CheckEarliestShowingDate(earliestDate),
             $"Current showing start date ({ShowingStartDate:yyyy-MM-dd}) cannot be earlier than earliest showing date ({EarliestShowingDate:yyyy-MM-dd})");
 
         EarliestShowingDate = earliestDate.Date;
@@ -114,19 +114,19 @@ public class Movie : AggregateRoot<Guid>
     // Title Management Helper Methods
     public void SetTitle(string title)
     {
-        title = Guard.Against.NullOrWhiteSpace(title, nameof(title));
-        Guard.Against.InvalidInput(title, nameof(title), x => title.Length < MovieConst.TitleMaxLength,
+        title = Guard.Against.NullOrWhiteSpace(title);
+        Guard.Against.InvalidInput(title, nameof(title), _ => title.Length < MovieConst.TitleMaxLength,
             $"Title cannot exceed {MovieConst.TitleMaxLength} characters");
         Title = title.Trim();
     }
 
     public void SetPosterImageUrl(string posterImageUrl)
     {
-        posterImageUrl = Guard.Against.NullOrWhiteSpace(posterImageUrl, nameof(posterImageUrl));
+        posterImageUrl = Guard.Against.NullOrWhiteSpace(posterImageUrl);
 
 
         Guard.Against.InvalidInput(posterImageUrl, nameof(posterImageUrl),
-            x => posterImageUrl.Length < MovieConst.PosterImageUrlMaxLength,
+            _ => posterImageUrl.Length < MovieConst.PosterImageUrlMaxLength,
             $"Poster Image URL cannot exceed {MovieConst.PosterImageUrlMaxLength} characters");
 
 
@@ -139,9 +139,9 @@ public class Movie : AggregateRoot<Guid>
 
     public void SetOriginalTitle(string originalTitle)
     {
-        originalTitle = Guard.Against.NullOrWhiteSpace(originalTitle, nameof(originalTitle));
+        originalTitle = Guard.Against.NullOrWhiteSpace(originalTitle);
         Guard.Against.InvalidInput(originalTitle, nameof(originalTitle),
-            x => originalTitle.Length < MovieConst.OriginalTitleMaxLength,
+            _ => originalTitle.Length < MovieConst.OriginalTitleMaxLength,
             $"Original Title cannot exceed {MovieConst.OriginalTitleMaxLength} characters");
 
         OriginalTitle = originalTitle.Trim();
@@ -154,9 +154,9 @@ public class Movie : AggregateRoot<Guid>
 
     public void SetDescription(string description)
     {
-        description = Guard.Against.NullOrWhiteSpace(description, nameof(description));
+        description = Guard.Against.NullOrWhiteSpace(description);
         Guard.Against.InvalidInput(description, nameof(description),
-            x => description.Length < MovieConst.DescriptionMaxLength,
+            _ => description.Length < MovieConst.DescriptionMaxLength,
             $"Description cannot exceed {MovieConst.DescriptionMaxLength} characters");
 
         Description = description.Trim();
@@ -172,7 +172,7 @@ public class Movie : AggregateRoot<Guid>
         if (string.IsNullOrWhiteSpace(Description))
             return "No description available";
 
-        Guard.Against.NullOrWhiteSpace(Description, nameof(Description));
+        Guard.Against.NullOrWhiteSpace(Description);
         return Description.Length <= maxLength
             ? Description
             : Description[..maxLength] + "...";
@@ -181,7 +181,7 @@ public class Movie : AggregateRoot<Guid>
     // Duration Helper Methods
     public void UpdateDuration(Duration newDuration)
     {
-        Duration = Guard.Against.Null(newDuration, nameof(newDuration));
+        Duration = Guard.Against.Null(newDuration);
     }
 
     public void UpdateDuration(int minutes)
@@ -212,7 +212,7 @@ public class Movie : AggregateRoot<Guid>
         DateTime proposedStartDate = startDate ?? DomainClock.UtcNow;
 
 
-        Guard.Against.InvalidInput(proposedStartDate, nameof(startDate), x => CanStartShowingOn(proposedStartDate),
+        Guard.Against.InvalidInput(proposedStartDate, nameof(startDate), _ => CanStartShowingOn(proposedStartDate),
             $"Movie cannot start showing on {proposedStartDate:yyyy-MM-dd}. Earliest allowed date is {EarliestShowingDate:yyyy-MM-dd}");
 
         ShowingStartDate = proposedStartDate;

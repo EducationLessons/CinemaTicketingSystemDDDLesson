@@ -45,11 +45,9 @@ public class Ticket : Entity<Guid>
     private static string GenerateTicketCode()
     {
         const string chars = "abcdefghijklmnopqrstuvwxyz";
-        Random random = new Random();
+        Random random = new();
 
-        return new string(Enumerable.Range(0, 6)
-            .Select(_ => chars[random.Next(chars.Length)])
-            .ToArray());
+        return new string([.. Enumerable.Range(0, 6).Select(_ => chars[random.Next(chars.Length)])]);
     }
 
     public void MarkAsUsed()

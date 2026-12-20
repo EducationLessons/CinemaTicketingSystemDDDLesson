@@ -21,8 +21,8 @@ public class CinemaHallCreatedIntegrationEventHandler(
         // A redelivered message must not create the snapshot twice.
         if (await cinemaHallSnapshotRepository.GetByIdAsync(message.HallId, cancellationToken) is not null) return;
 
-        CinemaHallSnapshot snapshot = new(message.HallId, message.SeatCount,
-            (ScreeningTechnology)message.SupportedTechnologies, SeatLayout.FromCodes(message.Seats));
+        CinemaHallSnapshot snapshot = new(message.HallId, message.SeatCount, (ScreeningTechnology)message.SupportedTechnologies,
+            SeatLayout.FromCodes(message.Seats));
 
         await cinemaHallSnapshotRepository.AddAsync(snapshot, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);

@@ -27,6 +27,6 @@ public static class TicketingEndpointExt
             .PurchaseTicketsFromReservationGroupItemEndpoint()
             .CreateSeatHoldGroupItemEndpoint()
             .CancelSeatHoldGroupItemEndpoint()
-            .confirmSeatHoldGroupItemEndpoint().RequireAuthorization();
+            .ConfirmSeatHoldGroupItemEndpoint().RequireAuthorization();
     }
 }

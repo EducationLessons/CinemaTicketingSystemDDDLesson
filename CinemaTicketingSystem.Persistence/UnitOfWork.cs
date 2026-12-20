@@ -41,9 +41,9 @@ public class UnitOfWork(AppDbContext context, IOutboxSignal outboxSignal) : IUni
             return affected;
         }
         catch (DbUpdateException exception) when (exception.InnerException is SqlException
-                                                  {
-                                                      Number: DuplicateKeyInUniqueIndex or UniqueConstraintViolation
-                                                  })
+        {
+            Number: DuplicateKeyInUniqueIndex or UniqueConstraintViolation
+        })
         {
             throw new UniqueConstraintViolationException(exception);
         }

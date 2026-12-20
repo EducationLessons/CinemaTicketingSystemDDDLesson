@@ -20,7 +20,11 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Services;
 public class SeatAvailabilityService : IDomainService
 {
     /// <summary>Checks that <paramref name="customerId" /> may take every seat in <paramref name="requestedSeats" />.</summary>
+    /// <param name="customerId">Customer asking for the seats.</param>
+    /// <param name="requestedSeats">Seats the customer wants.</param>
+    /// <param name="seatHoldsOfScreening">Every active hold of the screening.</param>
     /// <param name="issuancesOfScreening">Every issuance of the screening that was not cancelled.</param>
+    /// <param name="confirmedReservationsOfScreening">Every confirmed reservation of the screening.</param>
     public DomainResult EnsureSeatsAreFree(
         CustomerId customerId,
         IReadOnlyCollection<SeatPosition> requestedSeats,

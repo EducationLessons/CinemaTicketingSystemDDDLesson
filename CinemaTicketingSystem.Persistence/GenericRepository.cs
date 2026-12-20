@@ -11,13 +11,13 @@ namespace CinemaTicketingSystem.Infrastructure.Persistence;
 
 public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : EntityBase
 {
-    protected readonly AppDbContext _context;
+    protected readonly AppDbContext Context;
     private readonly DbSet<TEntity> _dbSet;
 
     public GenericRepository(AppDbContext context)
     {
-        _context = context;
-        _dbSet = _context.Set<TEntity>();
+        Context = context;
+        _dbSet = Context.Set<TEntity>();
     }
 
     public async Task<TEntity> AddAsync(TEntity entity, CancellationToken cancellationToken = default)

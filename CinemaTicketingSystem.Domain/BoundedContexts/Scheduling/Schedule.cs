@@ -20,18 +20,18 @@ public class Schedule : AggregateRoot<Guid>
         ScreeningPeriod? screeningPeriod = null)
     {
         ScreeningPeriod = screeningPeriod ?? ScreeningPeriod.StartingToday();
-        Guard.Against.Default(movieId, nameof(movieId));
-        Guard.Against.Null(hall, nameof(hall));
-        ShowTime = Guard.Against.Null(showTime, nameof(showTime));
+        Guard.Against.Default(movieId);
+        Guard.Against.Null(hall);
+        ShowTime = Guard.Against.Null(showTime);
 
-        TicketPrice = Guard.Against.Null(price, nameof(price)).Copy();
+        TicketPrice = Guard.Against.Null(price).Copy();
         MovieId = movieId;
         HallId = hall.Id;
         Id = Guid.CreateVersion7();
 
         // Ticketing starts selling the seats of this show.
         AddIntegrationEvent(new MovieScheduledIntegrationEvent(Id, movieId, hall.Id, showTime.StartTime,
-            showTime.EndTime, price.Amount, price.Currency, hall.Seats.Codes.ToArray(),
+            showTime.EndTime, price.Amount, price.Currency, [.. hall.Seats.Codes],
             ScreeningPeriod.FirstScreeningDate, ScreeningPeriod.LastScreeningDate));
     }
 
@@ -49,7 +49,7 @@ public class Schedule : AggregateRoot<Guid>
     /// </summary>
     public void UpdateShowTime(ShowTime newShowTime)
     {
-        ShowTime = Guard.Against.Null(newShowTime, nameof(newShowTime));
+        ShowTime = Guard.Against.Null(newShowTime);
     }
 
     /// <summary>

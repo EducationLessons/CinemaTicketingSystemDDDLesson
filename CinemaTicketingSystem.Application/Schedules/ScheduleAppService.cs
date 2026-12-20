@@ -28,14 +28,7 @@ public class ScheduleAppService(
 {
     public async Task<AppResult> AddMovieToHall(Guid hallId, AddMovieToHallRequest request)
     {
-        MovieSnapshot? movie = await movieShotRepository.GetByIdAsync(request.MovieId);
-        if (movie is null) throw UserFriendlyException.Create(ErrorCodes.MovieNotFound, HttpStatusCode.NotFound);
-
-        
-        
-        
-        
-        
+        MovieSnapshot movie = await movieShotRepository.GetByIdAsync(request.MovieId) ?? throw UserFriendlyException.Create(ErrorCodes.MovieNotFound, HttpStatusCode.NotFound);
         CinemaHallSnapshot? hall = await cinemaHallSnapshotRepository.GetByIdAsync(hallId);
         if (hall is null) return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaHallNotFound);
 
@@ -107,9 +100,7 @@ public class ScheduleAppService(
     {
         List<Schedule> schedules = await scheduleRepository.ListAsync(new SchedulesByHallIdSpec(hallId));
 
-        List<GetMoviesByHallIdResponse> response = schedules
-            .Select(x => new GetMoviesByHallIdResponse(x.Id, x.MovieId, x.ShowTime.StartTime, x.ShowTime.EndTime))
-            .ToList();
+        List<GetMoviesByHallIdResponse> response = [.. schedules.Select(x => new GetMoviesByHallIdResponse(x.Id, x.MovieId, x.ShowTime.StartTime, x.ShowTime.EndTime))];
 
         return AppResult<List<GetMoviesByHallIdResponse>>.SuccessAsOk(response);
     }

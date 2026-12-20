@@ -88,7 +88,7 @@ public static class ServiceCollectionExtensions
         services.AddLocalization();
         services.Configure<RequestLocalizationOptions>(options =>
         {
-            string[] supportedCultures = new[] { "en", "tr" };
+            string[] supportedCultures = ["en", "tr"];
             options.SetDefaultCulture("en");
             options.AddSupportedCultures(supportedCultures);
             options.AddSupportedUICultures(supportedCultures);
@@ -138,22 +138,19 @@ public static class ServiceCollectionExtensions
     {
         Assembly persistenceAssembly = typeof(PersistenceAssembly).Assembly;
 
-        List<Type> repositoryTypes = persistenceAssembly
+        List<Type> repositoryTypes = [.. persistenceAssembly
             .GetTypes()
             .Where(type => type.Name.EndsWith("Repository") &&
                            type.IsClass &&
                            !type.IsAbstract &&
-                           !type.IsGenericTypeDefinition)
-            .ToList();
+                           !type.IsGenericTypeDefinition)];
 
-        foreach (Type? repositoryType in repositoryTypes)
+        foreach (Type repositoryType in repositoryTypes)
         {
-            List<Type> interfaces = repositoryType.GetInterfaces()
-                .Where(i => i.Name.EndsWith("Repository") && i != typeof(IGenericRepository<>))
-                .ToList();
+            List<Type> interfaces = [.. repositoryType.GetInterfaces().Where(i => i.Name.EndsWith("Repository") && i != typeof(IGenericRepository<>))];
 
-            if (interfaces.Any())
-                foreach (Type? interfaceType in interfaces)
+            if (interfaces.Count != 0)
+                foreach (Type interfaceType in interfaces)
                     services.AddScoped(interfaceType, repositoryType);
             else
                 // Eğer interface yoksa concrete type'ı kendisi olarak kaydet
@@ -167,13 +164,12 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection RegisterDomainServices(this IServiceCollection services,
         params Assembly[] assemblies)
     {
-        List<Type> domainServiceTypes = assemblies
+        List<Type> domainServiceTypes = [.. assemblies
             .SelectMany(a => a.GetTypes())
             .Where(type => type is { IsClass: true, IsAbstract: false, IsGenericTypeDefinition: false } &&
-                           typeof(IDomainService).IsAssignableFrom(type))
-            .ToList();
+                           typeof(IDomainService).IsAssignableFrom(type))];
 
-        foreach (Type? domainServiceType in domainServiceTypes) services.AddTransient(domainServiceType);
+        foreach (Type domainServiceType in domainServiceTypes) services.AddTransient(domainServiceType);
 
         return services;
     }
@@ -185,13 +181,12 @@ public static class ServiceCollectionExtensions
             .SelectMany(a => a.DefinedTypes)
             .Where(t => t is { IsClass: true, IsAbstract: false, IsPublic: true });
 
-        foreach (TypeInfo? implementationType in allTypes)
+        foreach (TypeInfo implementationType in allTypes)
         {
-            List<Type> serviceTypes = implementationType.ImplementedInterfaces
+            List<Type> serviceTypes = [.. implementationType.ImplementedInterfaces
                 .Where(i => i != typeof(ITransientDependency) &&
                             i != typeof(IScopedDependency) &&
-                            i != typeof(ISingletonDependency))
-                .ToList();
+                            i != typeof(ISingletonDependency))];
 
             ServiceLifetime? lifetime = GetLifetime(implementationType);
 
@@ -199,13 +194,13 @@ public static class ServiceCollectionExtensions
                 continue;
 
 
-            if (!serviceTypes.Any())
+            if (serviceTypes.Count == 0)
             {
                 services.Add(new ServiceDescriptor(implementationType, implementationType, lifetime.Value));
                 continue;
             }
 
-            foreach (Type? serviceType in serviceTypes)
+            foreach (Type serviceType in serviceTypes)
                 services.Add(new ServiceDescriptor(serviceType, implementationType, lifetime.Value));
         }
 

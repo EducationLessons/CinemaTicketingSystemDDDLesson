@@ -48,9 +48,9 @@ public class TicketIssuanceAppService(
         ScreeningSeatState state =
             await screeningSeatStateReader.LoadAsync(request.ScheduledMovieShowId, request.ScreeningDate);
 
-        List<SeatHold> ownHolds = state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId)).ToList();
-        List<SeatHold> usableHolds = ownHolds.Where(hold => hold.CanBeConvertedToReservationOrPurchase()).ToList();
-        List<SeatPosition> seats = usableHolds.Select(hold => hold.SeatPosition).ToList();
+        List<SeatHold> ownHolds = [.. state.SeatHolds.Where(hold => hold.IsOwnedBy(customerId))];
+        List<SeatHold> usableHolds = [.. ownHolds.Where(hold => hold.CanBeConvertedToReservationOrPurchase())];
+        List<SeatPosition> seats = [.. usableHolds.Select(hold => hold.SeatPosition)];
 
         if (seats.Count == 0)
             return appDependencyService.LocalizeError.Error<CreateTicketIssuanceResponse>(
@@ -98,7 +98,7 @@ public class TicketIssuanceAppService(
         ScreeningSeatState state = await screeningSeatStateReader.LoadAsync(reservation.ScheduledMovieShowId,
             reservation.ScreeningDate);
 
-        List<SeatPosition> seats = reservation.ReservationSeatList.Select(seat => seat.SeatPosition).ToList();
+        List<SeatPosition> seats = [.. reservation.ReservationSeatList.Select(seat => seat.SeatPosition)];
 
         // The reservation itself is among the confirmed ones; it does not block its own seats. An order of the
         // same reservation that still waits for payment does: one reservation, one open order.

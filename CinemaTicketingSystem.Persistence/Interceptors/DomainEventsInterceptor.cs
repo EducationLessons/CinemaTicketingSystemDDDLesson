@@ -41,11 +41,10 @@ internal class DomainEventsInterceptor(IDomainEventMediator? domainEventMediator
 
     private static List<IDomainEvent> TakeDomainEvents(DbContext context)
     {
-        List<IAggregateRoot> aggregates = context.ChangeTracker
+        List<IAggregateRoot> aggregates = [.. context.ChangeTracker
             .Entries<IAggregateRoot>()
             .Where(entry => entry.Entity.DomainEvents.Count > 0)
-            .Select(entry => entry.Entity)
-            .ToList();
+            .Select(entry => entry.Entity)];
 
         List<IDomainEvent> events = [];
 

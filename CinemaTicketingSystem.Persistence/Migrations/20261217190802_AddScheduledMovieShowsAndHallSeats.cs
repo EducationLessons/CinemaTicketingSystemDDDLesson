@@ -38,10 +38,10 @@ public partial class _20261217190802_AddScheduledMovieShowsAndHallSeats : Migrat
                 table.PrimaryKey("PK_ScheduledMovieShows", x => x.Id);
             });
 
-            // One-off backfill for databases created before this migration. From now on both tables are filled by
-            // integration events (CinemaHallCreatedIntegrationEvent, MovieScheduledIntegrationEvent); this copies what
-            // those events would have carried for the halls and schedules that already exist.
-            migrationBuilder.Sql("""
+        // One-off backfill for databases created before this migration. From now on both tables are filled by
+        // integration events (CinemaHallCreatedIntegrationEvent, MovieScheduledIntegrationEvent); this copies what
+        // those events would have carried for the halls and schedules that already exist.
+        migrationBuilder.Sql("""
                 UPDATE snapshot
                 SET Seats = ISNULL((SELECT STRING_AGG(CONCAT(RTRIM(seat.[Row]), ':', seat.[Number]), ',')
                                     FROM [catalogs].[Seats] AS seat
@@ -49,7 +49,7 @@ public partial class _20261217190802_AddScheduledMovieShowsAndHallSeats : Migrat
                 FROM [scheduling].[CinemaHallSnapshots] AS snapshot;
                 """);
 
-            migrationBuilder.Sql("""
+        migrationBuilder.Sql("""
                 INSERT INTO [Ticketing].[ScheduledMovieShows]
                     (Id, MovieId, HallId, StartTime, EndTime, TicketAmount, TicketCurrency, HallSeats)
                 SELECT schedule.Id, schedule.MovieId, schedule.HallId, schedule.ShowTime_StartTime,

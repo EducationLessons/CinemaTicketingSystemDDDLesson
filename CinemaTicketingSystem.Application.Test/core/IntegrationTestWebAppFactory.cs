@@ -1,4 +1,5 @@
-﻿using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
+﻿using System.Globalization;
+using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
 using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
 using CinemaTicketingSystem.Infrastructure.Messaging;
 using CinemaTicketingSystem.Infrastructure.Persistence;
@@ -7,7 +8,6 @@ using CinemaTicketingSystem.SharedKernel.ValueObjects;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.MsSql;
@@ -24,7 +24,7 @@ namespace CinemaTicketingSystem.Application.Test.core
         {
             builder.ConfigureServices(services =>
             {
-                services.RemoveAll(typeof(DbContextOptions<AppDbContext>));
+                services.RemoveAll<DbContextOptions<AppDbContext>>();
 
 
                 services.AddDbContext<AppDbContext>(options =>
@@ -37,12 +37,6 @@ namespace CinemaTicketingSystem.Application.Test.core
                              descriptor.ImplementationType == typeof(RabbitMqConsumerHostedService) ||
                              descriptor.ImplementationType == typeof(OutboxPublisherHostedService)).ToList())
                     services.Remove(hostedService);
-
-                Dictionary<string, string?> inMemorySettings = new Dictionary<string, string?>();
-
-                IConfigurationRoot configuration = new ConfigurationBuilder()
-                    .AddInMemoryCollection(inMemorySettings)
-                    .Build();
 
 
                 //services.RegisterServiceBus(configuration);
@@ -68,19 +62,19 @@ namespace CinemaTicketingSystem.Application.Test.core
                 .UseSqlServer(connectionString,
                     option => { option.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName); });
 
-            await using AppDbContext dbContext = new AppDbContext(optionsBuilder.Options, null);
+            await using AppDbContext dbContext = new(optionsBuilder.Options, null);
 
 
             await dbContext.Database.MigrateAsync();
 
             await dbContext.Database.EnsureCreatedAsync();
 
-            Cinema newCinema = new Cinema("Galaxy Cinema Mall",
+            Cinema newCinema = new("Galaxy Cinema Mall",
                 new Address("Turkey", "Istanbul", "Beyoğlu", "İstiklal Caddesi No: 123", "34430",
                     "Located in the heart of Beyoğlu, next to Galatasaray High School"));
 
 
-            CinemaHall newCinemaHall = new CinemaHall("Hall 1 - Standard", ScreeningTechnology.Standard);
+            CinemaHall newCinemaHall = new("Hall 1 - Standard");
 
             newCinemaHall.AddSeat(new Seat(new SeatPosition("A", 1), SeatType.Regular));
             newCinemaHall.AddSeat(new Seat(new SeatPosition("A", 2), SeatType.VIP));
@@ -96,19 +90,19 @@ namespace CinemaTicketingSystem.Application.Test.core
             await dbContext.Cinemas.AddAsync(newCinema);
 
 
-            Movie newMovie = new Movie("Inception", new Duration((double)TimeSpan.FromMinutes(150).Minutes),
+            Movie newMovie = new("Inception", new Duration(TimeSpan.FromMinutes(150).Minutes),
                 "http://wwww.abc.com", ScreeningTechnology.Standard);
 
 
             newMovie.SetOriginalTitle("Inception");
             newMovie.SetDescription("A mind-bending thriller that delves into the world of dreams.");
-            newMovie.SetEarliestShowingDate(DateTime.Parse("2026-07-16T00:00:00Z"));
+            newMovie.SetEarliestShowingDate(DateTime.Parse("2026-07-16T00:00:00Z", CultureInfo.InvariantCulture));
 
             await dbContext.Movies.AddAsync(newMovie);
 
 
             CinemaHallSnapshot hallSnapshot = new(newCinemaHall.Id, newCinemaHall.Capacity, ScreeningTechnology.Standard);
-            Schedule newSchedule = new Schedule(newMovie.Id, hallSnapshot,
+            Schedule newSchedule = new(newMovie.Id, hallSnapshot,
                 ShowTime.Create(new TimeOnly(19, 0), new TimeOnly(21, 30)), new Price(100, "TRY"));
 
 

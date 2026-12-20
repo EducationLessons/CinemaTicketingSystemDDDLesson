@@ -12,7 +12,7 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
 
 public class CinemaHall : Entity<Guid>
 {
-    private readonly List<Seat> seats = [];
+    private readonly List<Seat> _seats = [];
 
     protected CinemaHall()
     {
@@ -22,13 +22,13 @@ public class CinemaHall : Entity<Guid>
     public CinemaHall(string name, ScreeningTechnology supportedTechnologies = ScreeningTechnology.Standard)
     {
         Id = Guid.CreateVersion7();
-        Name = Guard.Against.NullOrWhiteSpace(name, nameof(name), "Hall name cannot be empty");
+        Name = Guard.Against.NullOrWhiteSpace(name, "Hall name cannot be empty");
         SupportedTechnologies = supportedTechnologies;
     }
 
     public string Name { get; private set; } = null!;
     public ScreeningTechnology SupportedTechnologies { get; private set; }
-    public IReadOnlyList<Seat> Seats => seats.AsReadOnly();
+    public IReadOnlyList<Seat> Seats => _seats.AsReadOnly();
     public bool IsOperational { get; private set; } = true;
 
     public short Capacity => (short)Seats.Count;
@@ -73,25 +73,25 @@ public class CinemaHall : Entity<Guid>
 
     public void UpdateName(string newName)
     {
-        Name = Guard.Against.NullOrWhiteSpace(newName, nameof(newName), "Hall name cannot be empty");
+        Name = Guard.Against.NullOrWhiteSpace(newName, "Hall name cannot be empty");
     }
 
     public void AddSeat(Seat seat)
     {
-        Guard.Against.Null(seat, nameof(seat));
+        Guard.Against.Null(seat);
 
-        if (seats.Any(s => s.SeatPosition.Equals(seat.SeatPosition)))
+        if (_seats.Any(s => s.SeatPosition.Equals(seat.SeatPosition)))
             throw new SeatAlreadyExistsException(seat.SeatPosition.Row, seat.SeatPosition.Number);
 
-        seats.Add(seat);
+        _seats.Add(seat);
     }
 
     public void RemoveSeat(string row, int number)
     {
-        Seat? seat = seats.FirstOrDefault(s => s.SeatPosition.Equals(new SeatPosition(row, number)));
-        Guard.Against.Null(seat, nameof(seat), $"Seat {row}{number} not found");
+        Seat? seat = _seats.FirstOrDefault(s => s.SeatPosition.Equals(new SeatPosition(row, number)));
+        Guard.Against.Null(seat, $"Seat {row}{number} not found");
 
-        seats.Remove(seat);
+        _seats.Remove(seat);
     }
 
     public void SetOperationalStatus(bool isOperational)
@@ -101,27 +101,27 @@ public class CinemaHall : Entity<Guid>
 
     public IEnumerable<Seat> GetSeatsByType(SeatType seatType)
     {
-        return seats.Where(s => s.Type == seatType);
+        return _seats.Where(s => s.Type == seatType);
     }
 
     public IEnumerable<Seat> GetSeatsByRow(string row)
     {
-        return seats.Where(s => s.SeatPosition.Row == row);
+        return _seats.Where(s => s.SeatPosition.Row == row);
     }
 
     public Seat GetSeat(string row, int number)
     {
-        Seat? seat = seats.FirstOrDefault(s => s.SeatPosition.Equals(new SeatPosition(row, number)));
-        return Guard.Against.Null(seat, nameof(seat), $"Seat {row}{number} not found");
+        Seat? seat = _seats.FirstOrDefault(s => s.SeatPosition.Equals(new SeatPosition(row, number)));
+        return Guard.Against.Null(seat, $"Seat {row}{number} not found");
     }
 
     public bool HasSeat(string row, int number)
     {
-        return seats.Any(s => s.SeatPosition.Equals(new SeatPosition(row, number)));
+        return _seats.Any(s => s.SeatPosition.Equals(new SeatPosition(row, number)));
     }
 
     public int GetCapacityByType(SeatType seatType)
     {
-        return seats.Count(s => s.Type == seatType);
+        return _seats.Count(s => s.Type == seatType);
     }
 }

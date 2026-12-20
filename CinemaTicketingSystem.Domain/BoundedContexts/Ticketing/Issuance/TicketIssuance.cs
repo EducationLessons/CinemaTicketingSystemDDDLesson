@@ -1,6 +1,5 @@
 ﻿#region
 
-using Ardalis.GuardClauses;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.DomainEvents;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.IntegrationEvents;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.ValueObjects;
@@ -117,7 +116,7 @@ public class TicketIssuance : AggregateRoot<Guid>
 
         Status = TicketIssuanceStatus.Confirmed;
         AddDomainEvent(new TicketIssuanceConfirmedEvent(Id, CustomerId, ScheduledMovieShowId, ScreeningDate,
-            TicketList.Select(t => t.SeatPosition).ToList(), ReservationId));
+            [.. TicketList.Select(t => t.SeatPosition)], ReservationId));
     }
 
     /// <summary>
@@ -165,11 +164,8 @@ public class TicketIssuance : AggregateRoot<Guid>
 
     public void RemoveTicket(SeatPosition seatPosition)
     {
-        Ticket? ticket = _ticketList.FirstOrDefault(t => t.SeatPosition == seatPosition);
-        if (ticket is null)
-            throw new BusinessException(ErrorCodes.TicketNotFound).AddData(seatPosition.Row)
+        Ticket ticket = _ticketList.FirstOrDefault(t => t.SeatPosition == seatPosition) ?? throw new BusinessException(ErrorCodes.TicketNotFound).AddData(seatPosition.Row)
                 .AddData(seatPosition.Number);
-
         _ticketList.Remove(ticket);
         AddDomainEvent(new TicketReleasedEvent(ticket.Id));
 
@@ -206,7 +202,7 @@ public class TicketIssuance : AggregateRoot<Guid>
         foreach (Ticket ticket in _ticketList)
         {
             ticket.MarkAsUsed();
-            AddDomainEvent(new TicketUsedEvent(ticket.Id, CustomerId!.Value, DomainClock.UtcNow));
+            AddDomainEvent(new TicketUsedEvent(ticket.Id, CustomerId.Value, DomainClock.UtcNow));
         }
     }
 

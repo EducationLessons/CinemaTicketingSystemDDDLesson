@@ -8,7 +8,7 @@ namespace CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
 
 public class MovieHallCompatibilityService : IDomainService
 {
-    private const int MinimumIMAXSeatCount = 100;
+    private const int MinimumImaxSeatCount = 100;
 
     /// <summary>
     ///     Checks if the given movie is compatible with the specified cinema hall.
@@ -26,8 +26,8 @@ public class MovieHallCompatibilityService : IDomainService
 
 
         if (movie.SupportedTechnology.HasFlag(ScreeningTechnology.IMAX))
-            if (hall.SeatCount < MinimumIMAXSeatCount)
-                return DomainResult.Failure(ErrorCodes.ImaxRequiresMinimumSeats, MinimumIMAXSeatCount);
+            if (hall.SeatCount < MinimumImaxSeatCount)
+                return DomainResult.Failure(ErrorCodes.ImaxRequiresMinimumSeats, MinimumImaxSeatCount);
 
         return !technologySupported
             ? DomainResult.Failure(ErrorCodes.HallTechnologyNotSupported)

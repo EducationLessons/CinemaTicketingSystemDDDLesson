@@ -79,7 +79,7 @@ public static class IdentityExt
                 ClockSkew = TimeSpan.Zero
             };
         });
-        services.AddAuthorization(options =>
+        services.AddAuthorization(_ =>
         {
             //options.AddPolicy("ClientCredential", policy =>
             //{

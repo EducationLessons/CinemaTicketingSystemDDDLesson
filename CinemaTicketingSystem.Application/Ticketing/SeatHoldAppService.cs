@@ -28,20 +28,16 @@ public class SeatHoldAppService(
 {
     public async Task<AppResult> CreateAsync(CreateSeatHoldRequest request)
     {
-    
-        
-        
-        
+
+
+
+
         CustomerId customerId = appDependencyService.UserContext.UserId;
 
-        ScheduledMovieShow? show = await screeningSeatStateReader.FindShowAsync(request.ScheduledMovieShowId);
-        if (show is null)
-            throw UserFriendlyException.Create(ErrorCodes.ScheduleNotFound, HttpStatusCode.NotFound);
-
-        List<SeatPosition> requestedSeats = request.SeatPositions
+        ScheduledMovieShow show = await screeningSeatStateReader.FindShowAsync(request.ScheduledMovieShowId) ?? throw UserFriendlyException.Create(ErrorCodes.ScheduleNotFound, HttpStatusCode.NotFound);
+        List<SeatPosition> requestedSeats = [.. request.SeatPositions
             .Select(seat => new SeatPosition(seat.Row, seat.Number))
-            .Distinct()
-            .ToList();
+            .Distinct()];
 
         DomainResult canBeBooked = show.EnsureCanBeBooked(request.ScreeningDate);
         if (!canBeBooked.IsSuccess)
@@ -62,16 +58,13 @@ public class SeatHoldAppService(
                 HttpStatusCode.Conflict);
 
         // Expired holds on the requested seats are leftovers; they are removed so the seat can be held again.
-        List<SeatHold> expiredHolds = state.SeatHolds
-            .Where(hold => hold.IsExpired() && requestedSeats.Contains(hold.SeatPosition))
-            .ToList();
+        List<SeatHold> expiredHolds = [.. state.SeatHolds.Where(hold => hold.IsExpired() && requestedSeats.Contains(hold.SeatPosition))];
         await seatHoldRepository.DeleteRangeAsync(expiredHolds);
 
         // Idempotent: a seat this customer already holds is not held twice.
-        List<SeatPosition> newSeats = requestedSeats
+        List<SeatPosition> newSeats = [.. requestedSeats
             .Where(seat => !state.SeatHolds.Any(hold =>
-                hold.IsOwnedBy(customerId) && !hold.IsExpired() && hold.SeatPosition == seat))
-            .ToList();
+                hold.IsOwnedBy(customerId) && !hold.IsExpired() && hold.SeatPosition == seat))];
 
         foreach (SeatPosition seat in newSeats)
             await seatHoldRepository.AddAsync(new SeatHold(request.ScheduledMovieShowId, customerId, seat,
@@ -100,7 +93,7 @@ public class SeatHoldAppService(
         List<SeatHold> seatHolds = await seatHoldRepository.ListAsync(
             new UserSeatHoldsByScheduleAndDateSpec(customerId, request.ScheduledMovieShowId, request.ScreeningDate));
 
-        List<SeatHold> liveHolds = seatHolds.Where(hold => !hold.IsExpired()).ToList();
+        List<SeatHold> liveHolds = [.. seatHolds.Where(hold => !hold.IsExpired())];
 
         if (liveHolds.Count == 0)
             return appDependencyService.LocalizeError.Error(seatHolds.Count == 0

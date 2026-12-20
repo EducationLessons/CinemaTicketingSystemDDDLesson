@@ -21,7 +21,7 @@ public class Password : ValueObject
 
     public Password(string value)
     {
-        Guard.Against.NullOrWhiteSpace(value, nameof(value), "Password cannot be empty.");
+        Guard.Against.NullOrWhiteSpace(value, "Password cannot be empty.");
 
         Guard.Against.InvalidInput(value, nameof(value),
             password => password.Length is >= MinLength and <= MaxLength,

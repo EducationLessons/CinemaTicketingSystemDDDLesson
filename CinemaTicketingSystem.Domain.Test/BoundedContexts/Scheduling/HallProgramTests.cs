@@ -43,7 +43,7 @@ public class HallProgramTests
     {
         ShowTime eveningShow = At(22, 0, 110); // ends 23:50, cleaning until 00:20
 
-        Assert.True(eveningShow.ConflictsWith(At(0, 0)));
+        Assert.True(eveningShow.ConflictsWith(At(0)));
     }
 
     [Fact]

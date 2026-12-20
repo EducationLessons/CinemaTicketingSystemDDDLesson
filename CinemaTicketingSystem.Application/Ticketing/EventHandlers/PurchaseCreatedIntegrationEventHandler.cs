@@ -5,7 +5,6 @@ using CinemaTicketingSystem.Domain.BoundedContexts.Purchases.IntegrationEvents;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Issuance.Specifications;
 using CinemaTicketingSystem.Domain.Repositories;
-using CinemaTicketingSystem.SharedKernel;
 
 #endregion
 

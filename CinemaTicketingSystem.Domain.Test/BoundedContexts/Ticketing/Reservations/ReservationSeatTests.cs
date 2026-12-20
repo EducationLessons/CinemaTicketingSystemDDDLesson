@@ -15,7 +15,7 @@ public class ReservationSeatTests
     public void Constructor_ShouldCreateReservationSeat_WithValidSeatPosition()
     {
         // Act
-        ReservationSeat reservationSeat = new ReservationSeat(_validSeatPosition);
+        ReservationSeat reservationSeat = new(_validSeatPosition);
 
         // Assert
         Assert.Equal(_validSeatPosition, reservationSeat.SeatPosition);
@@ -26,7 +26,7 @@ public class ReservationSeatTests
     public void GetSeatInfo_ShouldReturnFormattedSeatInfo()
     {
         // Arrange
-        ReservationSeat reservationSeat = new ReservationSeat(_validSeatPosition);
+        ReservationSeat reservationSeat = new(_validSeatPosition);
 
         // Act
         string seatInfo = reservationSeat.GetSeatInfo();

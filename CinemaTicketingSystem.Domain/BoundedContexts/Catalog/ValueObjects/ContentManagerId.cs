@@ -11,7 +11,7 @@ public class ContentManagerId : ValueObject
 {
     public ContentManagerId(Guid value)
     {
-        Value = Guard.Against.Default(value, nameof(value), "ContentManagerId cannot be empty.");
+        Value = Guard.Against.Default(value, "ContentManagerId cannot be empty.");
     }
 
     protected ContentManagerId()

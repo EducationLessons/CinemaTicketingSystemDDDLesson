@@ -15,7 +15,7 @@ public class Email : ValueObject
 
     public Email(string value)
     {
-        Guard.Against.NullOrWhiteSpace(value, nameof(value), "Email cannot be empty.");
+        Guard.Against.NullOrWhiteSpace(value, "Email cannot be empty.");
 
         string normalizedEmail = value.Trim().ToLowerInvariant();
 

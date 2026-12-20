@@ -4,7 +4,6 @@ using CinemaTicketingSystem.Application;
 using CinemaTicketingSystem.Application.Contracts;
 using CinemaTicketingSystem.Domain;
 using CinemaTicketingSystem.Infrastructure.Authentication;
-using CinemaTicketingSystem.Infrastructure.Persistence;
 using CinemaTicketingSystem.Presentation.API;
 using CinemaTicketingSystem.Presentation.API.Account;
 using CinemaTicketingSystem.Presentation.API.Catalog;

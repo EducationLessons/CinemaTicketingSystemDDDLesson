@@ -1,10 +1,6 @@
-using System;
-using System.Linq;
-using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.Exceptions;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
-using Xunit;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Catalog.UnitTests;
 
@@ -17,7 +13,7 @@ public class CinemaTests
     {
         // Arrange
         var name = "Galaxy Cinema";
-        var address = new Address("Turkey", "Istanbul", "Kad?köy", "Main Street 123", "34000", "Near metro");
+        var address = new Address("Turkey", "Istanbul", "Kad?kï¿½y", "Main Street 123", "34000", "Near metro");
 
         // Act
         var cinema = new Cinema(name, address);
@@ -34,7 +30,7 @@ public class CinemaTests
     public void Constructor_WithNullName_ShouldThrowArgumentNullException()
     {
         // Arrange
-        var address = new Address("Turkey", "Istanbul", "Kad?köy", "Main Street 123", "34000", "Near metro");
+        var address = new Address("Turkey", "Istanbul", "Kad?kï¿½y", "Main Street 123", "34000", "Near metro");
 
         // Act & Assert
         Assert.Throws<ArgumentNullException>(() => new Cinema(null!, address));
@@ -44,7 +40,7 @@ public class CinemaTests
     public void Constructor_WithEmptyName_ShouldThrowArgumentException()
     {
         // Arrange
-        var address = new Address("Turkey", "Istanbul", "Kad?köy", "Main Street 123", "34000", "Near metro");
+        var address = new Address("Turkey", "Istanbul", "Kad?kï¿½y", "Main Street 123", "34000", "Near metro");
 
         // Act & Assert
         Assert.Throws<ArgumentException>(() => new Cinema(string.Empty, address));
@@ -54,7 +50,7 @@ public class CinemaTests
     public void Constructor_WithWhitespaceName_ShouldThrowArgumentException()
     {
         // Arrange
-        var address = new Address("Turkey", "Istanbul", "Kad?köy", "Main Street 123", "34000", "Near metro");
+        var address = new Address("Turkey", "Istanbul", "Kad?kï¿½y", "Main Street 123", "34000", "Near metro");
 
         // Act & Assert
         Assert.Throws<ArgumentException>(() => new Cinema("   ", address));
@@ -114,7 +110,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var newAddress = new Address("Turkey", "Ankara", "Çankaya", "New Street 456", "06000", "Downtown");
+        var newAddress = new Address("Turkey", "Ankara", "ï¿½ankaya", "New Street 456", "06000", "Downtown");
 
         // Act
         cinema.UpdateAddress(newAddress);
@@ -142,7 +138,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act
         cinema.AddHall(hall);
@@ -157,7 +153,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall1 = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall1 = new CinemaHall("Hall 1");
         var hall2 = new CinemaHall("Hall 2", ScreeningTechnology.IMAX);
         var hall3 = new CinemaHall("Hall 3", ScreeningTechnology.ThreeD);
 
@@ -175,7 +171,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall1 = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall1 = new CinemaHall("Hall 1");
         var hall2 = new CinemaHall("Hall 1", ScreeningTechnology.IMAX);
         cinema.AddHall(hall1);
 
@@ -198,7 +194,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act
         cinema.AddHall(hall);
@@ -217,7 +213,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
         cinema.AddHall(hall);
 
         // Act
@@ -247,7 +243,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
         cinema.AddHall(hall);
 
         // Act
@@ -294,10 +290,10 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall1 = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall1 = new CinemaHall("Hall 1");
         hall1.AddSeat(new Seat(new SeatPosition("A", 1), SeatType.Regular));
         hall1.AddSeat(new Seat(new SeatPosition("A", 2), SeatType.Regular));
-        
+
         var hall2 = new CinemaHall("Hall 2", ScreeningTechnology.IMAX);
         hall2.AddSeat(new Seat(new SeatPosition("A", 1), SeatType.VIP));
         hall2.AddSeat(new Seat(new SeatPosition("A", 2), SeatType.VIP));
@@ -322,7 +318,7 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall1 = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall1 = new CinemaHall("Hall 1");
         var hall2 = new CinemaHall("Hall 2", ScreeningTechnology.IMAX);
         cinema.AddHall(hall1);
         cinema.AddHall(hall2);
@@ -339,10 +335,10 @@ public class CinemaTests
     {
         // Arrange
         var cinema = CreateValidCinema();
-        var hall1 = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall1 = new CinemaHall("Hall 1");
         var hall2 = new CinemaHall("Hall 2", ScreeningTechnology.IMAX);
         hall2.SetOperationalStatus(false);
-        
+
         cinema.AddHall(hall1);
         cinema.AddHall(hall2);
 
@@ -361,7 +357,7 @@ public class CinemaTests
 
     private Cinema CreateValidCinema()
     {
-        var address = new Address("Turkey", "Istanbul", "Kad?köy", "Main Street 123", "34000", "Near metro");
+        var address = new Address("Turkey", "Istanbul", "Kad?kï¿½y", "Main Street 123", "34000", "Near metro");
         return new Cinema("Galaxy Cinema", address);
     }
 

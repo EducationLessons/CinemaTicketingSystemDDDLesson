@@ -34,7 +34,7 @@ public class AccountAppService(
         if (emailExists)
             return appDependencyService.LocalizeError.Error(ErrorCodes.UserAlreadyExists);
 
-        User newUser = new User(request.Email, request.Password, request.FirstName, request.LastName);
+        User newUser = new(request.Email, request.Password, request.FirstName, request.LastName);
 
         await accountRepository.CreateAsync(newUser);
 

@@ -28,7 +28,7 @@ public sealed class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logge
         string detail = localizer.L(ErrorCodes.ServerErrorDetail);
 
 
-        ProblemDetails problemDetails = new ProblemDetails
+        ProblemDetails problemDetails = new()
         {
             Status = StatusCodes.Status500InternalServerError,
             Title = title,

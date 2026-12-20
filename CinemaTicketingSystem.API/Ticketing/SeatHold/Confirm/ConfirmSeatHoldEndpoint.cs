@@ -14,7 +14,7 @@ namespace CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Confirm;
 
 public static class ConfirmSeatHoldEndpoint
 {
-    public static RouteGroupBuilder confirmSeatHoldGroupItemEndpoint(this RouteGroupBuilder group)
+    public static RouteGroupBuilder ConfirmSeatHoldGroupItemEndpoint(this RouteGroupBuilder group)
     {
         group.MapPost("/seatholds/confirm",
                 async (ConfirmSeatHoldRequest request, [FromServices] ISeatHoldAppService seatHoldAppService) =>

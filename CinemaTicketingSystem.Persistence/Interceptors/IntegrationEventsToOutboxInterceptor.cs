@@ -44,14 +44,14 @@ internal class IntegrationEventsToOutboxInterceptor : SaveChangesInterceptor
 
     private static void MoveIntegrationEventsToOutbox(DbContext context)
     {
-        List<IAggregateRoot> aggregates = context.ChangeTracker
+        List<IAggregateRoot> aggregates = [.. context.ChangeTracker
             .Entries<IAggregateRoot>()
             .Where(entry => entry.Entity.IntegrationEvents.Count > 0)
-            .Select(entry => entry.Entity)
-            .ToList();
+            .Select(entry => entry.Entity)];
 
         if (aggregates.Count == 0) return;
 
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         ILogger logger = context.GetService<ILoggerFactory>()?.CreateLogger<IntegrationEventsToOutboxInterceptor>()
                          ?? NullLogger<IntegrationEventsToOutboxInterceptor>.Instance;
 

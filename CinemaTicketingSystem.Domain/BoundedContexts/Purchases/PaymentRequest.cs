@@ -29,9 +29,9 @@ public class PaymentRequest : AggregateRoot<Guid>
 
     public PaymentRequest(Guid ticketIssuanceId, PayerId payerId, Price amountDue, DateTime paymentDueUtc)
     {
-        Id = Guard.Against.Default(ticketIssuanceId, nameof(ticketIssuanceId));
-        PayerId = Guard.Against.Null(payerId, nameof(payerId));
-        AmountDue = Guard.Against.Null(amountDue, nameof(amountDue)).Copy();
+        Id = Guard.Against.Default(ticketIssuanceId);
+        PayerId = Guard.Against.Null(payerId);
+        AmountDue = Guard.Against.Null(amountDue).Copy();
         PaymentDueUtc = paymentDueUtc;
         Status = PaymentRequestStatus.Open;
     }

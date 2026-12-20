@@ -8,25 +8,25 @@ namespace CinemaTicketingSystem.Application.Contracts.Contracts;
 
 public interface ILocalizeErrorService
 {
-    AppResult Error(string ErrorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest);
+    AppResult Error(string errorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest);
 
-    AppResult Error(string ErrorCodeAsTitle, string ErrorCodeAsDescription,
+    AppResult Error(string errorCodeAsTitle, string errorCodeAsDescription,
         HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest);
 
-    AppResult Error(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder,
+    AppResult Error(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder,
         HttpStatusCode statusCode = HttpStatusCode.BadRequest);
 
-    AppResult Error(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder, string ErrorCodeAsDescription,
-        object[]? ErrorCodeAsDescriptionPlaceHolder, HttpStatusCode statusCode = HttpStatusCode.BadRequest);
+    AppResult Error(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder, string errorCodeAsDescription,
+        object[]? errorCodeAsDescriptionPlaceHolder, HttpStatusCode statusCode = HttpStatusCode.BadRequest);
 
-    AppResult<T> Error<T>(string ErrorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest);
+    AppResult<T> Error<T>(string errorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest);
 
-    AppResult<T> Error<T>(string ErrorCodeAsTitle, string ErrorCodeAsDescription,
+    AppResult<T> Error<T>(string errorCodeAsTitle, string errorCodeAsDescription,
         HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest);
 
-    AppResult<T> Error<T>(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder,
+    AppResult<T> Error<T>(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder,
         HttpStatusCode statusCode = HttpStatusCode.BadRequest);
 
-    AppResult<T> Error<T>(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder, string ErrorCodeAsDescription,
-        object[]? ErrorCodeAsDescriptionPlaceHolder, HttpStatusCode statusCode = HttpStatusCode.BadRequest);
+    AppResult<T> Error<T>(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder, string errorCodeAsDescription,
+        object[]? errorCodeAsDescriptionPlaceHolder, HttpStatusCode statusCode = HttpStatusCode.BadRequest);
 }

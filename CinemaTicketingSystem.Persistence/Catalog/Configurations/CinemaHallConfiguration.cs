@@ -41,7 +41,7 @@ public class CinemaHallConfiguration : IEntityTypeConfiguration<CinemaHall>
         // Relationships
         builder.HasMany(x => x.Seats).WithOne(x => x.CinemaHall);
 
-        builder.Metadata.FindNavigation(nameof(CinemaHall.Seats))!.SetField("seats");
+        builder.Metadata.FindNavigation(nameof(CinemaHall.Seats))!.SetField("_seats");
         builder.Navigation(x => x.Seats).AutoInclude();
     }
 }

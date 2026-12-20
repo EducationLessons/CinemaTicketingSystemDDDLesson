@@ -24,7 +24,7 @@ public class TicketIssuanceTests
     public void Constructor_ShouldCreateTicketIssuance_WithValidParameters()
     {
         // Act
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
 
         // Assert
         Assert.Equal(_validScheduleId, ticketIssuance.ScheduledMovieShowId);
@@ -39,7 +39,7 @@ public class TicketIssuanceTests
     public void Confirm_ShouldChangeStatus_ToConfirmed()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
 
         // Act
         ticketIssuance.Confirm();
@@ -52,7 +52,7 @@ public class TicketIssuanceTests
     public void Cancel_ShouldChangeStatus_ToCancelled()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
 
         // Act
         ticketIssuance.Cancel();
@@ -65,7 +65,7 @@ public class TicketIssuanceTests
     public void AddTicket_ShouldAddTicket_WithValidParameters()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
 
         // Act
         ticketIssuance.AddTicket(_validSeatPosition, _validPrice);
@@ -82,7 +82,7 @@ public class TicketIssuanceTests
     public void AddTicket_ShouldThrowException_WhenExceedingMaximumTicketsPerPurchase()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
 
         // Add 10 tickets (maximum allowed)
         for (int i = 1; i <= 10; i++)
@@ -100,8 +100,8 @@ public class TicketIssuanceTests
     public void AddTicket_ShouldThrowException_WhenSeatPositionAlreadyExists()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
-        SeatPosition seatPosition = new SeatPosition("A", 1);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
+        SeatPosition seatPosition = new("A", 1);
 
         // Add a ticket for seat A1
         ticketIssuance.AddTicket(seatPosition, _validPrice);
@@ -116,8 +116,8 @@ public class TicketIssuanceTests
     public void RemoveTicket_ShouldRemoveTicket_WhenValidSeatPositionProvided()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
-        SeatPosition seatPosition = new SeatPosition("A", 1);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
+        SeatPosition seatPosition = new("A", 1);
 
         ticketIssuance.AddTicket(seatPosition, _validPrice);
 
@@ -134,8 +134,8 @@ public class TicketIssuanceTests
     public void RemoveTicket_ShouldThrowException_WhenInvalidSeatPositionProvided()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
-        SeatPosition nonExistentSeatPosition = new SeatPosition("Z", 99);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
+        SeatPosition nonExistentSeatPosition = new("Z", 99);
 
         // Act & Assert
         BusinessException exception = Assert.Throws<BusinessException>(() =>
@@ -147,7 +147,7 @@ public class TicketIssuanceTests
     public void RemoveTicket_ShouldRemoveDiscount_WhenDroppingBelowThreeTickets()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
 
         // Add 3 tickets to trigger the discount
         ticketIssuance.AddTicket(new SeatPosition("A", 1), _validPrice);
@@ -168,7 +168,7 @@ public class TicketIssuanceTests
     public void MarkTicketsAsUsed_ShouldMarkAllTicketsAsUsed()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
 
         ticketIssuance.AddTicket(new SeatPosition("A", 1), _validPrice);
         ticketIssuance.AddTicket(new SeatPosition("A", 2), _validPrice);
@@ -188,8 +188,8 @@ public class TicketIssuanceTests
     public void HasTicketForSeat_ShouldReturnTrue_WhenTicketForSeatExists()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
-        SeatPosition seatPosition = new SeatPosition("A", 1);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
+        SeatPosition seatPosition = new("A", 1);
 
         ticketIssuance.AddTicket(seatPosition, _validPrice);
 
@@ -204,9 +204,9 @@ public class TicketIssuanceTests
     public void HasTicketForSeat_ShouldReturnFalse_WhenTicketForSeatDoesNotExist()
     {
         // Arrange
-        TicketIssuance ticketIssuance = new TicketIssuance(_validScheduleId, _validCustomerId, _validScreeningDate);
-        SeatPosition seatPosition = new SeatPosition("A", 1);
-        SeatPosition otherSeatPosition = new SeatPosition("B", 2);
+        TicketIssuance ticketIssuance = new(_validScheduleId, _validCustomerId, _validScreeningDate);
+        SeatPosition seatPosition = new("A", 1);
+        SeatPosition otherSeatPosition = new("B", 2);
 
         ticketIssuance.AddTicket(seatPosition, _validPrice);
 

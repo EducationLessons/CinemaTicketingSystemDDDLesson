@@ -18,14 +18,14 @@ public class BusinessExceptionHandler : IExceptionHandler
         CancellationToken cancellationToken)
     {
         if (exception is not BusinessException domainException) return false;
-        ProblemDetails problemDetails = new ProblemDetails();
+        ProblemDetails problemDetails = new();
 
         string errorCode = domainException.ErrorCode;
         IReadOnlyList<object> placeHolderList = domainException.PlaceholderData;
 
         ILocalizer localizer = httpContext.RequestServices.GetRequiredService<ILocalizer>();
 
-        string title = placeHolderList.Any() ? localizer.L(errorCode, placeHolderList.ToArray()) : localizer.L(errorCode);
+        string title = placeHolderList.Count != 0 ? localizer.L(errorCode, [.. placeHolderList]) : localizer.L(errorCode);
 
         problemDetails.Title = title;
         problemDetails.Status = HttpStatusCode.BadRequest.GetHashCode();

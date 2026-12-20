@@ -20,16 +20,16 @@ public class TokenService(TokenOption tokenOption) : ITokenService, IScopedDepen
         DateTime refreshTokenExpiration = DateTime.Now.AddMinutes(tokenOption.RefreshTokenExpiration);
         SecurityKey securityKey = SignService.GetSymmetricSecurityKey(tokenOption.SecurityKey);
 
-        SigningCredentials signingCredentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256Signature);
+        SigningCredentials signingCredentials = new(securityKey, SecurityAlgorithms.HmacSha256Signature);
 
-        JwtSecurityToken jwtSecurityToken = new JwtSecurityToken(
+        JwtSecurityToken jwtSecurityToken = new(
             tokenOption.Issuer,
             expires: accessTokenExpiration,
             notBefore: DateTime.Now,
             claims: GetClaims(createToken),
             signingCredentials: signingCredentials);
 
-        JwtSecurityTokenHandler handler = new JwtSecurityTokenHandler();
+        JwtSecurityTokenHandler handler = new();
 
         string token = handler.WriteToken(jwtSecurityToken);
 
@@ -40,13 +40,13 @@ public class TokenService(TokenOption tokenOption) : ITokenService, IScopedDepen
 
     private IEnumerable<Claim> GetClaims(CreateTokenRequest createTokenModel)
     {
-        List<Claim> userList = new List<Claim>
-        {
+        List<Claim> userList =
+        [
             new(ClaimTypes.NameIdentifier, createTokenModel.UserId.ToString()),
-            new(JwtRegisteredClaimNames.Email, createTokenModel.Email!),
-            new(ClaimTypes.Name, createTokenModel.UserName!),
+            new(JwtRegisteredClaimNames.Email, createTokenModel.Email),
+            new(ClaimTypes.Name, createTokenModel.UserName),
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
-        };
+        ];
 
 
         return userList;

@@ -11,7 +11,7 @@ using CinemaTicketingSystem.SharedKernel.ValueObjects;
 namespace CinemaTicketingSystem.Application.Purchase.IntegrationEventHandlers;
 
 /// <summary>Keeps Purchases' own copy of what is waiting to be paid.</summary>
-public class TicketIssuanceCreatedIntegrationEventHandler(
+public abstract class TicketIssuanceCreatedIntegrationEventHandler(
     IGenericRepository<PaymentRequest> paymentRequestRepository,
     IUnitOfWork unitOfWork) : IIntegrationEventHandler<TicketIssuanceCreatedIntegrationEvent>
 {
@@ -22,7 +22,7 @@ public class TicketIssuanceCreatedIntegrationEventHandler(
         if (await paymentRequestRepository.GetByIdAsync(message.TicketIssuanceId, cancellationToken) is not null)
             return;
 
-        PaymentRequest paymentRequest = new(message.TicketIssuanceId, PayerId.From(message.CustomerId),
+        PaymentRequest paymentRequest = new PaymentRequest(message.TicketIssuanceId, PayerId.From(message.CustomerId),
             new Price(message.Amount, message.Currency), message.PaymentDueUtc);
 
         await paymentRequestRepository.AddAsync(paymentRequest, cancellationToken);

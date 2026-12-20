@@ -1,7 +1,4 @@
-using System;
-using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
-using Xunit;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.UnitTests;
 
@@ -106,8 +103,6 @@ public class ShowTimeTests
     public void Create_WithZeroDuration_ShouldThrowArgumentException()
     {
         // Arrange
-        var startTime = new TimeOnly(14, 0);
-
         // Act & Assert
         // Duration constructor throws for zero value
         Assert.Throws<ArgumentException>(() => new Duration(0));
@@ -117,8 +112,6 @@ public class ShowTimeTests
     public void Create_WithNegativeDuration_ShouldThrowArgumentException()
     {
         // Arrange
-        var startTime = new TimeOnly(14, 0);
-
         // Act & Assert
         // Duration constructor throws for negative value
         Assert.Throws<ArgumentException>(() => new Duration(-60));

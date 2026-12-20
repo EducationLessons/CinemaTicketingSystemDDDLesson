@@ -1,11 +1,8 @@
-﻿
-using System;
+﻿using System.Globalization;
 
-using Ardalis.GuardClauses;
-using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
+
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
-using Xunit;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.UnitTests;
 
@@ -33,9 +30,6 @@ public class ScheduleTests
     /// </summary>
     private class TestableSchedule : Schedule
     {
-        public TestableSchedule() : base()
-        {
-        }
     }
 
     private static CinemaHallSnapshot Hall(Guid hallId)
@@ -54,10 +48,10 @@ public class ScheduleTests
         Guid movieId = Guid.NewGuid();
         Guid hallId = Guid.NewGuid();
         ShowTime showTime = ShowTime.Create(new TimeOnly(10, 0), new TimeOnly(12, 0));
-        Price price = new Price(15.50m, "USD");
+        Price price = new(15.50m, "USD");
 
         // Act
-        Schedule schedule = new Schedule(movieId, Hall(hallId), showTime, price);
+        Schedule schedule = new(movieId, Hall(hallId), showTime, price);
 
         // Assert
         Assert.Equal(movieId, schedule.MovieId);
@@ -78,7 +72,7 @@ public class ScheduleTests
         Guid movieId = Guid.Empty;
         Guid hallId = Guid.NewGuid();
         ShowTime showTime = ShowTime.Create(new TimeOnly(10, 0), new TimeOnly(12, 30));
-        Price price = new Price(15.50m, "USD");
+        Price price = new(15.50m, "USD");
 
         // Act & Assert
         Assert.Throws<ArgumentException>(() => new Schedule(movieId, Hall(hallId), showTime, price));
@@ -95,7 +89,7 @@ public class ScheduleTests
         Guid movieId = Guid.NewGuid();
         CinemaHallSnapshot hall = null!;
         ShowTime showTime = ShowTime.Create(new TimeOnly(10, 0), new TimeOnly(12, 30));
-        Price price = new Price(15.50m, "USD");
+        Price price = new(15.50m, "USD");
 
         // Act & Assert
         Assert.Throws<ArgumentNullException>(() => new Schedule(movieId, hall, showTime, price));
@@ -112,7 +106,7 @@ public class ScheduleTests
         Guid movieId = Guid.NewGuid();
         Guid hallId = Guid.NewGuid();
         ShowTime? showTime = null;
-        Price price = new Price(15.50m, "USD");
+        Price price = new(15.50m, "USD");
 
         // Act & Assert
         Assert.Throws<ArgumentNullException>(() => new Schedule(movieId, Hall(hallId), showTime!, price));
@@ -151,8 +145,8 @@ public class ScheduleTests
         Guid hallId = Guid.NewGuid();
         // Using 00:01-02:00 (very early morning) - likely already passed
         ShowTime showTime = ShowTime.Create(new TimeOnly(0, 1), new TimeOnly(2, 0));
-        Price price = new Price(15.50m, "USD");
-        Schedule schedule = new Schedule(movieId, Hall(hallId), showTime, price);
+        Price price = new(15.50m, "USD");
+        Schedule schedule = new(movieId, Hall(hallId), showTime, price);
 
         // Act
         bool result = schedule.CanBeCancelled();
@@ -174,8 +168,8 @@ public class ScheduleTests
         Guid hallId = Guid.NewGuid();
         // Create a showtime in the past (early morning)
         ShowTime showTime = ShowTime.Create(new TimeOnly(0, 0), new TimeOnly(2, 30));
-        Price price = new Price(15.50m, "USD");
-        Schedule schedule = new Schedule(movieId, Hall(hallId), showTime, price);
+        Price price = new(15.50m, "USD");
+        Schedule schedule = new(movieId, Hall(hallId), showTime, price);
 
         // Act
         bool result = schedule.CanBeCancelled();
@@ -195,12 +189,12 @@ public class ScheduleTests
         // Arrange
         Guid movieId = Guid.NewGuid();
         Guid hallId = Guid.NewGuid();
-        TimeOnly startTime = new TimeOnly(14, 30);
-        TimeOnly endTime = new TimeOnly(16, 30);
+        TimeOnly startTime = new(14, 30);
+        TimeOnly endTime = new(16, 30);
         ShowTime showTime = ShowTime.Create(startTime, endTime);
-        Price price = new Price(10.50m, "USD");
+        Price price = new(10.50m, "USD");
 
-        Schedule schedule = new Schedule(movieId, Hall(hallId), showTime, price);
+        Schedule schedule = new(movieId, Hall(hallId), showTime, price);
 
         string expectedShowTimeInfo = showTime.GetDisplayInfo();
         string expectedResult = $"Hall {hallId} - {expectedShowTimeInfo}";
@@ -227,12 +221,12 @@ public class ScheduleTests
         // Arrange
         Guid movieId = Guid.NewGuid();
         Guid hallId = Guid.NewGuid();
-        TimeOnly startTime = TimeOnly.Parse(startTimeStr);
-        TimeOnly endTime = TimeOnly.Parse(endTimeStr);
+        TimeOnly startTime = TimeOnly.Parse(startTimeStr, CultureInfo.InvariantCulture);
+        TimeOnly endTime = TimeOnly.Parse(endTimeStr, CultureInfo.InvariantCulture);
         ShowTime showTime = ShowTime.Create(startTime, endTime);
-        Price price = new Price(15.00m, "USD");
+        Price price = new(15.00m, "USD");
 
-        Schedule schedule = new Schedule(movieId, Hall(hallId), showTime, price);
+        Schedule schedule = new(movieId, Hall(hallId), showTime, price);
 
         string expectedShowTimeInfo = showTime.GetDisplayInfo();
         string expectedResult = $"Hall {hallId} - {expectedShowTimeInfo}";
@@ -258,10 +252,10 @@ public class ScheduleTests
         Guid hallId1 = Guid.NewGuid();
         Guid hallId2 = Guid.NewGuid();
         ShowTime showTime = ShowTime.Create(new TimeOnly(10, 0), new TimeOnly(12, 0));
-        Price price = new Price(15.50m, "USD");
+        Price price = new(15.50m, "USD");
 
-        Schedule schedule1 = new Schedule(movieId, Hall(hallId1), showTime, price);
-        Schedule schedule2 = new Schedule(movieId, Hall(hallId2), showTime, price);
+        Schedule schedule1 = new(movieId, Hall(hallId1), showTime, price);
+        Schedule schedule2 = new(movieId, Hall(hallId2), showTime, price);
 
         // Act
         string result1 = schedule1.GetDisplayInfo();

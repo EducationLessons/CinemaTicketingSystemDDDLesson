@@ -46,7 +46,7 @@ public class Seat : Entity<Guid>
         return Type == SeatType.Accessible;
     }
 
-    public bool IsVIP()
+    public bool IsVip()
     {
         return Type == SeatType.VIP;
     }

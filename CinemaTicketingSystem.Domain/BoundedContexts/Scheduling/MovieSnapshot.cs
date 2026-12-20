@@ -19,8 +19,8 @@ public class MovieSnapshot : AggregateRoot<Guid>
         ScreeningTechnology supportedTechnology, DateOnly? earliestScreeningDate = null)
     {
         EarliestScreeningDate = earliestScreeningDate;
-        Id = Guard.Against.Default(movieId, nameof(movieId));
-        Duration = Guard.Against.Null(duration, nameof(duration));
+        Id = Guard.Against.Default(movieId);
+        Duration = Guard.Against.Null(duration);
         SupportedTechnology = supportedTechnology;
     }
 
@@ -41,7 +41,7 @@ public class MovieSnapshot : AggregateRoot<Guid>
         Guard.Against.InvalidInput(startTime, nameof(startTime), x => x >= endTime,
             "Start time must be before end time");
 
-        Guard.Against.Negative(toleranceMinutes, nameof(toleranceMinutes));
+        Guard.Against.Negative(toleranceMinutes);
 
         TimeSpan showDuration = endTime - startTime;
         TimeSpan movieDurationTimeSpan = Duration.ToTimeSpan();

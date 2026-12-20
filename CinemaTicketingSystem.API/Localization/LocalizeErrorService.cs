@@ -12,73 +12,73 @@ namespace CinemaTicketingSystem.Presentation.API.Localization;
 public class LocalizeErrorService(ILocalizer localizer) : ILocalizeErrorService, IScopedDependency
 
 {
-    public AppResult Error(string ErrorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest)
+    public AppResult Error(string errorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle);
+        string titleError = LocalizeError(errorCodeAsTitle);
 
         return AppResult.Error(titleError, httpStatusCode);
     }
 
-    public AppResult Error(string ErrorCodeAsTitle, string ErrorCodeAsDescription,
+    public AppResult Error(string errorCodeAsTitle, string errorCodeAsDescription,
         HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle);
-        string descriptionError = LocalizeError(ErrorCodeAsDescription);
+        string titleError = LocalizeError(errorCodeAsTitle);
+        string descriptionError = LocalizeError(errorCodeAsDescription);
 
         return AppResult.Error(titleError, descriptionError, httpStatusCode);
     }
 
-    public AppResult Error(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder,
+    public AppResult Error(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder,
         HttpStatusCode statusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle, ErrorCodeAsTitlePlaceHolder);
+        string titleError = LocalizeError(errorCodeAsTitle, errorCodeAsTitlePlaceHolder);
 
         return AppResult.Error(titleError, statusCode);
     }
 
 
-    public AppResult Error(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder,
-        string ErrorCodeAsDescription, object[]? ErrorCodeAsDescriptionPlaceHolder,
+    public AppResult Error(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder,
+        string errorCodeAsDescription, object[]? errorCodeAsDescriptionPlaceHolder,
         HttpStatusCode statusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle, ErrorCodeAsTitlePlaceHolder);
-        string descriptionError = LocalizeError(ErrorCodeAsDescription, ErrorCodeAsDescriptionPlaceHolder);
+        string titleError = LocalizeError(errorCodeAsTitle, errorCodeAsTitlePlaceHolder);
+        string descriptionError = LocalizeError(errorCodeAsDescription, errorCodeAsDescriptionPlaceHolder);
 
         return AppResult.Error(titleError, descriptionError, statusCode);
     }
 
 
-    public AppResult<T> Error<T>(string ErrorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest)
+    public AppResult<T> Error<T>(string errorCodeAsTitle, HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle);
+        string titleError = LocalizeError(errorCodeAsTitle);
 
         return AppResult<T>.Error(titleError, httpStatusCode);
     }
 
-    public AppResult<T> Error<T>(string ErrorCodeAsTitle, string ErrorCodeAsDescription,
+    public AppResult<T> Error<T>(string errorCodeAsTitle, string errorCodeAsDescription,
         HttpStatusCode httpStatusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle);
-        string descriptionError = LocalizeError(ErrorCodeAsDescription);
+        string titleError = LocalizeError(errorCodeAsTitle);
+        string descriptionError = LocalizeError(errorCodeAsDescription);
 
         return AppResult<T>.Error(titleError, descriptionError, httpStatusCode);
     }
 
-    public AppResult<T> Error<T>(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder,
+    public AppResult<T> Error<T>(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder,
         HttpStatusCode statusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle, ErrorCodeAsTitlePlaceHolder);
+        string titleError = LocalizeError(errorCodeAsTitle, errorCodeAsTitlePlaceHolder);
 
         return AppResult<T>.Error(titleError, statusCode);
     }
 
 
-    public AppResult<T> Error<T>(string ErrorCodeAsTitle, object[]? ErrorCodeAsTitlePlaceHolder,
-        string ErrorCodeAsDescription, object[]? ErrorCodeAsDescriptionPlaceHolder,
+    public AppResult<T> Error<T>(string errorCodeAsTitle, object[]? errorCodeAsTitlePlaceHolder,
+        string errorCodeAsDescription, object[]? errorCodeAsDescriptionPlaceHolder,
         HttpStatusCode statusCode = HttpStatusCode.BadRequest)
     {
-        string titleError = LocalizeError(ErrorCodeAsTitle, ErrorCodeAsTitlePlaceHolder);
-        string descriptionError = LocalizeError(ErrorCodeAsDescription, ErrorCodeAsDescriptionPlaceHolder);
+        string titleError = LocalizeError(errorCodeAsTitle, errorCodeAsTitlePlaceHolder);
+        string descriptionError = LocalizeError(errorCodeAsDescription, errorCodeAsDescriptionPlaceHolder);
 
         return AppResult<T>.Error(titleError, descriptionError, statusCode);
     }

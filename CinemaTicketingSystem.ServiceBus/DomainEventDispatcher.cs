@@ -25,14 +25,14 @@ public class DomainEventDispatcher(IServiceProvider serviceProvider, ILogger<Dom
         // Events are usually published through the IDomainEvent interface, so the runtime type picks the handlers.
         Type eventType = domainEvent.GetType();
         Type handlerType = typeof(IDomainEventHandler<>).MakeGenericType(eventType);
-        object[] handlers = serviceProvider.GetServices(handlerType).OfType<object>().ToArray();
+        object[] handlers = [.. serviceProvider.GetServices(handlerType).OfType<object>()];
 
         logger.LogInformation("[DomainEvent] {EventName} raised, {HandlerCount} handler(s): {Payload}",
             eventType.Name, handlers.Length, JsonSerializer.Serialize(domainEvent, eventType));
 
         if (handlers.Length == 0) return;
 
-        MethodInfo handleMethod = handlerType.GetMethod(nameof(IDomainEventHandler<T>.HandleAsync))!;
+        MethodInfo handleMethod = handlerType.GetMethod(nameof(IDomainEventHandler<>.HandleAsync))!;
 
         foreach (object handler in handlers)
         {

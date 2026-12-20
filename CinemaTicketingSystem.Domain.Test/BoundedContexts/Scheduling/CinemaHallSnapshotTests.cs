@@ -1,9 +1,6 @@
 ﻿
-using System;
 
-using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
 using CinemaTicketingSystem.SharedKernel;
-using Xunit;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.UnitTests;
 
@@ -32,7 +29,7 @@ public class CinemaHallSnapshotTests
         Guid cinemaHallId = Guid.NewGuid();
 
         // Act
-        CinemaHallSnapshot snapshot = new CinemaHallSnapshot(cinemaHallId, seatCount, technology);
+        CinemaHallSnapshot snapshot = new(cinemaHallId, seatCount, technology);
 
         // Assert
         Assert.Equal(cinemaHallId, snapshot.Id);
@@ -100,7 +97,7 @@ public class CinemaHallSnapshotTests
         short seatCount = 100;
 
         // Act
-        CinemaHallSnapshot snapshot = new CinemaHallSnapshot(cinemaHallId, seatCount, invalidTechnology);
+        CinemaHallSnapshot snapshot = new(cinemaHallId, seatCount, invalidTechnology);
 
         // Assert
         Assert.Equal(cinemaHallId, snapshot.Id);
@@ -116,7 +113,7 @@ public class CinemaHallSnapshotTests
     public void Constructor_Parameterless_ShouldCreateInstance()
     {
         // Arrange & Act
-        CinemaHallSnapshotTestHelper instance = new CinemaHallSnapshotTestHelper();
+        CinemaHallSnapshotTestHelper instance = new();
 
         // Assert
         Assert.NotNull(instance);
@@ -129,8 +126,5 @@ public class CinemaHallSnapshotTests
     /// </summary>
     private class CinemaHallSnapshotTestHelper : CinemaHallSnapshot
     {
-        public CinemaHallSnapshotTestHelper() : base()
-        {
-        }
     }
 }

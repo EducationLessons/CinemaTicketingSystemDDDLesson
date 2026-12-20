@@ -16,7 +16,7 @@ public class SeatPositionTests
         int number = 1;
 
         // Act
-        SeatPosition seatPosition = new SeatPosition(row, number);
+        SeatPosition seatPosition = new(row, number);
 
         // Assert
         Assert.Equal(row, seatPosition.Row);
@@ -27,8 +27,8 @@ public class SeatPositionTests
     public void Equals_ShouldReturnTrue_WhenSeatPositionsAreEqual()
     {
         // Arrange
-        SeatPosition seatPosition1 = new SeatPosition("A", 1);
-        SeatPosition seatPosition2 = new SeatPosition("A", 1);
+        SeatPosition seatPosition1 = new("A", 1);
+        SeatPosition seatPosition2 = new("A", 1);
 
         // Act & Assert
         Assert.Equal(seatPosition1, seatPosition2);
@@ -40,9 +40,9 @@ public class SeatPositionTests
     public void Equals_ShouldReturnFalse_WhenSeatPositionsAreDifferent()
     {
         // Arrange
-        SeatPosition seatPosition1 = new SeatPosition("A", 1);
-        SeatPosition seatPosition2 = new SeatPosition("A", 2);
-        SeatPosition seatPosition3 = new SeatPosition("B", 1);
+        SeatPosition seatPosition1 = new("A", 1);
+        SeatPosition seatPosition2 = new("A", 2);
+        SeatPosition seatPosition3 = new("B", 1);
 
         // Act & Assert
         Assert.NotEqual(seatPosition1, seatPosition2);
@@ -57,7 +57,7 @@ public class SeatPositionTests
         // Arrange
         string row = "A";
         int number = 1;
-        SeatPosition seatPosition = new SeatPosition(row, number);
+        SeatPosition seatPosition = new(row, number);
 
         // Act
         string result = seatPosition.ToString();
@@ -71,8 +71,8 @@ public class SeatPositionTests
     public void GetHashCode_ShouldReturnSameValue_ForEqualSeatPositions()
     {
         // Arrange
-        SeatPosition seatPosition1 = new SeatPosition("A", 1);
-        SeatPosition seatPosition2 = new SeatPosition("A", 1);
+        SeatPosition seatPosition1 = new("A", 1);
+        SeatPosition seatPosition2 = new("A", 1);
 
         // Act
         int hashCode1 = seatPosition1.GetHashCode();
@@ -86,8 +86,8 @@ public class SeatPositionTests
     public void GetHashCode_ShouldReturnDifferentValues_ForDifferentSeatPositions()
     {
         // Arrange
-        SeatPosition seatPosition1 = new SeatPosition("A", 1);
-        SeatPosition seatPosition2 = new SeatPosition("B", 2);
+        SeatPosition seatPosition1 = new("A", 1);
+        SeatPosition seatPosition2 = new("B", 2);
 
         // Act
         int hashCode1 = seatPosition1.GetHashCode();

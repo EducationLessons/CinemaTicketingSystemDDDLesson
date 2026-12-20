@@ -36,7 +36,7 @@ public partial class _20261217185120_AddOutboxAndSeatHoldUniqueIndex : Migration
             name: "IX_OutboxMessages_ProcessedOnUtc_OccurredOnUtc",
             schema: "messaging",
             table: "OutboxMessages",
-            columns: new[] { "ProcessedOnUtc", "OccurredOnUtc" });
+            columns: ["ProcessedOnUtc", "OccurredOnUtc"]);
 
         // Written by hand: Row/Number belong to the owned SeatPosition, and EF cannot model an index that spans
         // the owner and an owned type. The index is the last line of defence for the rule "one seat of a
@@ -48,7 +48,7 @@ public partial class _20261217185120_AddOutboxAndSeatHoldUniqueIndex : Migration
             name: "UX_SeatHolds_Screening_Seat",
             schema: "Ticketing",
             table: "SeatHolds",
-            columns: new[] { "ScheduledMovieShowId", "ScreeningDate", "Row", "Number" },
+            columns: ["ScheduledMovieShowId", "ScreeningDate", "Row", "Number"],
             unique: true);
     }
 

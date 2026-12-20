@@ -16,7 +16,7 @@ public class UserName : ValueObject
 
     public UserName(string value)
     {
-        Guard.Against.NullOrWhiteSpace(value, nameof(value), "Username cannot be empty.");
+        Guard.Against.NullOrWhiteSpace(value, "Username cannot be empty.");
 
         Guard.Against.InvalidInput(value, nameof(value),
             username => username.Length is >= MinLength and <= MaxLength,
@@ -38,15 +38,15 @@ public class UserName : ValueObject
 
     public static UserName GenerateFromEmail(string email)
     {
-        Guard.Against.NullOrWhiteSpace(email, nameof(email), "Email cannot be empty for username generation.");
+        Guard.Against.NullOrWhiteSpace(email, "Email cannot be empty for username generation.");
 
         string localPart = email.Split('@')[0];
         string cleaned = Regex.Replace(localPart, @"[^a-zA-Z0-9_.]", "");
         if (cleaned.Length < MinLength)
             cleaned = cleaned.PadRight(MinLength, 'x');
         if (cleaned.Length > MaxLength - 4)
-            cleaned = cleaned.Substring(0, MaxLength - 4);
-        Random random = new Random();
+            cleaned = cleaned[..(MaxLength - 4)];
+        Random random = new();
         string suffix = random.Next(1000, 9999).ToString();
         string username = cleaned + suffix;
         return new UserName(username);

@@ -1,10 +1,6 @@
-using System;
-using System.Linq;
-using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.Exceptions;
 using CinemaTicketingSystem.SharedKernel.ValueObjects;
-using Xunit;
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Catalog.UnitTests;
 
@@ -16,7 +12,7 @@ public class CinemaHallTests
     public void Constructor_WithValidParameters_ShouldCreateCinemaHall()
     {
         // Arrange & Act
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Assert
         Assert.NotNull(hall);
@@ -61,7 +57,7 @@ public class CinemaHallTests
     public void AddTechnology_ShouldAddNewTechnology()
     {
         // Arrange
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act
         hall.AddTechnology(ScreeningTechnology.ThreeD);
@@ -89,7 +85,7 @@ public class CinemaHallTests
     public void SetTechnologies_ShouldReplaceAllTechnologies()
     {
         // Arrange
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act
         hall.SetTechnologies(ScreeningTechnology.IMAX | ScreeningTechnology.FourDX);
@@ -114,7 +110,7 @@ public class CinemaHallTests
     public void SupportsTechnology_WithUnsupportedTech_ShouldReturnFalse()
     {
         // Arrange
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act & Assert
         Assert.False(hall.SupportsTechnology(ScreeningTechnology.IMAX));
@@ -137,7 +133,7 @@ public class CinemaHallTests
     public void SupportsAnyOf_WithNoSupportedTech_ShouldReturnFalse()
     {
         // Arrange
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act
         var result = hall.SupportsAnyOf(ScreeningTechnology.IMAX, ScreeningTechnology.FourDX);
@@ -163,7 +159,7 @@ public class CinemaHallTests
     public void SupportsAllOf_WithSomeMissingTech_ShouldReturnFalse()
     {
         // Arrange
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act
         var result = hall.SupportsAllOf(ScreeningTechnology.Standard, ScreeningTechnology.IMAX);
@@ -189,7 +185,7 @@ public class CinemaHallTests
     public void CanShowMovie_WithoutRequiredTechnology_ShouldReturnFalse()
     {
         // Arrange
-        var hall = new CinemaHall("Hall 1", ScreeningTechnology.Standard);
+        var hall = new CinemaHall("Hall 1");
 
         // Act
         var canShow = hall.CanShowMovie(ScreeningTechnology.IMAX);

@@ -18,7 +18,7 @@ public class TicketTests
     public void Constructor_ShouldCreateTicket_WithValidParameters()
     {
         // Act
-        Ticket ticket = new Ticket(_validSeatPosition, _validPrice);
+        Ticket ticket = new(_validSeatPosition, _validPrice);
 
         // Assert
         Assert.Equal(_validSeatPosition, ticket.SeatPosition);
@@ -35,7 +35,7 @@ public class TicketTests
     public void CanBeUsed_ShouldReturnTrue_WhenTicketIsNotUsed()
     {
         // Arrange
-        Ticket ticket = new Ticket(_validSeatPosition, _validPrice);
+        Ticket ticket = new(_validSeatPosition, _validPrice);
 
         // Act
         bool canBeUsed = ticket.CanBeUsed();
@@ -48,7 +48,7 @@ public class TicketTests
     public void CanBeUsed_ShouldReturnFalse_WhenTicketIsUsed()
     {
         // Arrange
-        Ticket ticket = new Ticket(_validSeatPosition, _validPrice);
+        Ticket ticket = new(_validSeatPosition, _validPrice);
         ticket.MarkAsUsed();
 
         // Act
@@ -62,7 +62,7 @@ public class TicketTests
     public void GetTicketInfo_ShouldReturnFormattedInfo()
     {
         // Arrange
-        Ticket ticket = new Ticket(_validSeatPosition, _validPrice);
+        Ticket ticket = new(_validSeatPosition, _validPrice);
 
         // Act
         string ticketInfo = ticket.GetTicketInfo();
@@ -77,7 +77,7 @@ public class TicketTests
     public void MarkAsUsed_ShouldMarkTicketAsUsed_WhenTicketIsNotUsed()
     {
         // Arrange
-        Ticket ticket = new Ticket(_validSeatPosition, _validPrice);
+        Ticket ticket = new(_validSeatPosition, _validPrice);
 
         // Act
         ticket.MarkAsUsed();
@@ -91,7 +91,7 @@ public class TicketTests
     public void MarkAsUsed_ShouldThrowException_WhenTicketIsAlreadyUsed()
     {
         // Arrange
-        Ticket ticket = new Ticket(_validSeatPosition, _validPrice);
+        Ticket ticket = new(_validSeatPosition, _validPrice);
         ticket.MarkAsUsed(); // Mark as used first time
 
         // Act & Assert
@@ -103,8 +103,8 @@ public class TicketTests
     public void GenerateTicketCode_ShouldCreateRandomCode_WithCorrectLength()
     {
         // Arrange
-        Ticket ticket1 = new Ticket(_validSeatPosition, _validPrice);
-        Ticket ticket2 = new Ticket(_validSeatPosition, _validPrice);
+        Ticket ticket1 = new(_validSeatPosition, _validPrice);
+        Ticket ticket2 = new(_validSeatPosition, _validPrice);
 
         // Act & Assert
         Assert.Equal(6, ticket1.TicketCode.Length);

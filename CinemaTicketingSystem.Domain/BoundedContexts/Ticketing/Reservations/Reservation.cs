@@ -63,12 +63,9 @@ public class Reservation : AggregateRoot<Guid>
 
     public void RemoveSeat(SeatPosition seatPosition)
     {
-        ReservationSeat? seat = _reservationSeatList.FirstOrDefault(s => s.SeatPosition == seatPosition);
-        if (seat == null)
-            throw new BusinessException(ErrorCodes.ReservedSeatNotFound)
+        ReservationSeat seat = _reservationSeatList.FirstOrDefault(s => s.SeatPosition == seatPosition) ?? throw new BusinessException(ErrorCodes.ReservedSeatNotFound)
                 .AddData(seatPosition.Row)
                 .AddData(seatPosition.Number);
-
         _reservationSeatList.Remove(seat);
         AddDomainEvent(new SeatReservationReleasedEvent(Id, seatPosition));
     }
@@ -83,13 +80,13 @@ public class Reservation : AggregateRoot<Guid>
         return _reservationSeatList.Any(s => s.SeatPosition == seatPosition);
     }
 
-    public void Confirm(TimeOnly MovieStartTime)
+    public void Confirm(TimeOnly movieStartTime)
     {
         if (_reservationSeatList.Count == 0)
             throw new BusinessException(ErrorCodes.NoSeatsReserved);
 
 
-        DateTime movieStartDateTime = ScreeningDate.ToDateTime(MovieStartTime);
+        DateTime movieStartDateTime = ScreeningDate.ToDateTime(movieStartTime);
         ExpirationTime = movieStartDateTime.AddHours(-ReservationRules.ExpiresBeforeShowHours);
 
         ReservationTime = DomainClock.UtcNow;

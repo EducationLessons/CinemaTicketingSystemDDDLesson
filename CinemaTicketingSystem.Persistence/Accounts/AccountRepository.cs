@@ -18,7 +18,7 @@ internal class AccountRepository(UserManager<AppUser> userManager) : IAccountRep
 
     public async Task CreateAsync(User user)
     {
-        AppUser newUser = new AppUser
+        AppUser newUser = new()
         {
             Email = user.Email,
             UserName = user.UserName,

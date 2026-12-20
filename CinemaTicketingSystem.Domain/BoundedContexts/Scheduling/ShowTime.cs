@@ -33,7 +33,7 @@ public class ShowTime : ValueObject
 
     public static ShowTime Create(TimeOnly startTime, Duration duration)
     {
-        duration = Guard.Against.Null(duration, nameof(duration));
+        duration = Guard.Against.Null(duration);
         Guard.Against.NegativeOrZero(duration.Minutes, nameof(duration), "Duration must be positive");
 
         TimeOnly endTime = startTime.Add(duration.ToTimeSpan());
@@ -52,8 +52,8 @@ public class ShowTime : ValueObject
     /// </summary>
     public bool ConflictsWith(ShowTime other, int cleaningTime = 30)
     {
-        other = Guard.Against.Null(other, nameof(other));
-        Guard.Against.Negative(cleaningTime, nameof(cleaningTime));
+        other = Guard.Against.Null(other);
+        Guard.Against.Negative(cleaningTime);
 
         // A show occupies the hall from its start until its end plus the cleaning time. Minutes are counted
         // from midnight and may run past 1440, so a show that ends after midnight is handled like any other.

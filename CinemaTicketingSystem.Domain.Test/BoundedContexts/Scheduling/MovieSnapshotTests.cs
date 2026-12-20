@@ -1,9 +1,5 @@
 ﻿
-using System;
-using CinemaTicketingSystem.Domain.BoundedContexts.Scheduling;
 using CinemaTicketingSystem.SharedKernel;
-using CinemaTicketingSystem.SharedKernel.ValueObjects;
-using Xunit;
 
 
 namespace CinemaTicketingSystem.Domain.BoundedContexts.Scheduling.UnitTests;
@@ -15,9 +11,6 @@ public class MovieSnapshotTests
     /// </summary>
     private class TestableMovieSnapshot : MovieSnapshot
     {
-        public TestableMovieSnapshot() : base()
-        {
-        }
     }
 
     /// <summary>
@@ -28,7 +21,7 @@ public class MovieSnapshotTests
     public void Constructor_ShouldCreateInstance_WithDefaultValues()
     {
         // Arrange & Act
-        TestableMovieSnapshot movieSnapshot = new TestableMovieSnapshot();
+        TestableMovieSnapshot movieSnapshot = new();
 
         // Assert
         Assert.Equal(Guid.Empty, movieSnapshot.Id);

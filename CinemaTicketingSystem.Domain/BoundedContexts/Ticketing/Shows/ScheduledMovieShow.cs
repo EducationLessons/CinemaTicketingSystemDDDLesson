@@ -1,3 +1,4 @@
+using System.Globalization;
 #region
 
 using Ardalis.GuardClauses;
@@ -25,13 +26,13 @@ public class ScheduledMovieShow : AggregateRoot<Guid>
     {
         FirstScreeningDate = firstScreeningDate;
         LastScreeningDate = lastScreeningDate;
-        Id = Guard.Against.Default(scheduleId, nameof(scheduleId));
-        MovieId = Guard.Against.Default(movieId, nameof(movieId));
-        HallId = Guard.Against.Default(hallId, nameof(hallId));
+        Id = Guard.Against.Default(scheduleId);
+        MovieId = Guard.Against.Default(movieId);
+        HallId = Guard.Against.Default(hallId);
         StartTime = startTime;
         EndTime = endTime;
-        TicketPrice = Guard.Against.Null(ticketPrice, nameof(ticketPrice)).Copy();
-        HallSeats = Guard.Against.Null(hallSeats, nameof(hallSeats));
+        TicketPrice = Guard.Against.Null(ticketPrice).Copy();
+        HallSeats = Guard.Against.Null(hallSeats);
     }
 
     public Guid MovieId { get; private set; }
@@ -56,7 +57,7 @@ public class ScheduledMovieShow : AggregateRoot<Guid>
     {
         if (screeningDate < FirstScreeningDate || screeningDate > LastScreeningDate)
             return DomainResult.Failure(ErrorCodes.ScreeningDateOutOfRange,
-                FirstScreeningDate.ToString("yyyy-MM-dd"), LastScreeningDate.ToString("yyyy-MM-dd"));
+                FirstScreeningDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), LastScreeningDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
 
         return screeningDate.ToDateTime(StartTime) <= DomainClock.UtcNow
             ? DomainResult.Failure(ErrorCodes.ScreeningDatePassed)

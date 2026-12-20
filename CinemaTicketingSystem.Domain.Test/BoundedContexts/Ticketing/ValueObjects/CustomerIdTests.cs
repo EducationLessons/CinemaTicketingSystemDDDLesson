@@ -15,7 +15,7 @@ public class CustomerIdTests
         Guid guid = Guid.NewGuid();
 
         // Act
-        CustomerId customerId = new CustomerId(guid);
+        CustomerId customerId = new(guid);
 
         // Assert
         Assert.Equal(guid, customerId.Value);
@@ -80,8 +80,8 @@ public class CustomerIdTests
     {
         // Arrange
         Guid guid = Guid.NewGuid();
-        CustomerId customerId1 = new CustomerId(guid);
-        CustomerId customerId2 = new CustomerId(guid);
+        CustomerId customerId1 = new(guid);
+        CustomerId customerId2 = new(guid);
 
         // Act & Assert
         Assert.Equal(customerId1, customerId2);
@@ -93,8 +93,8 @@ public class CustomerIdTests
     public void Equals_ShouldReturnFalse_WhenCustomerIdsAreDifferent()
     {
         // Arrange
-        CustomerId customerId1 = new CustomerId(Guid.NewGuid());
-        CustomerId customerId2 = new CustomerId(Guid.NewGuid());
+        CustomerId customerId1 = new(Guid.NewGuid());
+        CustomerId customerId2 = new(Guid.NewGuid());
 
         // Act & Assert
         Assert.NotEqual(customerId1, customerId2);
@@ -106,7 +106,7 @@ public class CustomerIdTests
     {
         // Arrange
         Guid guid = Guid.NewGuid();
-        CustomerId customerId = new CustomerId(guid);
+        CustomerId customerId = new(guid);
 
         // Act
         string result = customerId.ToString();
@@ -120,7 +120,7 @@ public class CustomerIdTests
     {
         // Arrange
         Guid guid = Guid.NewGuid();
-        CustomerId customerId = new CustomerId(guid);
+        CustomerId customerId = new(guid);
 
         // Act
         Guid result = customerId;
@@ -147,8 +147,8 @@ public class CustomerIdTests
     {
         // Arrange
         Guid guid = Guid.NewGuid();
-        CustomerId customerId1 = new CustomerId(guid);
-        CustomerId customerId2 = new CustomerId(guid);
+        CustomerId customerId1 = new(guid);
+        CustomerId customerId2 = new(guid);
 
         // Act
         int hashCode1 = customerId1.GetHashCode();

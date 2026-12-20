@@ -29,7 +29,7 @@ public class CinemaAppService(
 
         AddressDto addressDto = request.Address;
 
-        Address address = new Address(addressDto.Country,
+        Address address = new(addressDto.Country,
             addressDto.City,
             addressDto.District,
             addressDto.Street,
@@ -37,7 +37,7 @@ public class CinemaAppService(
             addressDto.Description);
 
 
-        Domain.BoundedContexts.Catalog.Cinema newCinema = new Domain.BoundedContexts.Catalog.Cinema(request.Name, address);
+        Domain.BoundedContexts.Catalog.Cinema newCinema = new(request.Name, address);
 
 
         await cinemaRepository.AddAsync(newCinema);
@@ -57,7 +57,7 @@ public class CinemaAppService(
             return appDependencyService.LocalizeError.Error(ErrorCodes.CinemaHallAlreadyExists, [request.Name]);
 
 
-        CinemaHall cinemaHall = new CinemaHall(request.Name,
+        CinemaHall cinemaHall = new(request.Name,
             request.Technologies.Cast<ScreeningTechnology>().Aggregate((x, y) => x | y));
 
 
@@ -99,15 +99,14 @@ public class CinemaAppService(
         if (cinema is null)
             return appDependencyService.LocalizeError.Error<List<CinemaHallDto>>(ErrorCodes.CinemaNotFound);
 
-        if (!cinema.Halls.Any()) return AppResult<List<CinemaHallDto>>.SuccessAsOk([]);
+        if (cinema.Halls.Count == 0) return AppResult<List<CinemaHallDto>>.SuccessAsOk([]);
 
 
         var cinemaHalls = cinema.Halls.Select(x => new CinemaHallDto(x.Id, x.Name,
-                Enum.GetValues<ScreeningTechnology>()
+                [.. Enum.GetValues<ScreeningTechnology>()
                     .Where(tech => x.SupportedTechnologies.HasFlag(tech))
-                    .Select(tech => (int)tech)
-                    .ToArray(),
-                x.Seats.Select(y => new SeatDto(y.SeatPosition.Row, y.SeatPosition.Number, y.Type)).ToList()))
+                    .Select(tech => (int)tech)],
+                [.. x.Seats.Select(y => new SeatDto(y.SeatPosition.Row, y.SeatPosition.Number, y.Type))]))
             .ToList();
 
 
@@ -117,10 +116,7 @@ public class CinemaAppService(
 
     public async Task<AppResult<CinemaDto>> GetAsync(Guid cinemaId)
     {
-        Domain.BoundedContexts.Catalog.Cinema? cinema = await cinemaRepository.GetByIdAsync(cinemaId);
-        if (cinema is null)
-            throw UserFriendlyException.Create(ErrorCodes.CinemaNotFound, HttpStatusCode.NotFound);
-
+        Domain.BoundedContexts.Catalog.Cinema cinema = await cinemaRepository.GetByIdAsync(cinemaId) ?? throw UserFriendlyException.Create(ErrorCodes.CinemaNotFound, HttpStatusCode.NotFound);
         var cinemaDto = new CinemaDto(cinema.Id, cinema.Name,
             new AddressDto(cinema.Address.Country, cinema.Address.City, cinema.Address.District,
                 cinema.Address.Street, cinema.Address.PostalCode, cinema.Address.Description));
@@ -130,8 +126,8 @@ public class CinemaAppService(
 
     public async Task<AppResult<List<CinemaDto>>> GetAllAsync()
     {
-        List<Domain.BoundedContexts.Catalog.Cinema> cinemas = (await cinemaRepository.GetAllAsync()).ToList();
-        if (!cinemas.Any()) return AppResult<List<CinemaDto>>.SuccessAsOk([]);
+        List<Domain.BoundedContexts.Catalog.Cinema> cinemas = [.. (await cinemaRepository.GetAllAsync())];
+        if (cinemas.Count == 0) return AppResult<List<CinemaDto>>.SuccessAsOk([]);
 
         var cinemaDtos = cinemas.ToList().Select(x => new CinemaDto(x.Id, x.Name,
                 new AddressDto(x.Address.Country, x.Address.City, x.Address.District, x.Address.Street,

@@ -1,7 +1,6 @@
 ﻿#region
 
 using CinemaTicketingSystem.Application.Contracts.Catalog.Cinema;
-using CinemaTicketingSystem.Application.Contracts.Catalog.Movie.Create;
 using CinemaTicketingSystem.Presentation.API.Extensions;
 using CinemaTicketingSystem.Presentation.API.Filters;
 using Microsoft.AspNetCore.Builder;

@@ -11,4 +11,4 @@ public record SeatHoldConfirmed(
     Guid ScheduledMovieShowId,
     Guid CustomerId,
     DateOnly ScreeningDate,
-    SeatPosition seatPosition) : IDomainEvent;
+    SeatPosition SeatPosition) : IDomainEvent;

@@ -16,7 +16,7 @@ public class CacheService(IMemoryCache memoryCache) : ICacheService
 
     public void Set<T>(string key, T value, TimeSpan? expiration = null)
     {
-        MemoryCacheEntryOptions options = new MemoryCacheEntryOptions();
+        MemoryCacheEntryOptions options = new();
 
         if (expiration.HasValue)
             options.AbsoluteExpirationRelativeToNow = expiration;

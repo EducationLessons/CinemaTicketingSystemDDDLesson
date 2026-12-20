@@ -17,14 +17,14 @@ public class UserFriendlyExceptionHandler : IExceptionHandler
         CancellationToken cancellationToken)
     {
         if (exception is not UserFriendlyException userFriendlyException) return false;
-        ProblemDetails problemDetails = new ProblemDetails();
+        ProblemDetails problemDetails = new();
 
         string errorCode = userFriendlyException.ErrorCode;
         IReadOnlyList<string> placeHolderList = userFriendlyException.PlaceholderData;
 
         ILocalizer localizer = httpContext.RequestServices.GetRequiredService<ILocalizer>();
 
-        string title = placeHolderList.Any() ? localizer.L(errorCode, placeHolderList.ToArray()) : localizer.L(errorCode);
+        string title = placeHolderList.Count != 0 ? localizer.L(errorCode, placeHolderList.Cast<object>().ToArray()) : localizer.L(errorCode);
 
 
         httpContext.Response.StatusCode = userFriendlyException.StatusCode.GetHashCode();

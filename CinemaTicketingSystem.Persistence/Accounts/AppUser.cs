@@ -13,6 +13,6 @@ public class AppUser : IdentityUser<Guid>
 
     public bool IsActive { get; set; }
 
-    public string? FirstName { get; set; } = null!;
-    public string? LastName { get; set; } = null!;
+    public string? FirstName { get; set; }
+    public string? LastName { get; set; }
 }
