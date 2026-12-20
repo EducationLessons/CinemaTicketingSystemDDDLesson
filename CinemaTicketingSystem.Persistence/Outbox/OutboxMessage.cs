@@ -20,6 +20,8 @@ public class OutboxMessage
 
     public Guid Id { get; private set; }
     public string EventName { get; private set; } = null!;
+    // Event payload is serialized JSON of unbounded size, so nvarchar(max) is intended.
+    // ReSharper disable once EntityFramework.ModelValidation.UnlimitedStringLength
     public string Payload { get; private set; } = null!;
     public DateTime OccurredOnUtc { get; private set; }
     public DateTime? ProcessedOnUtc { get; private set; }

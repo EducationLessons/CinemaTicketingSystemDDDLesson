@@ -15,7 +15,7 @@ internal class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessa
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.EventName).IsRequired().HasMaxLength(200);
-        builder.Property(x => x.Payload).IsRequired();
+        builder.Property(x => x.Payload).IsRequired().HasColumnType("nvarchar(max)");
         builder.Property(x => x.LastError).HasMaxLength(2000);
         builder.HasIndex(x => new { x.ProcessedOnUtc, x.OccurredOnUtc });
     }
