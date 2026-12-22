@@ -14,6 +14,7 @@ public class ReservationTests(CinemaAppFixture app) : BrowserTest(app)
         await OpenSeatMapAsync(page, day);
         await PickSeatsAsync(page, "B5", "B6");
 
+        await HoldAndConfirmAsync(page);
         await page.GetByTestId("reserve-button").ClickAsync();
 
         await page.WaitForURLAsync(new Regex("/my/reservations"));
@@ -49,6 +50,7 @@ public class ReservationTests(CinemaAppFixture app) : BrowserTest(app)
         IPage page = await NewSignedInCustomerAsync();
         await OpenSeatMapAsync(page, App.Show.Day(9));
         await PickSeatsAsync(page, "A6");
+        await HoldAndConfirmAsync(page);
         await page.GetByTestId("reserve-button").ClickAsync();
         await page.WaitForURLAsync(new Regex("/my/reservations"));
 

@@ -3,6 +3,8 @@
 using System.Reflection;
 using System.Text.Json;
 using CinemaTicketingSystem.Application.Contracts.Contracts;
+using CinemaTicketingSystem.Application.Contracts.Events;
+using CinemaTicketingSystem.Infrastructure.Messaging.EventFeed;
 using CinemaTicketingSystem.SharedKernel;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -20,6 +22,7 @@ public static class MessagingServiceCollectionExtensions
         services.Configure<RabbitMqOptions>(configuration.GetSection(RabbitMqOptions.SectionName));
         services.AddSingleton<RabbitMqConnection>();
         services.AddSingleton<IOutboxSignal, OutboxSignal>();
+        services.AddEventFeed();
         services.AddScoped<IIntegrationEventBus, IntegrationEventBus>();
         services.AddHostedService<RabbitMqConsumerHostedService>();
         services.AddHostedService<OutboxPublisherHostedService>();
@@ -37,6 +40,7 @@ public static class MessagingServiceCollectionExtensions
         where THandler : class, IIntegrationEventHandler<TEvent>
     {
         services.AddScoped<THandler>();
+        services.GetOrAddEventListenerCatalog().Add(EventKind.Integration, typeof(TEvent), typeof(THandler));
         services.AddSingleton(new IntegrationEventSubscription(typeof(TEvent),
             async (serviceProvider, body, cancellationToken) =>
             {
@@ -68,8 +72,35 @@ public static class MessagingServiceCollectionExtensions
             where contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IDomainEventHandler<>)
             select (type, contract);
 
-        foreach ((Type handler, Type contract) in handlers) services.AddScoped(contract, handler);
+        EventListenerCatalog catalog = services.GetOrAddEventListenerCatalog();
+        foreach ((Type handler, Type contract) in handlers)
+        {
+            services.AddScoped(contract, handler);
+            catalog.Add(EventKind.Domain, contract.GetGenericArguments()[0], handler);
+        }
 
         return services;
+    }
+
+    /// <summary>The live event feed the web app shows; every capture point writes to this one instance.</summary>
+    public static IServiceCollection AddEventFeed(this IServiceCollection services)
+    {
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(IEventFeed))) return services;
+
+        EventListenerCatalog catalog = services.GetOrAddEventListenerCatalog();
+        services.AddSingleton<IEventFeed>(new InMemoryEventFeed(catalog));
+        return services;
+    }
+
+    /// <summary>The one catalog of listeners, shared by every registration call.</summary>
+    private static EventListenerCatalog GetOrAddEventListenerCatalog(this IServiceCollection services)
+    {
+        if (services.FirstOrDefault(descriptor => descriptor.ServiceType == typeof(EventListenerCatalog))
+                ?.ImplementationInstance is EventListenerCatalog existing)
+            return existing;
+
+        EventListenerCatalog catalog = new();
+        services.AddSingleton(catalog);
+        return catalog;
     }
 }

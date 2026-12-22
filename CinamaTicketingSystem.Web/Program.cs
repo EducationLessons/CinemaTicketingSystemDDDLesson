@@ -38,6 +38,17 @@ builder.Services.AddHttpClient<CinemaApiClient>(client =>
     })
     .AddHttpMessageHandler<ApiTokenHandler>();
 
+// The live event stream stays open for as long as the page is; the standard resilience handler would cut it
+// after its 30 s total timeout, so this one client has none.
+#pragma warning disable EXTEXP0001 // RemoveAllResilienceHandlers is marked experimental.
+builder.Services.AddHttpClient(EventStreamRelay.ClientName, client =>
+    {
+        client.BaseAddress = new Uri(builder.Configuration["CinemaApi:BaseAddress"] ?? "https+http://api");
+        client.Timeout = Timeout.InfiniteTimeSpan;
+    })
+    .RemoveAllResilienceHandlers();
+#pragma warning restore EXTEXP0001
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -53,6 +64,7 @@ app.UseAuthorization();
 
 app.MapStaticAssets();
 app.MapRazorPages().WithStaticAssets();
+app.MapGet("/events/stream", EventStreamRelay.RelayAsync);
 app.MapDefaultEndpoints();
 
 app.Run();

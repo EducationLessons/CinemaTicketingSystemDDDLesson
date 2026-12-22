@@ -1,5 +1,6 @@
 ﻿#region
 
+using CinemaTicketingSystem.Application.Contracts.Events;
 using CinemaTicketingSystem.Domain.BoundedContexts.Ticketing.Shows;
 using CinemaTicketingSystem.Domain.BoundedContexts.Accounts;
 using CinemaTicketingSystem.Domain.BoundedContexts.Catalog;
@@ -24,7 +25,8 @@ namespace CinemaTicketingSystem.Infrastructure.Persistence;
 
 public class AppDbContext(
     DbContextOptions<AppDbContext> options,
-    IDomainEventMediator? domainEventMediator)
+    IDomainEventMediator? domainEventMediator,
+    IEventFeed? eventFeed = null)
     : IdentityDbContext<AppUser, AppRole, Guid>(options)
 {
     public DbSet<Cinema> Cinemas { get; set; }
@@ -59,8 +61,19 @@ public class AppDbContext(
     {
 
         // Order matters: domain event handlers may change aggregates that raise integration events.
-        optionsBuilder.AddInterceptors(new DomainEventsInterceptor(domainEventMediator),
-            new IntegrationEventsToOutboxInterceptor());
+        // The live feed gets a save's events only once the save has been written.
+        if (eventFeed is null)
+        {
+            optionsBuilder.AddInterceptors(new DomainEventsInterceptor(domainEventMediator),
+                new IntegrationEventsToOutboxInterceptor());
+        }
+        else
+        {
+            PendingEventFeed pending = new(eventFeed);
+            optionsBuilder.AddInterceptors(new EventFeedCommitInterceptor(pending),
+                new DomainEventsInterceptor(domainEventMediator, pending),
+                new IntegrationEventsToOutboxInterceptor(pending));
+        }
         base.OnConfiguring(optionsBuilder);
     }
 

@@ -2,6 +2,7 @@
 
 using System.Text;
 using CinemaTicketingSystem.Application.Contracts.Contracts;
+using CinemaTicketingSystem.Application.Contracts.Events;
 using CinemaTicketingSystem.SharedKernel;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -19,6 +20,7 @@ namespace CinemaTicketingSystem.Infrastructure.Messaging;
 public sealed class OutboxPublisherHostedService(
     IServiceScopeFactory serviceScopeFactory,
     IOutboxSignal outboxSignal,
+    IEventFeed eventFeed,
     ILogger<OutboxPublisherHostedService> logger) : BackgroundService
 {
     private const int BatchSize = 20;
@@ -74,6 +76,7 @@ public sealed class OutboxPublisherHostedService(
                 await bus.PublishAsync(message.EventName, Encoding.UTF8.GetBytes(message.Payload),
                     message.Id.ToString(), cancellationToken);
                 await outboxStore.MarkPublishedAsync(message.Id, cancellationToken);
+                eventFeed.RecordIntegrationEvent(EventStage.Published, message.EventName, message.Payload, message.Id);
 
                 logger.LogInformation("[IntegrationEvent] {EventName} confirmed by RabbitMQ, outbox row closed ({OutboxId})",
                     message.EventName, message.Id);

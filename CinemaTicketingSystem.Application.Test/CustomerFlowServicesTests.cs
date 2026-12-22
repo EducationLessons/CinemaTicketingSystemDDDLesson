@@ -153,4 +153,58 @@ public class CustomerFlowServicesTests(IntegrationTestWebAppFactory factory)
         Assert.Equal([new SeatPositionDto("A", 3), new SeatPositionDto("B", 1)], mine.Seats);
         Assert.Equal(150m, mine.TicketPrice!.Amount);
     }
+
+    private async Task<(ISeatHoldAppService Holds, Guid ShowId, DateOnly Date)> HoldTwoSeatsAsync(IServiceScope scope)
+    {
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        ScheduledMovieShow show = await AddShowAsync(db, "Hold", Today.AddDays(1), Today.AddDays(30));
+        DateOnly date = Today.AddDays(3);
+        ISeatHoldAppService holds = scope.ServiceProvider.GetRequiredService<ISeatHoldAppService>();
+        AppResult held = await holds.CreateAsync(new CreateSeatHoldRequest(
+            [new SeatPositionDto("A", 2), new SeatPositionDto("A", 1)], show.Id, date));
+        Assert.True(held.IsSuccess);
+        return (holds, show.Id, date);
+    }
+
+    [Fact]
+    public async Task GetMine_ReturnsLiveHoldsWithSecondsLeft()
+    {
+        using IServiceScope scope = ScopeAsCustomer();
+        (ISeatHoldAppService holds, Guid showId, DateOnly date) = await HoldTwoSeatsAsync(scope);
+
+        List<MySeatHoldDto> pending = (await holds.GetMineAsync(showId, date)).Data!;
+
+        Assert.Equal([("A", 1, "Pending"), ("A", 2, "Pending")],
+            pending.Select(hold => (hold.Row, hold.Number, hold.Status)));
+        Assert.All(pending, hold => Assert.InRange(hold.SecondsLeft, 1, 300));
+
+        Assert.True((await holds.ConfirmAsync(new ConfirmSeatHoldRequest(showId, date))).IsSuccess);
+        List<MySeatHoldDto> confirmed = (await holds.GetMineAsync(showId, date)).Data!;
+
+        Assert.All(confirmed, hold => Assert.Equal("Confirmed", hold.Status));
+        Assert.All(confirmed, hold => Assert.InRange(hold.SecondsLeft, 1, 300));
+    }
+
+    [Fact]
+    public async Task GetMine_SkipsExpiredHolds()
+    {
+        using IServiceScope scope = ScopeAsCustomer();
+        (ISeatHoldAppService holds, Guid showId, DateOnly date) = await HoldTwoSeatsAsync(scope);
+
+        try
+        {
+            DomainClock.Use(new ShiftedTime(TimeSpan.FromMinutes(6)));
+
+            Assert.Empty((await holds.GetMineAsync(showId, date)).Data!);
+        }
+        finally
+        {
+            DomainClock.Reset();
+        }
+    }
+
+    private sealed class ShiftedTime(TimeSpan shift) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + shift;
+    }
 }

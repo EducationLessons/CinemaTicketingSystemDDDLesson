@@ -96,6 +96,18 @@ h1, h2 { text-wrap: balance; }
 .swatch.free { background: #3a4150; border: 1px solid #4b5364; }
 .swatch.picked { background: var(--accent); }
 .swatch.taken { background: repeating-linear-gradient(45deg, #2a2f3a, #2a2f3a 3px, #4b5364 3px, #4b5364 5px); }
+.swatch.held { background: #e0a100; }
+.seat.held-mine span, .seat.held-mine input:checked + span { background: #e0a100; border-color: #ffd166; color: #1b1f27; }
+
+/* The hold: its state and the minutes it has left. */
+.hold-box { border-radius: 10px; padding: 12px 14px; margin: 12px 0; border: 1px solid var(--line); background: var(--surface); }
+.hold-box.pending { border-color: #e0a100; background: #fff8e6; }
+.hold-box.confirmed { border-color: var(--ok); background: #eaf6ef; }
+.hold-status { font-weight: 700; margin: 0 0 4px; }
+.hold-timer { margin: 0; color: var(--muted); display: flex; justify-content: space-between; align-items: baseline; }
+.hold-timer strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; color: var(--text); }
+.hold-timer strong.ending { color: var(--accent); }
+.summary .btn + .btn { margin-top: 10px; }
 .availability { text-align: center; color: #9aa1ae; font-size: .85rem; margin: 0; }
 
 .summary { border: 1px solid var(--line); border-radius: 12px; padding: 20px; position: sticky; top: 20px; }
@@ -159,3 +171,31 @@ h1, h2 { text-wrap: balance; }
     .field-pair { flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Live events panel: fixed on the right, open by default, so students see each step's events as they happen. */
+body.feed-open .site-main, body.feed-open .site-footer, body.feed-open .site-header { padding-right: 400px; }
+.feed-toggle { background: transparent; border: 1px solid #4b5364; color: #fff; border-radius: 6px; padding: 5px 10px; margin-left: auto; margin-right: 16px; }
+.feed-count { display: inline-block; min-width: 1.6em; padding: 0 6px; margin-left: 4px; border-radius: 10px; background: var(--accent); font-size: .8rem; }
+.event-feed { position: fixed; top: 0; right: 0; bottom: 0; width: 380px; overflow-y: auto; background: #10131a; color: #e6e8ee; border-left: 1px solid #2a303c; padding: 16px; z-index: 20; }
+.event-feed[hidden] { display: none; }
+.feed-head h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.feed-head p, .feed-empty { color: #9aa1af; font-size: .85rem; }
+.feed-list { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-direction: column; gap: 10px; }
+.event-card { border-radius: 10px; padding: 10px 12px; background: #1a1f29; border: 1px solid #2a303c; font-size: .85rem; }
+.event-card.fresh { background: #1d2740; border-color: #4f8cff; animation: feed-in .8s ease-out; }
+.event-card.fresh .event-name::after { content: "yeni"; margin-left: 8px; font-size: .65rem; font-weight: 600; text-transform: uppercase; color: #b9d0ff; }
+.event-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.event-kind { font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; }
+.domain .event-kind { background: #1f3a6e; color: #b9d0ff; }
+.integration .event-kind { background: #5a4100; color: #ffe08a; }
+.event-name { font-weight: 700; word-break: break-word; }
+.event-time { margin-left: auto; color: #9aa1af; font-variant-numeric: tabular-nums; }
+.event-source { margin: 4px 0 6px; color: #c7ccd6; }
+.event-label { margin: 6px 0 2px; color: #9aa1af; font-size: .75rem; text-transform: uppercase; }
+.event-listeners { margin: 0; padding-left: 18px; }
+.event-no-listener { margin: 0; color: #9aa1af; font-style: italic; }
+.event-stages { margin: 0 0 4px; padding-left: 18px; }
+.event-stages .stage-Handled { color: #7fd6a0; }
+.event-payload summary { cursor: pointer; color: #9aa1af; margin-top: 6px; }
+.event-payload pre { margin: 6px 0 0; padding: 8px; background: #0b0d12; border-radius: 6px; color: #d7dbe3; font-size: .75rem; white-space: pre-wrap; word-break: break-all; }
+@keyframes feed-in { from { background: #33507f; } to { background: #1d2740; } }

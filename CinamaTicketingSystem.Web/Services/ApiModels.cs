@@ -49,6 +49,14 @@ public sealed record ShowSeat(string Row, int Number, bool IsAvailable)
     public string Label => $"{Row}{Number}";
 }
 
+/// <summary>A seat the customer holds right now. <see cref="SecondsLeft" /> is counted by the API.</summary>
+public sealed record MySeatHold(string Row, int Number, string Status, int SecondsLeft)
+{
+    public string Code => $"{Row}:{Number}";
+    public string Label => $"{Row}{Number}";
+    public bool IsConfirmed => Status == "Confirmed";
+}
+
 public sealed record SeatMap(
     Guid ScheduledMovieShowId,
     string? MovieTitle,

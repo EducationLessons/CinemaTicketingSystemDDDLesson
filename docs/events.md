@@ -158,3 +158,20 @@ Bilet kesme (`POST /ticketing/issuance`):
 ```
 
 `ReservationCompletedEvent` satırı yalnızca bilet bir rezervasyondan geldiyse çıkar.
+
+## Olayları canlı izlemek
+
+Web uygulamasının her sayfasında sağda **Canlı olaylar** paneli açık gelir. Sitede bir işlem yapıldığı anda o işlemin fırlattığı olaylar panele düşer; bu akışa sistemdeki herkesin işlemleri ve arka plan işleri de dahildir.
+
+- **Domain event** tek bir kart olarak görünür. Kartta olayı fırlatan bounded context ve aggregate (`Ticketing · SeatHold` gibi), payload ve onu dinleyen handler'lar yer alır. Dinleyeni olmayan olayda `Dinleyen yok` yazar.
+- **Integration event** de tek bir kartta görünür, ama kart olayın yolculuğunu adım adım işaretler: *Outbox'a yazıldı* → *RabbitMQ'ya gönderildi* → *İşlendi: {Handler}*. Bu adımlar outbox kaydının id'si üzerinden aynı karta bağlanır.
+- Dinleyenler elle yazılmaz. Domain event'lerde DI'a kaydedilen `IDomainEventHandler<T>`'lerden, integration event'lerde `AddIntegrationEventHandler` aboneliklerinden okunur.
+
+API tarafında:
+
+| Uç | Ne döner |
+|---|---|
+| `GET api/v1/events` | Bellekte tutulan son 200 olay (JSON) |
+| `GET api/v1/events/stream` | Canlı akış (Server-Sent Events, olay tipi `feed`). Yeniden bağlanan istemci `Last-Event-ID` gönderir; akış kaldığı yerden devam eder. |
+
+Olaylar yalnızca bellekte tutulur; API yeniden başlatıldığında akış sıfırlanır.

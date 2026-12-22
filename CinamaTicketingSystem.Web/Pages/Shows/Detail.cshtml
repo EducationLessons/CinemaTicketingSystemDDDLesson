@@ -31,9 +31,14 @@
     </form>
 </section>
 
+@{
+    string currency = Model.Map.TicketPrice.Currency == "TRY" ? "₺" : Model.Map.TicketPrice.Currency;
+    HashSet<string> mine = Model.HeldSeatCodes;
+    bool choosing = signedIn && Model.HoldState == HoldState.None;
+}
 <form method="post" class="booking" id="booking"
       data-price="@Model.Map.TicketPrice.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)"
-      data-currency="@(Model.Map.TicketPrice.Currency == "TRY" ? "₺" : Model.Map.TicketPrice.Currency)"
+      data-currency="@currency"
       data-max="@DetailModel.MaxSeats">
     <input type="hidden" name="date" value="@Model.Date?.ToString("yyyy-MM-dd")"/>
 
@@ -46,9 +51,12 @@
                     <span class="row-label">@row.Key</span>
                     @foreach (ShowSeat seat in row.OrderBy(s => s.Number))
                     {
-                        <label class="seat @(seat.IsAvailable ? "" : "taken")" title="@seat.Label@(seat.IsAvailable ? "" : " · dolu")">
+                        bool held = mine.Contains(seat.Code);
+                        string state = held ? "held-mine" : seat.IsAvailable ? "" : "taken";
+                        <label class="seat @state" title="@seat.Label@(held ? " · sizin için tutuluyor" : seat.IsAvailable ? "" : " · dolu")">
                             <input type="checkbox" name="Seats" value="@seat.Code" data-testid="seat-@seat.Label"
-                                   aria-label="Koltuk @seat.Label" disabled="@(!seat.IsAvailable || !signedIn)"/>
+                                   aria-label="Koltuk @seat.Label" checked="@held"
+                                   disabled="@(!choosing || !seat.IsAvailable)"/>
                             <span>@seat.Number</span>
                         </label>
                     }
@@ -58,6 +66,7 @@
         <ul class="legend">
             <li><span class="swatch free"></span>Boş</li>
             <li><span class="swatch picked"></span>Seçtiğiniz</li>
+            <li><span class="swatch held"></span>Sizin için tutulan</li>
             <li><span class="swatch taken"></span>Dolu</li>
         </ul>
         <p class="availability" data-testid="available-count">@Model.Map.AvailableSeatCount boş koltuk</p>
@@ -65,18 +74,41 @@
 
     <aside class="summary">
         <h2>Seçiminiz</h2>
-        <p class="summary-seats" data-summary-seats>Henüz koltuk seçmediniz.</p>
-        <p class="summary-total"><span>Toplam</span><strong data-summary-total>0,00 @(Model.Map.TicketPrice.Currency == "TRY" ? "₺" : Model.Map.TicketPrice.Currency)</strong></p>
-        @if (signedIn)
+        @if (!signedIn)
         {
-            <button type="submit" asp-page-handler="Buy" class="btn btn-accent w-100" data-testid="buy-button" data-needs-seat disabled>Satın al</button>
-            <button type="submit" asp-page-handler="Reserve" class="btn btn-outline w-100" data-testid="reserve-button" data-needs-seat disabled>Rezerve et, sonra öde</button>
-            <p class="hint">En fazla @DetailModel.MaxSeats koltuk. Rezervasyon, seanstan 4 saat öncesine kadar geçerlidir.</p>
+            <p class="summary-seats">Henüz koltuk seçmediniz.</p>
+            <a class="btn btn-accent w-100" data-testid="login-to-book"
+               asp-page="/Account/Login" asp-route-returnUrl="@(HttpContext.Request.Path + HttpContext.Request.QueryString)">Koltuk seçmek için giriş yapın</a>
+        }
+        else if (Model.HoldState == HoldState.None)
+        {
+            <p class="summary-seats" data-summary-seats>Henüz koltuk seçmediniz.</p>
+            <p class="summary-total"><span>Toplam</span><strong data-summary-total>0,00 @currency</strong></p>
+            <button type="submit" asp-page-handler="Hold" class="btn btn-accent w-100" data-testid="hold-button" data-needs-seat disabled>Koltukları tut</button>
+            <p class="hint">Koltuklar 5 dakika sizin için tutulur. En fazla @DetailModel.MaxSeats koltuk.</p>
         }
         else
         {
-            <a class="btn btn-accent w-100" data-testid="login-to-book"
-               asp-page="/Account/Login" asp-route-returnUrl="@(HttpContext.Request.Path + HttpContext.Request.QueryString)">Koltuk seçmek için giriş yapın</a>
+            bool confirmed = Model.HoldState == HoldState.Confirmed;
+            <p class="summary-seats">@string.Join(", ", Model.Holds.Select(hold => hold.Label)) (@Model.Holds.Count koltuk)</p>
+            <p class="summary-total"><span>Toplam</span><strong>@((Model.Map.TicketPrice.Amount * Model.Holds.Count).ToString("N2")) @currency</strong></p>
+            <div class="hold-box @(confirmed ? "confirmed" : "pending")">
+                <p class="hold-status" data-testid="hold-status">@(confirmed ? "Onaylandı" : "Tutuldu · onay bekliyor")</p>
+                <p class="hold-timer">Kalan süre
+                    <strong data-testid="hold-countdown" data-countdown data-seconds-left="@Model.SecondsLeft">@TimeSpan.FromSeconds(Model.SecondsLeft).ToString(@"mm\:ss")</strong>
+                </p>
+            </div>
+            @if (confirmed)
+            {
+                <button type="submit" asp-page-handler="Buy" class="btn btn-accent w-100" data-testid="buy-button">Satın al</button>
+                <button type="submit" asp-page-handler="Reserve" class="btn btn-outline w-100" data-testid="reserve-button">Rezerve et, sonra öde</button>
+                <p class="hint">Rezervasyon, seanstan 4 saat öncesine kadar geçerlidir.</p>
+            }
+            else
+            {
+                <button type="submit" asp-page-handler="Confirm" class="btn btn-accent w-100" data-testid="confirm-button">Onayla</button>
+            }
+            <button type="submit" asp-page-handler="Cancel" class="btn btn-quiet w-100" data-testid="cancel-hold-button">Vazgeç</button>
         }
     </aside>
 </form>

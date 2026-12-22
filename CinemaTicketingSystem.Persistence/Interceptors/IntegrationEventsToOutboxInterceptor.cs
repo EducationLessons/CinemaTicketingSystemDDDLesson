@@ -1,6 +1,7 @@
 #region
 
 using System.Text.Json;
+using CinemaTicketingSystem.Application.Contracts.Events;
 using CinemaTicketingSystem.Infrastructure.Persistence.Outbox;
 using CinemaTicketingSystem.SharedKernel;
 using CinemaTicketingSystem.SharedKernel.AggregateRoot;
@@ -22,7 +23,7 @@ namespace CinemaTicketingSystem.Infrastructure.Persistence.Interceptors;
 ///     Registered after <see cref="DomainEventsInterceptor" />: an aggregate changed by a domain event handler may
 ///     raise integration events too.
 /// </summary>
-internal class IntegrationEventsToOutboxInterceptor : SaveChangesInterceptor
+internal class IntegrationEventsToOutboxInterceptor(IEventFeed? eventFeed = null) : SaveChangesInterceptor
 {
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
@@ -42,7 +43,7 @@ internal class IntegrationEventsToOutboxInterceptor : SaveChangesInterceptor
         return base.SavingChanges(eventData, result);
     }
 
-    private static void MoveIntegrationEventsToOutbox(DbContext context)
+    private void MoveIntegrationEventsToOutbox(DbContext context)
     {
         List<IAggregateRoot> aggregates = [.. context.ChangeTracker
             .Entries<IAggregateRoot>()
@@ -68,6 +69,10 @@ internal class IntegrationEventsToOutboxInterceptor : SaveChangesInterceptor
 
                 logger.LogInformation("[IntegrationEvent] {EventName} stored in outbox ({OutboxId}): {Payload}",
                     message.EventName, message.Id, payload);
+
+                // The outbox id follows the event through the broker; the feed groups its stages by it.
+                eventFeed?.RecordIntegrationEvent(EventStage.StoredInOutbox, message.EventName, payload, message.Id,
+                    aggregate.GetType());
             }
 
             aggregate.ClearIntegrationEvents();

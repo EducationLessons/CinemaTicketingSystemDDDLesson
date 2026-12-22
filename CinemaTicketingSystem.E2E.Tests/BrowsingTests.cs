@@ -41,11 +41,11 @@ public class BrowsingTests(CinemaAppFixture app) : BrowserTest(app)
     {
         IPage page = await NewSignedInCustomerAsync();
         await OpenSeatMapAsync(page, App.Show.Day(8));
-        await Expect(page.GetByTestId("buy-button")).ToBeDisabledAsync();
+        await Expect(page.GetByTestId("hold-button")).ToBeDisabledAsync();
 
         await PickSeatsAsync(page, "A1", "A2");
         await Expect(page.Locator("[data-summary-total]")).ToHaveTextAsync("240,00 ₺");
-        await Expect(page.GetByTestId("buy-button")).ToBeEnabledAsync();
+        await Expect(page.GetByTestId("hold-button")).ToBeEnabledAsync();
 
         await PickSeatsAsync(page, "A3", "A4", "A5", "A6", "B1", "B2", "B3", "B4");
         await Expect(page.Locator("[data-summary-total]")).ToHaveTextAsync("1.200,00 ₺");

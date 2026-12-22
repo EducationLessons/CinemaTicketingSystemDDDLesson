@@ -7,6 +7,7 @@ using CinemaTicketingSystem.Infrastructure.Authentication;
 using CinemaTicketingSystem.Presentation.API;
 using CinemaTicketingSystem.Presentation.API.Account;
 using CinemaTicketingSystem.Presentation.API.Catalog;
+using CinemaTicketingSystem.Presentation.API.Events;
 using CinemaTicketingSystem.Presentation.API.Extensions;
 using CinemaTicketingSystem.Presentation.API.Purchase;
 using CinemaTicketingSystem.Presentation.API.Schedule;
@@ -73,6 +74,7 @@ app.AddScheduleGroupEndpointExt(app.AddVersionSetExt());
 app.AddAccountGroupEndpointExt(app.AddVersionSetExt());
 app.AddTicketingGroupEndpointExt(app.AddVersionSetExt());
 app.AddPurchaseGroupEndpointExt(app.AddVersionSetExt());
+app.AddEventFeedGroupEndpointExt(app.AddVersionSetExt());
 
 app.UseAuthentication();
 app.UseAuthorization();

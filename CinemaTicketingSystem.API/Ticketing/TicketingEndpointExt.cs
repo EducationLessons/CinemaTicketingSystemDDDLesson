@@ -6,6 +6,7 @@ using CinemaTicketingSystem.Presentation.API.Ticketing.Reservation.Reserve;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Cancel;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Confirm;
 using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.Create;
+using CinemaTicketingSystem.Presentation.API.Ticketing.SeatHold.GetMine;
 using CinemaTicketingSystem.Presentation.API.Ticketing.My;
 using CinemaTicketingSystem.Presentation.API.Ticketing.Show.GetAll;
 using CinemaTicketingSystem.Presentation.API.Ticketing.Show.GetSeats;
@@ -32,6 +33,7 @@ public static class TicketingEndpointExt
             .PurchaseTicketsGroupItemEndpoint()
             .PurchaseTicketsFromReservationGroupItemEndpoint()
             .CreateSeatHoldGroupItemEndpoint()
+            .GetMySeatHoldsGroupItemEndpoint()
             .CancelSeatHoldGroupItemEndpoint()
             .ConfirmSeatHoldGroupItemEndpoint().RequireAuthorization();
     }

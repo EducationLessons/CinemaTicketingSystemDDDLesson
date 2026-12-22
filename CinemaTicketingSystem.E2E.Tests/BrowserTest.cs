@@ -71,9 +71,19 @@ public abstract class BrowserTest(CinemaAppFixture app) : IAsyncLifetime
         foreach (string seat in seats) await page.GetByTestId($"seat-{seat}").CheckAsync();
     }
 
+    /// <summary>Holds the picked seats, then confirms the hold: the steps before buying or reserving.</summary>
+    protected static async Task HoldAndConfirmAsync(IPage page)
+    {
+        await page.GetByTestId("hold-button").ClickAsync();
+        await Expect(page.GetByTestId("hold-status")).ToContainTextAsync("onay bekliyor");
+        await page.GetByTestId("confirm-button").ClickAsync();
+        await Expect(page.GetByTestId("hold-status")).ToContainTextAsync("Onaylandı");
+    }
+
     /// <summary>Buys the picked seats up to the payment page and answers the id of the tickets to pay.</summary>
     protected static async Task<Guid> BuyPickedSeatsAsync(IPage page)
     {
+        await HoldAndConfirmAsync(page);
         await page.GetByTestId("buy-button").ClickAsync();
         await page.WaitForURLAsync(new Regex("/checkout/"));
         return Guid.Parse(page.Url.Split("/checkout/")[1].Split('?')[0]);

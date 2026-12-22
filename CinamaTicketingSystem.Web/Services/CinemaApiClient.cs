@@ -48,6 +48,12 @@ public sealed class CinemaApiClient(HttpClient http, ILogger<CinemaApiClient> lo
             new { scheduledMovieShowId = showId, screeningDate = date });
     }
 
+    public Task<ApiResult<List<MySeatHold>>> GetMySeatHoldsAsync(Guid showId, DateOnly date)
+    {
+        return SendAsync<List<MySeatHold>>(HttpMethod.Get,
+            $"api/v1/ticketing/seatholds/mine?scheduledMovieShowId={showId}&screeningDate={date:yyyy-MM-dd}");
+    }
+
     public Task<ApiResult<object>> CancelHoldsAsync(Guid showId, DateOnly date)
     {
         return SendAsync<object>(HttpMethod.Post, "api/v1/ticketing/seatholds/cancel",

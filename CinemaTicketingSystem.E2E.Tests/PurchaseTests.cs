@@ -108,7 +108,7 @@ public class PurchaseTests(CinemaAppFixture app) : BrowserTest(app)
         await PickSeatsAsync(early, "A4");
         await BuyPickedSeatsAsync(early);
 
-        await late.GetByTestId("buy-button").ClickAsync();
+        await late.GetByTestId("hold-button").ClickAsync();
 
         await Expect(late.GetByTestId("alert-error")).ToContainTextAsync("A4 koltuğu ödeme bekleyen bir siparişe ait");
         await Expect(late.GetByTestId("seat-A4")).ToBeDisabledAsync();

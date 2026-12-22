@@ -20,6 +20,8 @@
                 <li><a asp-page="/My/Reservations" data-testid="nav-reservations">Rezervasyonlarım</a></li>
             }
         </ul>
+        <button type="button" class="feed-toggle" data-feed-toggle data-testid="event-feed-toggle"
+                aria-controls="event-feed">Olaylar <span class="feed-count" data-feed-count>0</span></button>
         <div class="nav-account">
             @if (User.Identity?.IsAuthenticated == true)
             {
@@ -51,11 +53,21 @@
     @RenderBody()
 </main>
 
+<aside id="event-feed" class="event-feed" data-testid="event-feed" aria-label="Canlı olaylar">
+    <header class="feed-head">
+        <h2>Canlı olaylar</h2>
+        <p>Sitede yapılan her işlemin fırlattığı domain ve integration event'ler, anında.</p>
+    </header>
+    <p class="feed-empty" data-feed-empty>Henüz olay yok. Bir koltuk tutun, olaylar burada görünecek.</p>
+    <ol class="feed-list" data-feed-list></ol>
+</aside>
+
 <footer class="site-footer">
     <div class="container">Domain-Driven Design ders projesi · Ödemeler test ortamında simüle edilir.</div>
 </footer>
 
 <script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/js/event-feed.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

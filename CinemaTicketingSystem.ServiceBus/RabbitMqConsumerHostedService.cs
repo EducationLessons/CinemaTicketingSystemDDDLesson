@@ -1,5 +1,7 @@
 #region
 
+using System.Text;
+using CinemaTicketingSystem.Application.Contracts.Events;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -20,6 +22,7 @@ public sealed class RabbitMqConsumerHostedService(
     RabbitMqConnection rabbitMqConnection,
     IEnumerable<IntegrationEventSubscription> subscriptions,
     IServiceScopeFactory serviceScopeFactory,
+    IEventFeed eventFeed,
     ILogger<RabbitMqConsumerHostedService> logger) : IHostedService
 {
     private const ushort PrefetchCount = 10;
@@ -102,6 +105,11 @@ public sealed class RabbitMqConsumerHostedService(
 
                 logger.LogInformation("[IntegrationEvent] {EventName} handled by {Handler} ({MessageId})", eventName,
                     handlerName, messageId);
+
+                // The message id is the outbox id, so the feed can put this stage on the event's own card.
+                if (Guid.TryParse(messageId, out Guid outboxId))
+                    eventFeed.RecordIntegrationEvent(EventStage.Handled, eventName,
+                        Encoding.UTF8.GetString(eventArgs.Body.Span), outboxId, handledBy: handlerName);
                 return;
             }
             catch (Exception exception) when (attempt < MaxHandlingAttempts)

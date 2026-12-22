@@ -111,6 +111,25 @@ public class SeatHoldAppService(
         return AppResult.SuccessAsNoContent();
     }
 
+    public async Task<AppResult<List<MySeatHoldDto>>> GetMineAsync(Guid scheduledMovieShowId,
+        DateOnly screeningDate)
+    {
+        Guid customerId = appDependencyService.UserContext.UserId;
+
+        List<SeatHold> seatHolds = await seatHoldRepository.ListAsync(
+            new UserSeatHoldsByScheduleAndDateSpec(customerId, scheduledMovieShowId, screeningDate));
+
+        DateTime now = DomainClock.UtcNow;
+        List<MySeatHoldDto> live = [.. seatHolds
+            .Where(hold => !hold.IsExpired())
+            .OrderBy(hold => hold.SeatPosition.Row, StringComparer.Ordinal)
+            .ThenBy(hold => hold.SeatPosition.Number)
+            .Select(hold => new MySeatHoldDto(hold.SeatPosition.Row, hold.SeatPosition.Number,
+                hold.Status.ToString(), (int)Math.Ceiling((hold.ExpiresAt!.Value - now).TotalSeconds)))];
+
+        return AppResult<List<MySeatHoldDto>>.SuccessAsOk(live);
+    }
+
     /// <summary>Cancels the customer's holds of one screening; holds of other screenings are kept.</summary>
     public async Task<AppResult> Cancel(CancelSeatHoldRequest request)
     {
